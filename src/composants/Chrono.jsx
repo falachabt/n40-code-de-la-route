@@ -23,7 +23,7 @@ export default function Chrono() {
   useEffect(() => { if (mis == null) return; const t = setTimeout(() => { setMis(null); if (i + 1 >= L.length) stop(); else setI(i + 1); }, mis === 0 ? 280 : 1300); return () => clearTimeout(t); }, [mis, i, L, stop]);
   const ordre = q ? B.ordreReponses(q, i) : [];
   useEffect(() => { const t = e => { const n = '1234'.indexOf(e.key); if (e.key.length === 1 && n >= 0 && ordre[n] != null) jouer(ordre[n]); }; addEventListener('keydown', t); return () => removeEventListener('keydown', t); });
-  if (!q) return <p className="charge">Prêt ?</p>;
+  if (!q) return <p className="charge">Prêt ?</p>;
   return <><div className="barre"><button type="button" onClick={() => r.push('/defis')} aria-label="Quitter"><Ico n="fermer" /></button><h1 className="num">Contre la montre</h1><span className="num fin">{pl(jeu.current.bons, 'trouvé')}</span></div>
     <p className="temps" role="timer">{reste}</p><div className="eclair-jeu"><div className="panneaux n1 eclair"><i><Panneau key={q.id} code={q.id.slice(1)} presse /></i></div>
       <div className="reponses eclair-choix">{ordre.map((x, k) => <button type="button" key={q.id + x} className={mis == null ? '' : x === 0 ? 'ok' : x === mis ? 'ko' : ''} onClick={() => jouer(x)}><b>{k + 1}</b><span>{q.a[x]}</span></button>)}</div></div></>;
