@@ -1,6 +1,7 @@
 import './globals.css';
 import { SITE } from '../lib/seo.jsx';
 import Demarrage from '../composants/Demarrage.jsx';
+import Avis from '../composants/Avis.jsx';
 
 const description = 'Le code de la route pour le permis B : leçons, séries corrigées, examens blancs de 40 questions, défis, situations en 3D et tous les panneaux. Gratuit, sans compte.';
 export const metadata = {
@@ -16,6 +17,6 @@ const connu = "try{if(localStorage.getItem('n40-etat'))document.documentElement.
 export default function Racine({ children }) {
   return <html lang="fr" suppressHydrationWarning>
     <head><link rel="preload" href="/polices/overpass-5.woff2" as="font" type="font/woff2" crossOrigin="anonymous" /><script dangerouslySetInnerHTML={{ __html: connu }} /></head>
-    <body><Demarrage />{children}<div id="annonce" role="status" aria-live="polite" /></body>
+    <body><Demarrage />{children}<Avis /><div id="annonce" role="status" aria-live="polite" /></body>
   </html>;
 }

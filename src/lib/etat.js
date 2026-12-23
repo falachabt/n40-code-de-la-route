@@ -66,3 +66,4 @@ export function toutEffacer() { etat = { ...vide(), raz: Date.now(), reg: { ...e
 /* ---- Série en cours et dernier résultat ---- */
 export const garderSerie = s => ecrire(CLE_SERIE, s), serieGardee = () => lire(CLE_SERIE);
 export const garderBilan = b => ecrire(CLE_BILAN, b), bilanGarde = () => lire(CLE_BILAN);
+export function adopter(nouveau) { etat = nouveau; sauver(); }      // progression revenue du compte

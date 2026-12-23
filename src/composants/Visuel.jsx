@@ -5,6 +5,10 @@ import { voyant, schema } from '../moteur/js/figures.js';
 import version from '../moteur/version.json';
 import Ico from './Ico.jsx';
 import Panneau from './Panneau.jsx';
+import Plan, { planPossible } from './Plan.jsx';
+
+/* Sans 3D dans le navigateur, inutile de la télécharger : on dessine le carrefour à plat. */
+let gere; const gere3d = () => { if (gere === undefined) { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') ?? c.getContext('webgl'); gere = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { gere = false; } } return gere; };
 
 /* La 3D (three.js, scènes, textures de panneaux) n'arrive que dans le navigateur, à la première scène affichée. */
 let moteur;
@@ -27,12 +31,12 @@ function Scene({ spec, revele }) {
     return () => { o.disconnect(); clearTimeout(t); };
   }, []);
   useEffect(() => {
-    if (!proche) return; let la = true, p; setEtat('charge'); setVue(spec.cam ?? 'pov');
+    if (!proche) return; if (planPossible(spec) && !gere3d()) return setEtat('plan'); let la = true, p; setEtat('charge'); setVue(spec.cam ?? 'pov');
     charger3d().then(m => { if (!la) return; p = pilote.current = m.monter(boite.current, spec); p.pret.then(() => la && setEtat('prete')); }).catch(() => la && setEtat('panne'));
     return () => { la = false; p?.detruire(); pilote.current = null; };
   }, [spec, essai, proche]);
   useEffect(() => {                                      // après la réponse : l'ordre de passage se joue
-    if (!revele || etat !== 'prete' || !spec.ordre) return; pilote.current.rejouer(); setVue('drone');
+    if (!revele || etat !== 'prete' || !spec.ordre || !pilote.current) return; pilote.current.rejouer(); setVue('drone');
   }, [revele, etat, spec]);
   const fermer = useCallback(() => setGrand(false), []);
   useEffect(() => {
@@ -43,7 +47,8 @@ function Scene({ spec, revele }) {
   return <div className={'visuel' + (grand ? ' grand' : '')} ref={cadre}>
     <div className="scene" ref={boite} />
     {etat === 'charge' && <div className="attente3d" aria-hidden="true"><i /></div>}
-    {etat === 'panne' && <div className="attente3d"><p>La scène 3D n’a pas pu se charger.</p><button type="button" className="pan blanc" onClick={() => setEssai(n => n + 1)}>Réessayer</button></div>}
+    {(etat === 'plan' || (etat === 'panne' && planPossible(spec))) && <div className="attente3d plein"><Plan spec={spec} /></div>}
+    {etat === 'panne' && !planPossible(spec) && <div className="attente3d"><p>La scène 3D n’a pas pu se charger.</p><button type="button" className="pan blanc" onClick={() => setEssai(n => n + 1)}>Réessayer</button></div>}
     <div className="outils">
       <Outil nom={grand ? 'Réduire' : 'Agrandir'} n={grand ? 'fermer' : 'grand'} clic={() => setGrand(g => !g)} />
       {revele && etat === 'prete' && spec.r && (spec.cam ?? 'pov') === 'pov' && <Outil nom={vue === 'pov' ? 'Voir d’en haut' : 'Revenir au volant'} n="haut" tourne={vue !== 'pov'} clic={() => setVue(pilote.current.vue())} />}
