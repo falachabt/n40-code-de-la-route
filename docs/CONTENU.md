@@ -43,3 +43,6 @@ Il faut le servir en HTTP (les modules et `panneaux.json` ne se chargent pas dep
 - `data/panneaux.json` seulement. Les fins de limitation (B33_30 à B33_130) suivent le dessin officiel : barre derrière les chiffres, liseré blanc.
 - Un seul rouge (#d8151c), un seul bleu (#0b55a8) et un seul jaune (#fdc500) pour les 238 dessins.
 - C4a, C4b, C5 et B13a : texte ou dessin trop près du bord, recentré. Script : `node outils/fins.mjs`.
+
+## 23 h 25 : tirages identiques partout
+- `js/priorite.js` : les deux mélanges ne dépendent plus du moteur JavaScript. Une question K12 est la même dans Node, Chrome et Safari.
