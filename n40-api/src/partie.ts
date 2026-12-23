@@ -1,7 +1,7 @@
 // Une partie = un Durable Object : tout ce qui concerne un défi passe par lui, une chose à la fois.
 import { DurableObject } from 'cloudflare:workers';
 import * as J from './jeu.ts'; import type { P, Role } from './jeu.ts'; import type { QDefi } from './banque.ts';
-import { aleatoire, phrase, type Code, type Env, type Resultat } from './outils.ts';
+import { lier } from './amis.ts'; import { aleatoire, phrase, type Code, type Env, type Resultat } from './outils.ts';
 
 interface Ticket { r: Role; exp: number }
 interface Ligne { id: string; mode: P['mode']; statut: string; questions: string; expire: number; hote_id: string | null; invite_id: string | null; hote: string | null; invite: string | null; a_repondu: number; b_repondu: number }
@@ -59,9 +59,9 @@ export class Partie extends DurableObject<Env> {
     try {
       if (!p.ecrit) {
         const choix = (r: Role) => p.j[r]?.rep.length ? JSON.stringify(p.j[r]!.rep) : null;
-        await this.env.DB.prepare(`UPDATE defis SET statut = ?, gagnant = ?, motif = ?, fini_le = ?, a_repondu = ?, a_score = ?, a_fini = ?, b_repondu = ?, b_score = ?, b_fini = ?,
+        await this.env.DB.batch([this.env.DB.prepare(`UPDATE defis SET statut = ?, gagnant = ?, motif = ?, fini_le = ?, a_repondu = ?, a_score = ?, a_fini = ?, b_repondu = ?, b_score = ?, b_fini = ?,
           a_choix = CASE WHEN hote_id IS NULL THEN NULL ELSE ? END, b_choix = CASE WHEN invite_id IS NULL THEN NULL ELSE ? END WHERE id = ? AND statut IN ('attente', 'accepte', 'en_cours')`)
-          .bind(p.statut, p.gagnant, p.motif, Date.now(), ...this.chiffres(p), choix('a'), choix('b'), p.id).run();
+          .bind(p.statut, p.gagnant, p.motif, Date.now(), ...this.chiffres(p), choix('a'), choix('b'), p.id), ...lier(this.env, p.id)]);
         p.ecrit = true;
       }
     } catch { console.error('fin de partie non écrite, nouvel essai'); await this.ctx.storage.setAlarm(Date.now() + 15_000); return; }

@@ -4,7 +4,7 @@ import { fauxGoogle } from '../outils/faux-google.mjs'; import { demarrer } from
 const PORT = 8901 + Math.floor(Math.random() * 50) * 3, GOOGLE = PORT + 1, BASE = `http://127.0.0.1:${PORT}`, SITE = 'https://n40.exemple', dossier = mkdtempSync(tmpdir() + '/n40-e2e-'), racine = fileURLToPath(new URL('..', import.meta.url));
 let S, G; const dodo = ms => new Promise(r => setTimeout(r, ms));
 before(async () => { G = await fauxGoogle(GOOGLE, { triche: { Aud: { aud: 'autre-site' }, Nonce: { nonce: 'rejoue' }, Vieux: { exp: 1 }, Iss: { iss: 'https://faux.exemple' } } }); S = await demarrer({ port: PORT, google: GOOGLE, site: SITE, dossier }); });
-after(() => { S?.arreter(); G?.close(); });
+after(() => { if (process.env.JOURNAL) console.log(S?.journal()); S?.arreter(); G?.close(); });
 
 class Navigateur {                                        // cookies, en-tête Origin, IP : ce que fait un vrai navigateur derrière le relais du site
   constructor(ip = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`) { this.pot = new Map(); this.ip = ip; this.sockets = []; }
@@ -26,6 +26,11 @@ let num = 0; const joueur = async nom => { const n = new Navigateur(); n.nom = n
 const duo = async () => [await joueur('Awa'), await joueur('Ben')], code = (p, c) => assert.rejects(p, e => { assert.equal(e.code, c, e.message); return true; });
 const BANQUE = new Map(JSON.parse(readFileSync(racine + 'src/banque.json', 'utf8')).map(q => [q.q + JSON.stringify([...q.a].sort()), q])), bonnes = Q => { const q = BANQUE.get(Q.q + JSON.stringify([...Q.a].sort())); return Q.a.flatMap((a, i) => q.ok.some(k => q.a[k] === a) ? [i] : []); };
 const SECRET = /"(ok|x|ref|id|ordre|le|correction)":/;
+
+
+/* ---- Direct ---- */
+function assis(n, id, reagir) { const s = { etats: [], erreurs: [], fin: null, liaisons: [] }; s.c = n.api.direct(id, { etat: e => { s.etats.push(e); s.e = e; reagir?.(e, s.c); }, erreur: x => s.erreurs.push(x), liaison: x => s.liaisons.push(x), fin: r => { s.fin = r; } }); s.jusqua = async (f, ms = 15e3) => { const t = Date.now(); while (!f(s)) { if (Date.now() - t > ms) throw new Error('attente trop longue : ' + JSON.stringify(s.e)?.slice(0, 600) + s.fin); await dodo(20); } return s.e; }; return s; }
+const pretes = async () => { const [a, b] = await duo(), { defi } = await a.api.creerDefi({ mode: 'direct', nb: 10 }); return { a, b, defi }; };
 
 describe('service', { concurrency: 8 }, () => {
 it('connexion : cookies, retour sur le site seulement, refus, comptes', async () => {
@@ -78,10 +83,6 @@ it('invitations : refus, annulation, limites, réglages', async () => {
   for (const x of [{ mode: 'x', nb: 10 }, { mode: 'direct', nb: 11 }, { mode: 'direct', nb: 40, theme: 'L' }, { mode: 'direct', nb: 10, theme: 'Z' }, { mode: 'direct', nb: '10' }]) await code(a.api.creerDefi(x), 'requete_invalide');
   const L = await Promise.allSettled(Array.from({ length: 13 }, () => k('direct'))); assert.equal(L.filter(r => r.status === 'fulfilled').length, 10); assert.ok(L.filter(r => r.status === 'rejected').every(r => r.reason.code === 'trop_de_defis')); assert.equal((await a.api.defis()).length, 12);
 });
-
-/* ---- Direct ---- */
-function assis(n, id, reagir) { const s = { etats: [], erreurs: [], fin: null, liaisons: [] }; s.c = n.api.direct(id, { etat: e => { s.etats.push(e); s.e = e; reagir?.(e, s.c); }, erreur: x => s.erreurs.push(x), liaison: x => s.liaisons.push(x), fin: r => { s.fin = r; } }); s.jusqua = async (f, ms = 15e3) => { const t = Date.now(); while (!f(s)) { if (Date.now() - t > ms) throw new Error('attente trop longue : ' + JSON.stringify(s.e)?.slice(0, 600) + s.fin); await dodo(20); } return s.e; }; return s; }
-const pretes = async () => { const [a, b] = await duo(), { defi } = await a.api.creerDefi({ mode: 'direct', nb: 10 }); return { a, b, defi }; };
 it('direct : invitation vue en direct, partie complète, secret, égalité', async () => {
   const { a, b, defi } = await pretes(), jouer = n => (e, c) => { if (e.phase === 'question' && !e.moi.repondu) { assert.doesNotMatch(JSON.stringify(e.question), SECRET); assert.equal(e.correction, null); assert.equal(e.autre.choix, null); assert.equal(e.autre.juste, null); c.repondre(e.n, e.n < n ? bonnes(e.question) : []); } if (e.phase === 'correction' && !e.moi.suite) c.suite(e.n); };
   const A = assis(a, defi.id, jouer(6)); await A.jusqua(s => s.e?.phase === 'invitation'); A.c.pret(); await A.jusqua(s => s.erreurs.includes('pas_accepte')); await b.api.accepter(defi.code); await A.jusqua(s => s.e.phase === 'salle' && s.e.autre && !s.e.autre.present);
@@ -123,6 +124,9 @@ it('direct par le site : les deux bloqués, messages piégés, disparition', { t
 });
 it('direct par le site : invitation refusée', async () => { const { a, b, defi } = await pretes(), A = assis({ api: bloque(a), sockets: [] }, defi.id); await A.jusqua(s => s.e?.phase === 'invitation', 15e3); await b.api.refuser(defi.code); await A.jusqua(s => s.fin); assert.deepEqual([A.fin, A.e.statut], ['close', 'refuse']); });
 
+});
+// Ces essais ouvrent aussi le fichier de la base : un par un, sinon il se verrouille.
+describe('service, base ouverte à côté', () => {
 const UA = { bureau: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36' };
 it('code : parcours complet, une seule session, une seule fois', async () => {
   const t = await joueur('Awa'), o = new Navigateur(), d = await (await o.brut('POST', 'appareil', {}, { 'User-Agent': UA.bureau })).json(); assert.match(d.code, /^[BCDFGHJKMNPQRSTVWXZ2-9]{4}-[BCDFGHJKMNPQRSTVWXZ2-9]{4}$/); assert.equal(d.lien, `${SITE}/appareil?code=${d.code}`); assert.deepEqual(Object.keys(d).sort(), ['code', 'expire', 'intervalle_ms', 'lien'], 'le secret ne sort que dans le cookie');
@@ -153,10 +157,40 @@ it('direct : refus et annulation pendant l’attente', async () => {
   const { a, b, defi } = await pretes(), A = assis(a, defi.id); await A.jusqua(s => s.e?.phase === 'invitation'); await b.api.refuser(defi.code); await A.jusqua(s => s.fin); assert.deepEqual([A.fin, A.e.statut], ['close', 'refuse']);
   const d = (await a.api.creerDefi({ mode: 'direct', nb: 10 })).defi; await b.api.accepter(d.code); const B = assis(b, d.id); await B.jusqua(s => s.e?.phase === 'salle'); await a.api.annuler(d.id); await B.jusqua(s => s.fin); assert.deepEqual([B.fin, B.e.statut], ['close', 'annule']);
 });
+const finir = async (a, b, sa = 3, sb = 1, defi) => {          // un différé joué jusqu'au bout
+  defi ??= (await a.api.creerDefi({ mode: 'differe', nb: 10 })).defi; if (defi.code) await b.api.accepter(defi.code);
+  await Promise.all([[a, sa], [b, sb]].map(async ([j, n]) => { for (let i = 0; i < 10; i++) { const s = await j.api.question(defi.id); await j.api.repondre(defi.id, i, i < n ? bonnes(s.question) : []); } })); return defi.id;
+};
+it('amis : après un défi terminé, défi sans lien, accord, droits, pastille', async () => {
+  const [a, b] = await duo(), c = await joueur('Curieux'), A = await a.api.moi(), B = await b.api.moi(), C = await c.api.moi(); assert.deepEqual(await a.api.amis(), { amis: [], bloques: [] }); await code(a.api.creerDefi({ mode: 'direct', nb: 10, ami: B.id }), 'pas_ami');
+  const p = (await a.api.creerDefi({ mode: 'differe', nb: 10 })).defi; await b.api.accepter(p.code); assert.equal((await a.api.amis()).amis.length, 0, 'accepter ne suffit pas'); assert.equal((await b.api.recus()).a_jouer[0].id, p.id); await finir(a, b, 3, 1, { ...p, code: null });
+  const L = await a.api.amis(); assert.deepEqual(L.amis.map(x => [x.id, x.pseudo, x.bilan]), [[B.id, B.pseudo, { joues: 1, gagnes: 1, perdus: 0, egalites: 0 }]]); assert.deepEqual(Object.keys(L.amis[0]).sort(), ['bilan', 'dernier', 'id', 'photo', 'pseudo']); assert.deepEqual((await b.api.amis()).amis[0].bilan, { joues: 1, gagnes: 0, perdus: 1, egalites: 0 });
+  assert.equal((await a.f(BASE + L.amis[0].photo)).headers.get('Content-Type'), 'image/png'); assert.equal((await c.f(BASE + L.amis[0].photo)).status, 404); assert.equal((await new Navigateur().f(BASE + L.amis[0].photo)).status, 401); assert.equal((await b.api.recus()).nombre, 0);
+  const r = await a.api.creerDefi({ mode: 'direct', nb: 10, theme: 'L', ami: B.id }); assert.deepEqual([r.lien, r.existant, r.defi.code, r.defi.sans_lien, r.defi.adversaire.pseudo, r.defi.adversaire.ami_id], [null, false, null, true, B.pseudo, B.id]);
+  const V = await b.api.recus(); assert.equal(V.nombre, 1); assert.deepEqual([V.recus[0].id, V.recus[0].role, V.recus[0].adversaire.pseudo, V.recus[0].mode, V.recus[0].theme], [r.defi.id, 'invite', A.pseudo, 'direct', 'L']); assert.equal((await a.api.recus()).nombre, 0); assert.equal((await c.api.recus()).nombre, 0); assert.equal((await b.api.defis())[0].id, r.defi.id);
+  const x = base(), secret = x.prepare('SELECT code FROM defis WHERE id = ?').get(r.defi.id).code; x.close(); for (const f of [() => c.api.accepterDefi(r.defi.id), () => c.api.refuserDefi(r.defi.id), () => a.api.accepterDefi(r.defi.id), () => a.api.refuserDefi(r.defi.id), () => c.api.defi(r.defi.id), () => c.api.accepter(secret), () => c.api.refuser(secret), () => new Navigateur().api.invitation(secret), () => new Navigateur().api.refuser(secret), () => b.api.annuler(r.defi.id)]) await code(f(), 'introuvable'); await code(new Navigateur().api.recus(), 'non_connecte');
+  await code(b.api.direct ? (await b.brut('POST', `defis/${r.defi.id}/ticket`)).json().then(o => { throw Object.assign(new Error(), { code: o.erreur.code }); }) : null, 'introuvable');
+  const croise = await b.api.creerDefi({ mode: 'differe', nb: 20, ami: A.id }); assert.deepEqual([croise.existant, croise.defi.id, croise.defi.role], [true, r.defi.id, 'invite']); assert.equal((await a.api.creerDefi({ mode: 'direct', nb: 10, ami: B.id })).defi.id, r.defi.id);
+  const S = assis(a, r.defi.id); await S.jusqua(s => s.e?.phase === 'invitation'); await b.api.refuserDefi(r.defi.id); await S.jusqua(s => s.fin); assert.equal(S.fin, 'close'); assert.equal((await b.api.recus()).nombre, 0); assert.equal((await a.api.defi(r.defi.id)).statut, 'refuse'); await code(b.api.accepterDefi(r.defi.id), 'invitation_close');
+  const D = await Promise.all([a.api.creerDefi({ mode: 'direct', nb: 10, ami: B.id }), b.api.creerDefi({ mode: 'direct', nb: 10, ami: A.id })]); assert.equal(D[0].defi.id, D[1].defi.id, 'défis croisés : un seul reste'); assert.equal(D.filter(d => d.existant).length, 1);
+  const [hote, ami] = D[0].existant ? [b, a] : [a, b]; const d = await ami.api.accepterDefi(D[0].defi.id); assert.equal(d.statut, 'accepte'); assert.equal((await hote.api.recus()).a_jouer.length, 1); await hote.api.annuler(d.id);
+  let e; for (let i = 0; i < 8 && !e; i++) e = await a.api.creerDefi({ mode: 'differe', nb: 10, ami: B.id }).then(r => a.api.annuler(r.defi.id).then(() => null), x => x.code); assert.equal(e, 'trop_de_defis', 'pas de harcèlement'); for (const z of ['x', 5, C.id + "'", {}]) await code(a.api.creerDefi({ mode: 'direct', nb: 10, ami: z }), 'requete_invalide'); await code(a.api.creerDefi({ mode: 'direct', nb: 10, ami: A.id }), 'pas_ami');
+});
+it('amis : retirer, bloquer, débloquer, historique', async () => {
+  const [a, b] = await duo(), c = await joueur('Autre'), A = await a.api.moi(), B = await b.api.moi(); const d1 = await finir(a, b), d2 = await finir(b, a, 2, 2), d3 = await finir(a, c, 0, 1);
+  const H = await a.api.historique(); assert.deepEqual(H.defis.map(d => [d.id, d.issue, d.moi.score, d.autre.score]), [[d3, 'perdu', 0, 1], [d2, 'egalite', 2, 2], [d1, 'gagne', 3, 1]]); assert.equal(H.suite, null); assert.ok(H.defis.every(d => d.detail && d.fini_le && d.adversaire.ami_id)); assert.deepEqual((await a.api.historique({ ami: B.id })).defis.map(d => d.id), [d2, d1]); assert.deepEqual((await a.api.historique({ avant: H.defis[1].cree })).defis.map(d => d.id), [d1]); assert.equal((await c.api.historique({ ami: B.id })).defis.length, 0); assert.equal((await a.brut('GET', "historique?avant=x")).status, 400); assert.equal((await a.brut('GET', "historique?ami='")).status, 400);
+  assert.deepEqual((await a.api.amis()).amis.find(x => x.id === B.id).bilan, { joues: 2, gagnes: 1, perdus: 0, egalites: 1 });
+  const r = (await b.api.creerDefi({ mode: 'differe', nb: 10, ami: A.id })).defi; await a.api.changerAmi(B.id, 'retirer'); assert.equal((await a.api.recus()).nombre, 0); assert.equal((await b.api.defi(r.id)).statut, 'refuse'); assert.ok(!(await a.api.amis()).amis.some(x => x.id === B.id)); assert.equal((await b.api.amis()).amis.length, 0, 'retiré des deux côtés'); await code(b.api.creerDefi({ mode: 'differe', nb: 10, ami: A.id }), 'pas_ami'); assert.deepEqual([(await b.api.defi(d1)).adversaire.photo, (await b.api.defi(d1)).adversaire.ami_id], [null, null]); await a.api.changerAmi(B.id, 'retirer');
+  await finir(a, b); assert.equal((await b.api.amis()).amis.length, 1, 'de nouveau amis après un nouveau défi'); await code(c.api.changerAmi(B.id, 'bloquer'), 'introuvable'); await a.api.changerAmi(B.id, 'debloquer'); await code(a.api.changerAmi(B.id, 'constructor'), 'requete_invalide');
+  await a.api.changerAmi(B.id, 'bloquer'); assert.deepEqual((await a.api.amis()).bloques, [{ id: B.id, pseudo: B.pseudo }]); const bV = await b.api.amis(); assert.deepEqual([bV.amis.length, bV.bloques.length], [0, 0], 'l’autre ne voit pas le blocage'); await b.api.changerAmi(A.id, 'debloquer'); assert.equal((await b.api.amis()).amis.length, 0, 'il ne peut pas lever le blocage'); const k = async j => (await j.api.creerDefi({ mode: 'differe', nb: 10 })).defi.code; await code(b.api.accepter(await k(a)), 'invitation_close'); await code(a.api.accepter(await k(b)), 'invitation_close');
+  await a.api.changerAmi(B.id, 'debloquer'); assert.ok((await a.api.amis()).amis.some(x => x.id === B.id)); const at = (await b.api.creerDefi({ mode: 'direct', nb: 10, ami: A.id })).defi, S = assis(b, at.id); await S.jusqua(s => s.e?.phase === 'invitation');
+  await a.api.supprimerCompte(); await S.jusqua(s => s.fin); assert.equal((await b.api.amis()).amis.length, 0); const HB = (await b.api.historique()).defis; assert.equal(HB.length, 3); assert.ok(HB.every(d => d.adversaire.pseudo === 'Joueur supprimé' && !d.adversaire.photo)); assert.equal((await b.api.detail(d1)).length, 10);
+  const X = base(); X.exec('PRAGMA busy_timeout = 3000'); X.prepare('UPDATE defis SET fini_le = ? WHERE id = ?').run(Date.now() - 91 * 864e5, d1); await fetch(`${BASE}/__scheduled?cron=17+3+*+*+*`); await dodo(500); assert.deepEqual({ ...X.prepare('SELECT questions, a_choix, b_choix FROM defis WHERE id = ?').get(d1) }, { questions: '[]', a_choix: null, b_choix: null }); X.close(); const v = await b.api.defi(d1); assert.deepEqual([v.detail, v.moi.score], [false, 1]); await code(b.api.detail(d1), 'detail_efface');
+});
 it('suppression du compte : plus aucune trace, l’adversaire garde son résultat', async () => {
   const [a, b] = await duo(), nomB = b.nom, id = (await b.api.moi()).id; await b.api.envoyerProgression({ q: { 'L1.a': [1, 1, 1, 1, 5] } }); const d = (await a.api.creerDefi({ mode: 'differe', nb: 10 })).defi, e = (await b.api.creerDefi({ mode: 'direct', nb: 10 })).defi; await b.api.accepter(d.code); await b.api.question(d.id); await b.api.repondre(d.id, 0, [0]);
-  await b.api.supprimerCompte(); assert.equal(await b.api.moi(), null); const v = await a.api.defi(d.id); assert.deepEqual([v.statut, v.issue, v.motif, v.adversaire.pseudo], ['termine', 'gagne', 'abandon', 'Compte supprimé']); assert.equal((await a.api.detail(d.id))[0].autre, null); await code(a.api.invitation(e.code), 'introuvable');
-  const B = base(), R = JSON.stringify(['users', 'sessions', 'progressions', 'defis', 'liaisons'].map(t => B.prepare('SELECT * FROM ' + t).all())); B.close(); assert.ok(!R.includes(id) && !R.includes('g-' + nomB), 'aucune ligne ne porte encore ce compte');
+  await b.api.supprimerCompte(); assert.equal(await b.api.moi(), null); const v = await a.api.defi(d.id); assert.deepEqual([v.statut, v.issue, v.motif, v.adversaire.pseudo], ['termine', 'gagne', 'abandon', 'Joueur supprimé']); assert.equal((await a.api.detail(d.id))[0].autre, null); await code(a.api.invitation(e.code), 'introuvable');
+  const B = base(), R = JSON.stringify(['users', 'sessions', 'progressions', 'defis', 'liaisons', 'amities'].map(t => B.prepare('SELECT * FROM ' + t).all())); B.close(); assert.ok(!R.includes(id) && !R.includes('g-' + nomB), 'aucune ligne ne porte encore ce compte');
   await b.connexion(nomB); assert.notEqual((await b.api.moi()).id, id); assert.equal((await b.api.lireProgression()).etat, null); assert.equal((await b.api.defis()).length, 0);
 });
 it('limites de débit', async () => { const n = await joueur('Presse'); let r; for (let i = 0; i < 40; i++) { r = await n.brut('POST', 'progression', { etat: { rec: { faute: i } } }); if (r.status === 429) break; } assert.equal(r.status, 429); assert.equal(r.headers.get('Retry-After'), '60'); });

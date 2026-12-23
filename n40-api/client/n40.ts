@@ -5,9 +5,10 @@ export interface Moi { id: string; pseudo: string; cree: number; photo: string |
 export interface Appareil { id: string; nom: string; type: 'google' | 'code'; cree: number; vu: number; actuel: boolean }
 export interface CodeAppareil { code: string; lien: string; expire: number; intervalle_ms: number }
 export interface Defi {
-  id: string; mode: Mode; nb: number; theme: string; statut: Statut; role: Role; adversaire: { pseudo: string } | null; code: string | null; cree: number; expire: number;
+  id: string; mode: Mode; nb: number; theme: string; statut: Statut; role: Role; adversaire: { pseudo: string; ami_id: string | null; photo: string | null } | null; code: string | null; sans_lien: boolean; cree: number; expire: number; fini_le: number | null; detail: boolean;
   moi: { repondu: number; fini: boolean; score: number }; autre: { fini: boolean; score: number | null }; issue: Issue; motif: Motif;
 }
+export interface Ami { id: string; pseudo: string; photo: string | null; bilan: { joues: number; gagnes: number; perdus: number; egalites: number }; dernier: number | null }
 export interface Invitation { de: string; mode: Mode; nb: number; theme: string; statut: Statut; expire: number; a_moi: boolean; defi_id: string | null }
 export interface Question { q: string; a: string[]; v: unknown; multi: number }
 export interface Correction { id: string; ok: number[]; x: string; ref: string; le: string; v: unknown }
@@ -47,8 +48,15 @@ export function clientN40({ base = '', fetch: f = (...a) => fetch(...a), WebSock
     lireProgression: <E>() => appel<{ version: number; etat: E | null }>('GET', 'progression'),
     /** `quitte` : quand la page se ferme. Le navigateur limite alors l'envoi à 64 Ko, au-delà il part normalement. */
     envoyerProgression: <E>(etat: E, quitte = false) => appel<{ version: number; etat: E }>('POST', 'progression', { etat }, quitte && JSON.stringify(etat).length < 60_000 ? { keepalive: true } : {}),
-    creerDefi: (d: { mode: Mode; nb: 10 | 20 | 40; theme?: string }) => appel<{ defi: Defi; lien: string }>('POST', 'defis', d),
+    creerDefi: (d: { mode: Mode; nb: 10 | 20 | 40; theme?: string; ami?: string }) => appel<{ defi: Defi; lien: string | null; existant: boolean }>('POST', 'defis', d),
     defis: async () => (await appel<{ defis: Defi[] }>('GET', 'defis')).defis,
+    /** La pastille : `nombre`. À l'ouverture et au retour au premier plan, pas plus d'une fois toutes les 30 s. */
+    recus: () => appel<{ nombre: number; recus: Defi[]; a_jouer: Defi[] }>('GET', 'defis/recus'),
+    accepterDefi: async (id: string) => (await appel<{ defi: Defi }>('POST', `defis/${e(id)}/accepter`)).defi,
+    refuserDefi: (id: string) => appel<{ ok: true }>('POST', `defis/${e(id)}/refuser`),
+    historique: ({ avant, ami }: { avant?: number; ami?: string } = {}) => appel<{ defis: Defi[]; suite: number | null }>('GET', 'historique' + (avant || ami ? '?' + new URLSearchParams({ ...(avant ? { avant: String(avant) } : {}), ...(ami ? { ami } : {}) }) : '')),
+    amis: () => appel<{ amis: Ami[]; bloques: { id: string; pseudo: string }[] }>('GET', 'amis'),
+    changerAmi: (id: string, action: 'retirer' | 'bloquer' | 'debloquer') => appel<{ ok: true }>('POST', `amis/${e(id)}`, { action }),
     defi: async (id: string) => (await appel<{ defi: Defi }>('GET', `defis/${e(id)}`)).defi,
     detail: async (id: string) => (await appel<{ questions: { question: Question; correction: Correction; moi: { choix: number[]; juste: boolean } | null; autre: { choix: number[]; juste: boolean } | null }[] }>('GET', `defis/${e(id)}/detail`)).questions,
     annuler: async (id: string) => (await appel<{ defi: Defi }>('POST', `defis/${e(id)}/annuler`)).defi,

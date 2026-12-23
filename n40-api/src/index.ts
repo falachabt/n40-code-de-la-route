@@ -1,4 +1,4 @@
-import * as A from './appareils.ts'; import * as C from './compte.ts'; import * as D from './defis.ts'; import * as Pr from './progression.ts';
+import * as Am from './amis.ts'; import * as A from './appareils.ts'; import * as C from './compte.ts'; import * as D from './defis.ts'; import * as Pr from './progression.ts';
 import { corps, empreinte, json, nomAppareil, Refus, refuser, type Env } from './outils.ts';
 export { Partie } from './partie.ts';
 
@@ -28,7 +28,7 @@ async function api(req: Request, url: URL, env: Env, ctx: ExecutionContext): Pro
 
   if (!u) throw new Refus('non_connecte');
   if (chemin === 'PATCH moi' && seul) { const pseudo = C.lirePseudo((await corps(req)).pseudo); await env.DB.prepare('UPDATE users SET pseudo = ? WHERE id = ?').bind(pseudo, u.id).run(); return json({ moi: C.public_({ ...u, pseudo }) }); }
-  if (chemin === 'GET moi' && duo && b === 'photo') return C.photo(u, env);
+  if (chemin === 'GET moi' && duo && b === 'photo') return C.photo(u.photo, env);
   if (chemin === 'GET appareils' && seul) return json({ appareils: await A.lister(env, u) });
   if (chemin === 'DELETE appareils' && duo) return json({ ok: true }, 200, await A.retirer(env, u, b!) ? C.oublier : {});
   if (chemin === 'POST appareil' && duo && (b === 'voir' || b === 'confirmer')) {
@@ -39,10 +39,17 @@ async function api(req: Request, url: URL, env: Env, ctx: ExecutionContext): Pro
   if (chemin === 'POST progression' && seul) { await limiter(env.LIMITE_PROGRESSION, u.id); return json(await Pr.envoyer(env.DB, u.id, (await corps(req, 1_048_576)).etat)); }
   if (a === 'invitations' && M === 'POST' && trio && c === 'accepter') return json({ defi: await D.accepter(env, b!, u) });
   if (chemin === 'GET defis' && seul) return json({ defis: await D.lister(env, u) });
-  if (chemin === 'POST defis' && seul) return json(await D.creer(env, u, await corps(req)), 201);
+  if (chemin === 'POST defis' && seul) { const r = await D.creer(env, u, await corps(req)); return json(r, r.existant ? 200 : 201); }
+  if (chemin === 'GET amis' && seul) return json(await Am.lister(env, u));
+  if (chemin === 'GET amis' && trio && c === 'photo') return Am.photoDe(env, u, b!);
+  if (chemin === 'POST amis' && duo) { await Am.changer(env, u, b!, (await corps(req)).action); return json({ ok: true }); }
+  if (chemin === 'GET historique' && seul) return json(await D.historique(env, u, url.searchParams));
+  if (chemin === 'GET defis' && duo && b === 'recus') return json(await D.recus(env, u));
   if (chemin === 'GET defis' && duo) return json({ defi: await D.lireDefi(env, b!, u) });
   if (chemin === 'GET defis' && trio && c === 'detail') return json({ questions: await D.detail(env, b!, u) });
   if (chemin === 'POST defis' && trio) switch (c) {
+    case 'accepter': return json({ defi: await D.accepterAmi(env, b!, u) });
+    case 'refuser': await D.refuserAmi(env, b!, u); return json({ ok: true });
     case 'annuler': return json({ defi: await D.annuler(env, b!, u) });
     case 'question': return json(await D.question(env, b!, u));
     case 'reponse': return json(await D.reponse(env, b!, u, await corps(req)));

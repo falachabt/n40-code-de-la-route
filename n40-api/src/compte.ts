@@ -4,7 +4,8 @@ import { aleatoire, cookie, debase64url, empreinte, json, nomAppareil, poserCook
 const SESSION = '__Host-n40', DEPART = '__Host-n40-google', JOUR = 864e5, DUREE = { google: 60 * 86400, code: 30 * 86400 };
 /** `jeton` : empreinte de la session, à usage interne. Ce qui part au navigateur est `public_`. */
 export interface User { id: string; pseudo: string; cree: number; photo: string | null; session: 'google' | 'code'; jeton: string }
-export const public_ = (u: User) => ({ id: u.id, pseudo: u.pseudo, cree: u.cree, photo: u.photo ? '/api/moi/photo?v=' + u.photo.slice(-12).replace(/\W/g, '') : null, session: u.session });
+export const versionPhoto = (url: string) => url.slice(-12).replace(/\W/g, '');
+export const public_ = (u: User) => ({ id: u.id, pseudo: u.pseudo, cree: u.cree, photo: u.photo ? '/api/moi/photo?v=' + versionPhoto(u.photo) : null, session: u.session });
 
 export async function quiEstLa(req: Request, env: Env, ctx: ExecutionContext): Promise<User | null> {
   const j = cookie(req, SESSION); if (!j || !/^[\w-]{43}$/.test(j)) return null; const t = Date.now(), h = await empreinte(j);
@@ -28,8 +29,8 @@ export async function ouvrirSession(env: Env, req: Request, user: string, type: 
 const domainePhoto = (h: string, env: Env) => h === 'googleusercontent.com' || h.endsWith('.googleusercontent.com') || h === env.PHOTOS;
 function photoSure(x: unknown, env: Env) { try { const u = new URL(x as string); return typeof x === 'string' && x.length < 500 && (u.protocol === 'https:' || u.host === env.PHOTOS) && !u.username && domainePhoto(u.host, env) ? u.href : null; } catch { return null; } }
 /** La photo passe par nous : le navigateur n'appelle pas Google, ce qui marche aussi sur un réseau fermé. */
-export async function photo(u: User, env: Env) {
-  const url = photoSure(u.photo, env); if (!url) throw new Refus('introuvable');
+export async function photo(adresse: string | null, env: Env) {
+  const url = photoSure(adresse, env); if (!url) throw new Refus('introuvable');
   const r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(6000) }).catch(() => null), type = r?.headers.get('Content-Type')?.split(';')[0]?.trim() ?? '';
   if (!r?.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type) || +(r.headers.get('Content-Length') ?? 0) > 1e6) throw new Refus('introuvable');
   const image = await r.arrayBuffer(); if (image.byteLength > 1e6) throw new Refus('introuvable');

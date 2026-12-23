@@ -21,10 +21,10 @@ En local : `npm run dev` dans `n40-api` lance le serveur sur `http://localhost:8
 |---|---|
 | 400 | `requete_invalide`, `pseudo_invalide` |
 | 401 | `non_connecte` : session absente ou expirée → repasser en invité, garder la progression locale |
-| 403 | `origine_refusee`, `google_requis` |
+| 403 | `origine_refusee`, `google_requis`, `pas_ami` |
 | 404 | `introuvable` (aussi quand le défi appartient à d'autres), `code_inconnu` |
 | 409 | `deja_pris`, `propre_defi`, `pas_accepte`, `pas_encore`, `mauvaise_question`, `mauvais_mode`, `deja_commence`, `deja_fini` (→ relire le défi et montrer le résultat) |
-| 410 | `invitation_expiree`, `invitation_close` (refusée, annulée) |
+| 410 | `invitation_expiree`, `invitation_close` (refusée, annulée), `detail_efface` |
 | 413 | `trop_gros` |
 | 429 | `trop_de_requetes`, `trop_de_defis` (en-tête `Retry-After` en secondes pour le premier) |
 | 500, 503 | `erreur_serveur`, `indisponible` → réessayer plus tard, rien n'est perdu en local |
@@ -36,7 +36,7 @@ En local : `npm run dev` dans `n40-api` lance le serveur sur `http://localhost:8
   Pour épargner le serveur, ne l'appelle que si l'appareil a déjà été connecté (drapeau local) ou si l'adresse porte `connexion=ok`.
 - `PATCH /api/moi` `{ "pseudo" }` → `{ "moi" }`. 2 à 20 caractères : lettres, chiffres, espace, `-`, `'`, `.`, `_`. Prérempli avec le prénom Google. C'est tout ce que l'adversaire voit.
 - `POST /api/deconnexion` `{ "partout": false }` → `{ "ok": true }`. `partout: true` ferme aussi les autres appareils.
-- `DELETE /api/moi` `{ "confirmer": "SUPPRIMER" }` → `{ "ok": true }`. Efface compte, progression, sessions. Un défi en cours est perdu par abandon ; l'adversaire garde son résultat contre « Compte supprimé ».
+- `DELETE /api/moi` `{ "confirmer": "SUPPRIMER" }` → `{ "ok": true }`. Efface compte, progression, sessions. Un défi en cours est perdu par abandon ; l'adversaire garde son résultat contre « Joueur supprimé ».
 
 Le serveur garde l'identifiant Google, le pseudo, l'adresse de la photo Google et le nom des appareils connectés (« Chrome sur Windows »). Ni e-mail, ni nom de famille.
 
@@ -58,13 +58,14 @@ L'hôte crée, partage le lien, l'autre accepte. Rien ne démarre avant.
 ```json
 { "id": "…", "mode": "direct" | "differe", "nb": 10, "theme": "mixte",
   "statut": "attente" | "accepte" | "en_cours" | "termine" | "refuse" | "annule" | "expire",
-  "role": "hote" | "invite", "adversaire": { "pseudo": "Awa" } | null,
-  "code": "…" | null, "cree": 0, "expire": 0,
+  "role": "hote" | "invite", "adversaire": { "pseudo": "Awa", "ami_id": "…" | null, "photo": "/api/amis/…" | null } | null,
+  "code": "…" | null, "sans_lien": false, "cree": 0, "expire": 0, "fini_le": 0 | null, "detail": true,
   "moi":   { "repondu": 4, "fini": false, "score": 3 },
   "autre": { "fini": true, "score": null },
   "issue": null | "gagne" | "perdu" | "egalite" | "sans_vainqueur",
   "motif": null | "score" | "abandon" | "delai" }
 ```
+`ami_id` et `photo` : seulement si nous sommes amis. `sans_lien` : défi envoyé à un ami. `detail` : le détail question par question est encore là.
 `code` : seulement pour l'hôte tant que l'invitation attend. `autre.score` reste `null` tant que je n'ai pas fini (différé) : affiche « a joué, résultat caché ».
 
 - `POST /api/defis` `{ "mode", "nb": 10 | 20 | 40, "theme": "mixte" | "L" | "C" | "R" | "U" | "D" | "A" | "P" | "M" | "S" | "E" }` → `201 { "defi", "lien": "https://site/defi/CODE" }`. `nb: 40` seulement en `mixte` (répartition de l'examen). 10 invitations en attente et 30 créations par jour au plus (`trop_de_defis`).
@@ -73,7 +74,7 @@ L'hôte crée, partage le lien, l'autre accepte. Rien ne démarre avant.
 - `POST /api/invitations/CODE/refuser` → `{ "ok": true }`. Sans connexion.
 - `POST /api/defis/ID/annuler` → `{ "defi" }`. Hôte, tant que personne n'a commencé.
 - `GET /api/defis` → `{ "defis": [Defi] }`, les 30 derniers. `GET /api/defis/ID` → `{ "defi" }`.
-- `GET /api/defis/ID/detail` → `{ "questions": [ { "question", "correction", "moi": { "choix", "juste" }, "autre": { "choix", "juste" } | null } ] }`. Une fois le défi terminé ; avant : `409 pas_encore`. `autre` peut être `null` (pas joué, compte supprimé). Gardé 90 jours.
+- `GET /api/defis/ID/detail` → `{ "questions": [ { "question", "correction", "moi": { "choix", "juste" }, "autre": { "choix", "juste" } | null } ] }`. Une fois le défi terminé ; avant : `409 pas_encore`. `autre` peut être `null` (pas joué, compte supprimé). Gardé 90 jours, puis `410 detail_efface` ; le résultat, lui, reste.
 
 Délais : invitation valable 24 h en direct, 7 jours en différé. Une fois acceptée : 24 h pour se retrouver en direct, 7 jours pour jouer en différé. Passé ce délai, celui qui a fini gagne (`motif: "delai"`) ; si aucun n'a fini, `statut: "expire"` et `sans_vainqueur`.
 
@@ -110,7 +111,7 @@ Le serveur envoie toujours l'état complet, vu par ce joueur. Affiche-le, rien �
 
 ## 7. Profil et appareils
 `moi` = `{ "id", "pseudo", "cree", "photo": "/api/moi/photo?v=…" | null, "session": "google" | "code" }`.
-- **Photo** : celle de Google, relayée par notre serveur. Le navigateur n'appelle jamais Google, donc elle passe aussi sur un réseau fermé. Affiche-la telle quelle dans un `<img>`, et les initiales du pseudo si `photo` est `null` ou si l'image échoue. L'adversaire ne la voit pas.
+- **Photo** : celle de Google, relayée par notre serveur. Le navigateur n'appelle jamais Google, donc elle passe aussi sur un réseau fermé. Affiche-la telle quelle dans un `<img>`, et les initiales du pseudo si `photo` est `null` ou si l'image échoue. Un ami la voit, un adversaire de passage non.
 - `GET /api/appareils` → `{ "appareils": [ { "id", "nom": "Chrome sur Windows", "type": "google" | "code", "cree", "vu", "actuel": true } ] }`, le plus récent d'abord. `vu` est précis au jour.
 - `DELETE /api/appareils/ID` `{}` → `{ "ok": true }` : déconnecte cet appareil. Sur l'appareil actuel, même effet que la déconnexion.
 - Une session ouverte par code (`session: "code"`, 30 jours sans visite) joue, synchronise et change le pseudo. Elle ne peut pas supprimer le compte, déconnecter les autres appareils ni en connecter un autre : `403 google_requis`. Cache ces boutons et écris « à faire depuis l'appareil connecté avec Google ».
@@ -131,5 +132,20 @@ Sur le téléphone, page `/appareil` (aussi depuis Profil, « Connecter un autre
 ### Direct sur un réseau fermé
 Le direct ouvre un WebSocket vers workers.dev, que ce réseau peut bloquer. `client/n40.ts` passe alors seul par le site : même objet `etat`, mêmes appels, rien à changer dans tes écrans. Route utilisée : `POST /api/defis/ID/direct` `{ "message"?: {…} }` → `{ "etat", "erreur"? }`, environ une fois par seconde.
 
-## 8. Limite connue
+## 8. Amis, défis sans lien, historique
+On devient amis tout seul en **terminant** un défi ensemble (abandon compris). Les défis déjà terminés comptent. Un ami voit le pseudo et la photo, rien d'autre.
+- `GET /api/amis` → `{ "amis": [ { "id", "pseudo", "photo": "/api/amis/ID/photo?v=…" | null, "bilan": { "joues", "gagnes", "perdus", "egalites" }, "dernier": 0 | null } ], "bloques": [ { "id", "pseudo" } ] }`, le dernier joué d'abord. Le bilan est le mien. `joues` peut dépasser la somme (défi sans vainqueur).
+- `POST /api/amis/ID` `{ "action": "retirer" | "bloquer" | "debloquer" }` → `{ "ok": true }`. Retirer et bloquer valent pour les deux côtés et ferment les invitations en attente. Retiré : on redevient amis au prochain défi terminé par lien. Bloqué : aucun défi possible, même par lien ; l'autre n'est pas prévenu.
+
+**Défier un ami** : `POST /api/defis` `{ "mode", "nb", "theme", "ami": "ID" }` → `{ "defi", "lien": null, "existant": false }`. Erreurs : `403 pas_ami`, `trop_de_defis` (6 par heure vers le même ami).
+Une seule invitation à la fois entre deux amis. `"existant": true` (réponse 200) : il y en avait déjà une, `defi` est celle-là. Si `defi.role` vaut `invite`, c'est lui qui t'a défié entre-temps : ouvre la feuille « X te défie » pour accepter. Si `hote`, ton invitation attend déjà : propose de l'annuler.
+
+**Pastille** : `GET /api/defis/recus` → `{ "nombre": 2, "recus": [Defi], "a_jouer": [Defi] }`. `recus` : des amis attendent ma réponse, c'est ce qui ouvre la feuille à l'arrivée. `a_jouer` : acceptés, et je n'ai pas fini. Pastille = `nombre`.
+Quand l'appeler : à l'ouverture, au retour au premier plan, à l'entrée dans l'onglet Défis, et toutes les 30 s seulement quand cet onglet est visible. Jamais plus d'une fois toutes les 30 s, jamais sans compte ni page cachée : l'offre gratuite compte les appels.
+- `POST /api/defis/ID/accepter` `{}` → `{ "defi" }`, `POST /api/defis/ID/refuser` `{}` → `{ "ok": true }`. Seul l'ami invité peut. Mêmes délais que par lien : 24 h en direct, 7 jours en différé.
+- En direct, après « accepter », envoie dans la salle : elle attend que les deux soient là. On ne sait pas si un ami est en ligne ; pendant l'attente, propose « Le faire en différé » (annuler, puis créer en `differe`).
+
+**Historique** : `GET /api/historique?avant=&ami=` (facultatifs) → `{ "defis": [Defi], "suite": 0 | null }`, 20 par page, le plus récent d'abord. Page suivante : `avant=suite`. `ami` : seulement contre lui. Le détail : `GET /api/defis/ID/detail` si `defi.detail`.
+
+## 9. Limite connue
 Le serveur n'envoie jamais une bonne réponse avant la validation. Mais la banque est dans le site public, pour les invités : quelqu'un de décidé peut y chercher. Le temps compté par le serveur limite cela, sans l'empêcher.

@@ -9,6 +9,7 @@ import { conclure } from '../lib/series.js';
 import { lire, morceaux, taire } from '../lib/voix.js';
 import { annoncer, typo } from '../lib/textes.js';
 import Ico from './Ico.jsx';
+import Insigne from './Insigne.jsx';
 import Visuel from './Visuel.jsx';
 import BoutonVoix from './BoutonVoix.jsx';
 import PlusDeDetails from '../details/PlusDeDetails.jsx';
@@ -32,9 +33,9 @@ export default function Lecteur() {
   return <Question key={serie.ids[rang]} B={B} serie={serie} rang={rang} avancer={avancer} terminer={terminer} sortir={sortir} />;
 }
 
-export function Annonce({ titre, texte, bouton, score = 0, partir, sortir }) {
+export function Annonce({ insigne = 'faute', titre, texte, bouton, score = 0, partir, sortir }) {
   const b = useRef(null); useEffect(() => { b.current.focus({ preventScroll: true }); scrollTo(0, 0); }, []);
-  return <><div className="barre"><button type="button" onClick={sortir} aria-label="Quitter"><Ico n="fermer" /></button></div><div className="invitation annonce">{score > 0 && <p className="note"><strong>{score}</strong><span>bonnes réponses de suite</span></p>}<h1>{titre}</h1><p className="intro">{typo(texte)}</p><button type="button" className="pan large" ref={b} onClick={partir}>{bouton} <Ico n="fleche" /></button></div></>;
+  return <><div className="barre"><button type="button" onClick={sortir} aria-label="Quitter"><Ico n="fermer" /></button></div><div className="invitation annonce">{score > 0 && <p className="note"><strong>{score}</strong><span>bonnes réponses de suite</span></p>}{!score && <Insigne n={insigne} />}<h1>{titre}</h1><p className="intro">{typo(texte)}</p><button type="button" className="pan large" ref={b} onClick={partir}>{bouton} <Ico n="fleche" /></button></div></>;
 }
 
 function Question({ B, serie, rang, avancer, terminer, sortir }) {
