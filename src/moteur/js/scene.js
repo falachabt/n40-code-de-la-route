@@ -1,7 +1,7 @@
 // Construction d'une situation de conduite à partir d'une description courte.
 // Voir data/scenes.js pour les descriptions, et LISEZMOI.md pour la grammaire.
 import { T, mat, m, box, cyl, sph, lum, toile, compacter, TEINTES } from './modeles.js';
-import * as M from './modeles.js'; import * as D from './decor.js'; import { Lot, mv } from './lot.js';
+import * as M from './modeles.js'; import * as D from './decor.js'; import * as MODELES from './modeles.js'; import * as DECOR from './decor.js'; import { Lot, mv } from './lot.js';
 
 export const V = 3.5;                                   // largeur d'une voie
 export const DIR = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
@@ -34,7 +34,7 @@ const MAT = {
 const mats = {};
 
 const FAB = new Map();
-export function fabrique(kind, c, o = {}) { const g = brut(kind, c, o); return ['cone', 'boule', 'carton', 'triangle'].includes(kind) ? g : compacter(g); }
+export function fabrique(kind, c, o = {}) { let g = brut(kind, c, o); if (!['cone', 'boule', 'carton', 'triangle'].includes(kind)) g = compacter(g); g.userData.genre = [kind, c, o]; return g; }
 function brut(kind, c, o) {
   switch (kind) {
     case 'voiture': return M.voiture(c, o);
@@ -63,7 +63,7 @@ function brut(kind, c, o) {
   throw new Error('objet inconnu ' + kind);
 }
 // Trafic d'ambiance : toujours dans des teintes neutres, jamais une couleur citée par une question.
-function passant(kind, teinte, o = {}) { const k = kind + teinte + JSON.stringify(o); if (!FAB.has(k)) FAB.set(k, fabrique(kind, teinte, o)); const g = FAB.get(k).clone(true); g.userData = { L: FAB.get(k).userData.L, l: FAB.get(k).userData.l }; return g; }
+function passant(kind, teinte, o = {}) { const k = kind + teinte + JSON.stringify(o); if (!FAB.has(k)) FAB.set(k, fabrique(kind, teinte, o)); const g = FAB.get(k).clone(true); g.userData = { L: FAB.get(k).userData.L, l: FAB.get(k).userData.l, genre: [kind, teinte, o] }; return g; }
 // Trajectoire d'un véhicule à une intersection (liste de points au sol)
 export function trajectoire(bras, mv, depuis = 10, jusque = 42) {
   const d = DIR[bras], h = neg(d), r = droite(h), s = DIR[sortie(bras, mv)], rs = droite(s), o = V / 2, k = 5.6, P = [];
@@ -75,8 +75,16 @@ export function trajectoire(bras, mv, depuis = 10, jusque = 42) {
   ligne(C, D, 30); P.push(D); return P;
 }
 
-export async function construire(sp) {
-  const S = new T.Scene(), R = { scene: S, blinks: [], mobiles: [], ambiants: [], spec: sp };
+// Avec { journal: true }, rend aussi R.journal : tout ce qui est posé dans la scène, en mètres (sert à outils/export-scenes.mjs).
+const plate = v => Array.isArray(v) ? v.map(plate) : v?.isObject3D || v?.isMatrix4 ? undefined : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x !== 'function' && typeof x !== 'object')) : typeof v === 'function' ? undefined : v;
+const note = (J, X, type) => new Proxy(X, { get: (o, n) => typeof o[n] !== 'function' ? o[n] : (...a) => {
+  const r = o[n](...a); if (type === 'decor') { if (n === 'repere') r.elements && REPERES.set(r, a); else J.push({ t: 'decor', quoi: n, a: a.map(v => REPERES.get(v) ?? (Array.isArray(v) || v instanceof Lot || v?.isScene ? undefined : plate(v))).filter(v => v !== undefined && !(v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)) }); return r; }
+  const marque = g => { g.userData.genre = [n, '', { a: a.map(plate) }]; return g; }; return ['panneau'].includes(n) ? r.then(marque) : ['feuTricolore', 'feuPieton'].includes(n) ? marque(r) : r;
+} });
+const REPERES = new WeakMap();
+export async function construire(sp, { journal } = {}) {
+  const J = journal ? [] : null, M = J ? note(J, MODELES, 'modele') : MODELES, D = J ? note(J, DECOR, 'decor') : DECOR;
+  const S = new T.Scene(), R = { scene: S, blinks: [], mobiles: [], ambiants: [], spec: sp, journal: J };
   const nuit = sp.w === 'nuit', brouil = sp.w === 'brouillard', pluie = sp.w === 'pluie', neige = sp.w === 'neige';
   const env = sp.env ?? 'ville', gr = sp.graine ?? [...JSON.stringify([sp.r, sp.v, sp.sg, sp.o, sp.fx])].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) % 9973, al = alea(gr), av = alea(gr * 31 + 5), vie = sp.vie ?? 1, meteo = pluie ? 'pluie' : neige ? 'neige' : '';
   const X = k => mats[k + meteo] ??= MAT[k](meteo);
@@ -85,8 +93,8 @@ export async function construire(sp) {
   S.add(new T.HemisphereLight(nuit ? 0x54658c : 0xeaf3ff, nuit ? 0x1a1f2b : 0xb5ad9b, nuit ? 1.0 : pluie || brouil || neige ? 2.7 : 1.95));
   const sol = new T.DirectionalLight(nuit ? 0xbfd0ff : 0xfff1dc, nuit ? .25 : brouil || pluie ? .5 : neige ? .9 : 2.5); sol.position.set(-22, 42, 26); sol.castShadow = !brouil && !nuit; sol.shadow.mapSize.set(2048, 2048);
   Object.assign(sol.shadow.camera, { left: -48, right: 48, top: 60, bottom: -40, near: 1, far: 140 }); sol.shadow.bias = -.0005; sol.shadow.normalBias = .035; S.add(sol, sol.target);
-  const ajoute = (o, x, z, rot = 0, y = 0) => { o.position.set(x, y, z); o.rotation.y = rot; S.add(o); if (o.userData.blinks) R.blinks.push(...o.userData.blinks); return o; };
-  const plat = (w, d, k, x, z, y, rot = 0) => { const p = m(new T.PlaneGeometry(w, d), typeof k === 'string' ? X(k) : k, x, y, z, S, false); p.rotation.set(-Math.PI / 2, 0, rot); p.receiveShadow = true; return p; };
+  const ajoute = (o, x, z, rot = 0, y = 0) => { J?.push({ t: 'objet', o }); o.position.set(x, y, z); o.rotation.y = rot; S.add(o); if (o.userData.blinks) R.blinks.push(...o.userData.blinks); return o; };
+  const plat = (w, d, k, x, z, y, rot = 0) => { J?.push({ t: 'plat', m: typeof k === 'string' ? k : 'special', w, d, x, z, y, rot }); const p = m(new T.PlaneGeometry(w, d), typeof k === 'string' ? X(k) : k, x, y, z, S, false); p.rotation.set(-Math.PI / 2, 0, rot); p.receiveShadow = true; return p; };
     R.ajoute = ajoute; const att = [], ville = env === 'ville', L = new Lot(), FE = new Lot(), ens = []; if (nuit) L.lum = new Lot();
   plat(900, 900, neige ? 'herbe' : ville ? 'sol' : 'herbe', 0, -80, sp.cote < 0 ? -40 : -.06);
 
@@ -149,7 +157,7 @@ export async function construire(sp) {
   }
   function surfacePave() { return mats['pave' + meteo] ??= surface(neige ? 0xe6ebf0 : 0xa2695a, { dalle: .35, tache: .1 }); }
   function ringMarque(Re) { for (const b of ['S', 'E', 'N', 'W']) if (!(sp.no ?? '').includes(b) && !(sp.lg ?? {})[b] && sp.lg) { /* sans ligne */ } }
-  function coin(sx, sz, aX, aZ, Re, RC) {
+  function coin(sx, sz, aX, aZ, Re, RC) { J?.push({ t: 'coin', sx, sz, aX, aZ, Re, RC });
     const L = 130, f = (off, r) => { const s = new T.Shape(), a = V + off;
       if (Re) { const Rr = Re + off, t = Math.asin(a / Rr); s.moveTo(a, Rr * Math.cos(t)); s.lineTo(a, L); s.lineTo(L, L); s.lineTo(L, a); s.lineTo(Rr * Math.cos(t), a); s.absarc(0, 0, Rr, t, Math.PI / 2 - t, false); }
       else if (aX && aZ) { s.moveTo(a, a + r); s.lineTo(a, L); s.lineTo(L, L); s.lineTo(L, a); s.lineTo(a + r, a); s.absarc(a + r, a + r, r, -Math.PI / 2, Math.PI, true); }
@@ -197,7 +205,7 @@ export async function construire(sp) {
     const chem = s => { let x = 0, z = -s, a = 0; if (Rv && s > s0) { const t = Math.min((s - s0) / Math.abs(Rv), 2.2), g = Math.sign(Rv); x = g * Math.abs(Rv) * (1 - Math.cos(t)); z = -s0 - Math.abs(Rv) * Math.sin(t); a = g * t; } let y = 0; if (cote) { const u = Math.max(0, s - 6); y = cote < 0 ? -.075 * s : 3.6 * Math.sin(Math.min(u / 34, 1) * Math.PI / 2) - (u > 34 ? (u - 34) * .13 : 0); } return [x, y, z, a]; };
     const P = (lat, s, h = 0) => { const [x, y, z, a] = chem(s); return [x + Math.cos(a) * lat, y + h, z + Math.sin(a) * lat, -a]; };
     R.place = P;
-    const ruban = (l1, l2, s1, s2, k, h, h2 = h) => { const n = Math.max(1, Math.ceil((s2 - s1) / (Rv || cote ? 2 : 40))), p = [], ix = []; for (let i = 0; i <= n; i++) { const s = s1 + (s2 - s1) * i / n, a = P(l1, s, h), b = P(l2, s, h2); p.push(a[0], a[1], a[2], b[0], b[1], b[2]); if (i < n) { const q = i * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const o = m(g, X(k), 0, 0, 0, S, false); o.receiveShadow = true; return o; };
+    const ruban = (l1, l2, s1, s2, k, h, h2 = h) => { const n = Math.max(1, Math.ceil((s2 - s1) / (Rv || cote ? 2 : 40))), p = [], ix = []; for (let i = 0; i <= n; i++) { const s = s1 + (s2 - s1) * i / n, a = P(l1, s, h), b = P(l2, s, h2); if (!i) J?.push({ t: 'ruban', m: k, bords: [] }); J?.at(-1).bords.push([a.slice(0, 3), b.slice(0, 3)]); p.push(a[0], a[1], a[2], b[0], b[1], b[2]); if (i < n) { const q = i * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const o = m(g, X(k), 0, 0, 0, S, false); o.receiveShadow = true; return o; };
     const zebs = [].concat(sp.zb ?? []), pkg = ville && !sp.vir && sp.pkG !== 0 && nо === 1 && !sep ? 2.2 : 0;
     const xD = V, xA = V - V * nl, A = -80, B = 280, med = sep ? (auto ? 3.4 : 2.6) : 0, xG = xA - med - V * nо, bw = bau ? 3 : 0, cyc = sp.bc ? 1.7 : 0, pk = sp.pk ? 2.3 : 0;
     ruban(xG - pkg - (auto ? 3 : 0), xD + bw + cyc + pk, A, B, 'route', .004);
@@ -233,7 +241,7 @@ export async function construire(sp) {
     // éléments
     for (const d of zebs) for (let q = bordG + .3; q < xD - .3; q += 1.05) ruban(q, q + .5, d, d + 3, 'blanc', .021);
     for (const [d, k] of sp.tr ?? []) { if (k === 'stop') ruban(xA + .15, xD - .15, d, d + .5, 'blanc', .022); else for (let q = xA + .3; q < xD - .5; q += 1) ruban(q, q + .5, d, d + (k === 'feu' ? .15 : .5), 'blanc', .022); }
-    if (sp.dos) { const [x, y, z, a] = P((xG + xD) / 2, sp.dos); const d = m(new T.CylinderGeometry(6, 6, xD - xG, 40, 1, false, -.33, .66), X('route'), 0, 0, 0); const g = new T.Group(); g.add(d); d.rotation.z = Math.PI / 2; d.position.y = -5.84; d.rotation.order = 'ZXY'; ajoute(g, x, z, a, 0); for (let q = xG + .7; q < xD - .4; q += 1.4) { const s = new T.Shape(); s.moveTo(-.35, 0); s.lineTo(.35, 0); s.lineTo(0, 1.25); s.closePath(); const p = new T.ShapeGeometry(s), v = p.attributes.position; for (let i = 0; i < v.count; i++) { const zz = 1.86 - v.getY(i); v.setXYZ(i, v.getX(i), Math.sqrt(Math.max(0, 36 - zz * zz)) - 5.84 + .015, zz); } p.computeVertexNormals(); m(p, X('blanc'), q, 0, z, S, false); } }
+    if (sp.dos) { const [x, y, z, a] = P((xG + xD) / 2, sp.dos); const d = m(new T.CylinderGeometry(6, 6, xD - xG, 40, 1, false, -.33, .66), X('route'), 0, 0, 0); const g = new T.Group(); g.userData.genre = ['ralentisseur', '', { largeur: xD - xG }]; g.add(d); d.rotation.z = Math.PI / 2; d.position.y = -5.84; d.rotation.order = 'ZXY'; ajoute(g, x, z, a, 0); for (let q = xG + .7; q < xD - .4; q += 1.4) { const s = new T.Shape(); s.moveTo(-.35, 0); s.lineTo(.35, 0); s.lineTo(0, 1.25); s.closePath(); const p = new T.ShapeGeometry(s), v = p.attributes.position; for (let i = 0; i < v.count; i++) { const zz = 1.86 - v.getY(i); v.setXYZ(i, v.getX(i), Math.sqrt(Math.max(0, 36 - zz * zz)) - 5.84 + .015, zz); } p.computeVertexNormals(); m(p, X('blanc'), q, 0, z, S, false); } }
     if (sp.rail) rail(sp.rail);
     if (sp.tun) tunnel(sp.tun);
     const latSg = auto ? 2 : ville ? .7 : 1.5;
@@ -288,30 +296,30 @@ export async function construire(sp) {
         } else { if (sp.face !== 0 && nо && !Rv && cote !== 1 && !sp.tun && !sp.rail) { amb('voiture', lo(1), 92, -1); amb(mont ? 'voiture' : 'utilitaire', lo(1), 148, -1); } if (sp.dev !== 0 && !Rv && !cote && !sp.tun && !sp.rail) amb('voiture', ego.lat, Math.max(120, loin + 60), 1); if (sp.face !== 0 && !cote && !Rv && !sp.retro) amb('voiture', lo(1), -46, -1); }
       }
     }
-    function paroi() { // montagne : talus rocheux à droite, vide et glissière à gauche
+    function paroi() { J?.push({ t: 'paroi' }); // montagne : talus rocheux à droite, vide et glissière à gauche
       for (let s = -24; s < 150; s += 5) for (const [q, h] of [[4.6, 2.2], [7.6, 5], [12, 8.5], [19, 13]]) { const [x, y, z] = P(bordD + q + al() * 1.2, s + al() * 3); if (Rv && [...Array(50)].some((_, i) => { const p = P((xD + xG) / 2, i * 4 - 20); return Math.hypot(p[0] - x, p[2] - z) < (xD - xG) / 2 + 2.6; })) continue; if (masque(x, z, 4, h)) continue; L.mis(billeGeo(), neige ? [0xe8eef4, 0xd5dee7][Math.floor(al() * 2)] : [0x8d8a83, 0x9b968c, 0x7f7b73, 0x7d8a5f][Math.floor(al() * 4)], x, y + h * .22, z, 2.2 + h * .14, h * .5 + .3, 2.6 + h * .1, al() * 6, al() * .4, 0, .12); if (al() > .6) L.mis(billeGeo(), 0x6f8a4c, x - 1.2, y + h * .5, z, 1.2, .4, 1.3, al() * 6, 0, 0, .1); if (h > 8 && al() > .5) D.arbre(L, x + 1, y + h * .62, z, .7, al, 'sapin'); }
       glissiere(bordG - .7); }
     function billeGeo() { return M.G('roc')(() => new T.IcosahedronGeometry(1, 0)); }
-    function glissiere(lat) { const n = Rv || cote ? 60 : 1; for (let i = 0; i < n; i++) { const a = A + (B - A) * i / n, b = A + (B - A) * (i + 1) / n, p = P(lat, a), q = P(lat, b), l = Math.hypot(q[0] - p[0], q[2] - p[2]), r = Math.atan2(q[0] - p[0], q[2] - p[2]), t = -Math.atan2(q[1] - p[1], l); for (const [y, h, w, c] of [[.7, .09, .1, 0xc9cfd5], [.6, .12, .05, 0xa3aab1], [.5, .09, .1, 0xc9cfd5]]) FE.b(c, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + y, (p[2] + q[2]) / 2, w, h, l + .05, r, t); } for (let s = A; s < 130; s += 4) { const p = P(lat, s); FE.b(0x9aa1a9, p[0], p[1] + .32, p[2], .08, .66, .12); } }
+    function glissiere(lat) { J?.push({ t: 'glissiere', lat: lat }); const n = Rv || cote ? 60 : 1; for (let i = 0; i < n; i++) { const a = A + (B - A) * i / n, b = A + (B - A) * (i + 1) / n, p = P(lat, a), q = P(lat, b), l = Math.hypot(q[0] - p[0], q[2] - p[2]), r = Math.atan2(q[0] - p[0], q[2] - p[2]), t = -Math.atan2(q[1] - p[1], l); for (const [y, h, w, c] of [[.7, .09, .1, 0xc9cfd5], [.6, .12, .05, 0xa3aab1], [.5, .09, .1, 0xc9cfd5]]) FE.b(c, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + y, (p[2] + q[2]) / 2, w, h, l + .05, r, t); } for (let s = A; s < 130; s += 4) { const p = P(lat, s); FE.b(0x9aa1a9, p[0], p[1] + .32, p[2], .08, .66, .12); } }
     function biseau(x, a, b, inv) { const p = inv ? [x, .012, -b, x + V, .012, -a, x, .012, -a] : [x, .012, -a, x + V, .012, -a, x, .012, -b], g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(inv ? [p[0], p[1], p[2], p[6], p[7], p[8], p[3], p[4], p[5]].map((v, i, t) => t[[0, 1, 2, 6, 7, 8, 3, 4, 5][i]]) : p, 3)); g.computeVertexNormals(); const o = m(g, X('route'), 0, 0, 0, S, false); o.receiveShadow = true; }
-    function flecheRab(x, s) { const f = new T.Shape(); [[.35, 0], [.55, 0], [.55, 2.6], [.95, 2.6], [.95, 2.2], [1.6, 3.1], [.95, 4], [.95, 3.4], [.35, 3.4]].forEach((p, i) => i ? f.lineTo(...p) : f.moveTo(...p)); const o = m(new T.ShapeGeometry(f), X('blanc'), x - .6, .022, -s, S, false); o.rotation.x = -Math.PI / 2; }
-    function velos(x, L) { const t = toile(128, 128, logoVelo); if (t) for (const s of L) { const p = P(x, s); plat(1.3, 2, new T.MeshBasicMaterial({ map: t, transparent: true }), p[0], p[2], .026); } }
-    function txt(s, x, L) { const t = toile(256, 256, k => { k.fillStyle = '#f6f6f2'; k.font = '900 120px Overpass,sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(s, 128, 128, 250); }); if (t) for (const d of L) { const p = P(x, d); plat(2.6, 5, new T.MeshBasicMaterial({ map: t, transparent: true }), p[0], p[2], .026); } }
-    function rail(o) { const d = o.d ?? 22; plat(200, 4.4, 'ballast', 0, -d, .0); for (let x = -60; x < 60; x += .62) if (x < xG - .3 || x > xD + .3) L.b(0x6e6257, x, .03, -d, .24, .1, 2.6); plat(xD - xG, 4.6, 'route', (xD + xG) / 2, -d, .012); for (const q of [-.72, .72]) m(box(200, .1, .09), X('rail'), 0, .035, -d + q, S, false);
+    function flecheRab(x, s) { J?.push({ t: 'flecheRabattement', lat: x, s }); const f = new T.Shape(); [[.35, 0], [.55, 0], [.55, 2.6], [.95, 2.6], [.95, 2.2], [1.6, 3.1], [.95, 4], [.95, 3.4], [.35, 3.4]].forEach((p, i) => i ? f.lineTo(...p) : f.moveTo(...p)); const o = m(new T.ShapeGeometry(f), X('blanc'), x - .6, .022, -s, S, false); o.rotation.x = -Math.PI / 2; }
+    function velos(x, L) { J?.push({ t: 'logoVelo', lat: x, s: L }); const t = toile(128, 128, logoVelo); if (t) for (const s of L) { const p = P(x, s); plat(1.3, 2, new T.MeshBasicMaterial({ map: t, transparent: true }), p[0], p[2], .026); } }
+    function txt(s, x, L) { J?.push({ t: 'texteSol', texte: s, lat: x, s: L }); const t = toile(256, 256, k => { k.fillStyle = '#f6f6f2'; k.font = '900 120px Overpass,sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(s, 128, 128, 250); }); if (t) for (const d of L) { const p = P(x, d); plat(2.6, 5, new T.MeshBasicMaterial({ map: t, transparent: true }), p[0], p[2], .026); } }
+    function rail(o) { J?.push({ t: 'rail', o }); const d = o.d ?? 22; plat(200, 4.4, 'ballast', 0, -d, .0); for (let x = -60; x < 60; x += .62) if (x < xG - .3 || x > xD + .3) L.b(0x6e6257, x, .03, -d, .24, .1, 2.6); plat(xD - xG, 4.6, 'route', (xD + xG) / 2, -d, .012); for (const q of [-.72, .72]) m(box(200, .1, .09), X('rail'), 0, .035, -d + q, S, false);
       if (o.caten) for (const x of [-30, 26]) L.b(0x8d949c, x, 3.5, -d - 3, .2, 7, .2);
       D.maison(L, D.repere(bordD + 11, 0, -d - 6, -.2), al, { w: 8 });
       const bar = (lat, dir, z) => { const p = P(lat, d + z); m(box(.35, 1.15, .45), mat(0xe9ebed), p[0], .57, p[2], S); if (o.b !== undefined) { const L = (nl * V) - .2, g = new T.Group(); for (let i = 0; i < 6; i++) m(box(L / 6, .12, .07), mat(i % 2 ? 0xffffff : 0xd8161b), dir * (i + .5) * L / 6, 0, 0, g); g.position.set(p[0], 1.05, p[2]); g.rotation.z = -dir * (1 - o.b) * -1.35; S.add(g); }
         if (o.f !== undefined) { const f = new T.Group(); m(cyl(.05, .05, 2.5, 10), mat(0xf2f3f4), 0, 1.25, 0, f); m(new T.CircleGeometry(.4, 28), mat(0xffffff), 0, 2.35, -.01, f, false); m(new T.CircleGeometry(.36, 28), mat(0x17191c), 0, 2.35, 0, f, false); const l = m(new T.CircleGeometry(.17, 24), o.f === 1 ? lum(0xff1d12) : mat(0x5a1512), 0, 2.35, .02, f, false); f.position.set(p[0] + Math.sign(dir) * -.55, 0, p[2]); if (dir > 0) f.rotation.y = Math.PI; S.add(f); if (o.f === 1) R.blinks.push(l); } };
       if (o.b !== undefined) { bar(xD + .45, -1, -3.6); bar(xG - .45, 1, 3.6); }
-      if (o.train) { const g = new T.Group(); for (let i = 0; i < 3; i++) { m(box(17, 2.7, 2.75), mat(0xe9ecf0, { roughness: .35 }), i * 17.6, 2.25, 0, g); m(box(17.02, .5, 2.77), mat(0x1f62a8, { roughness: .4 }), i * 17.6, 1.25, 0, g, false); for (const q of [-4.4, 4.4]) m(box(1.4, 2.1, 2.79), mat(0xe2502a), i * 17.6 + q, 2.0, 0, g, false); for (let j = 0; j < 7; j++) m(box(1.45, .85, 2.8), mat(0x26313d, { roughness: .2 }), i * 17.6 - 6.9 + j * 2.3, 2.75, 0, g, false); m(box(16.4, .3, 2.2), mat(0x59616a), i * 17.6, 3.7, 0, g); m(box(14, .5, 2), mat(0x24272c), i * 17.6, .6, 0, g); } ajoute(compacter(g), o.train, -d); } }
-    function tunnel(d) { const w = (xD - xG) / 2 + 2.2, c = (xD + xG) / 2, s = new T.Shape(); s.moveTo(-60, -1); s.lineTo(60, -1); s.lineTo(60, 9); s.quadraticCurveTo(30, 19, 8, 17); s.lineTo(-14, 18); s.quadraticCurveTo(-36, 16, -60, 7); s.closePath(); const h = new T.Path(); h.moveTo(-w, -1); h.lineTo(-w, 3.4); h.absarc(0, 3.4, w, Math.PI, 0, true); h.lineTo(w, -1); h.closePath(); s.holes.push(h); m(new T.ShapeGeometry(s), surface(neige ? 0xe9eff4 : 0x77885a, { tache: .3, grain: .25 }), c, 0, -d, S);
+      if (o.train) { const g = new T.Group(); g.userData.genre = ['train', '', { voitures: 3, longueur: 17, axe: 'x' }]; for (let i = 0; i < 3; i++) { m(box(17, 2.7, 2.75), mat(0xe9ecf0, { roughness: .35 }), i * 17.6, 2.25, 0, g); m(box(17.02, .5, 2.77), mat(0x1f62a8, { roughness: .4 }), i * 17.6, 1.25, 0, g, false); for (const q of [-4.4, 4.4]) m(box(1.4, 2.1, 2.79), mat(0xe2502a), i * 17.6 + q, 2.0, 0, g, false); for (let j = 0; j < 7; j++) m(box(1.45, .85, 2.8), mat(0x26313d, { roughness: .2 }), i * 17.6 - 6.9 + j * 2.3, 2.75, 0, g, false); m(box(16.4, .3, 2.2), mat(0x59616a), i * 17.6, 3.7, 0, g); m(box(14, .5, 2), mat(0x24272c), i * 17.6, .6, 0, g); } ajoute(compacter(g), o.train, -d); } }
+    function tunnel(d) { J?.push({ t: 'tunnel', d }); const w = (xD - xG) / 2 + 2.2, c = (xD + xG) / 2, s = new T.Shape(); s.moveTo(-60, -1); s.lineTo(60, -1); s.lineTo(60, 9); s.quadraticCurveTo(30, 19, 8, 17); s.lineTo(-14, 18); s.quadraticCurveTo(-36, 16, -60, 7); s.closePath(); const h = new T.Path(); h.moveTo(-w, -1); h.lineTo(-w, 3.4); h.absarc(0, 3.4, w, Math.PI, 0, true); h.lineTo(w, -1); h.closePath(); s.holes.push(h); m(new T.ShapeGeometry(s), surface(neige ? 0xe9eff4 : 0x77885a, { tache: .3, grain: .25 }), c, 0, -d, S);
       const an = new T.Shape(); an.absarc(0, 3.4, w + 1.1, 0, Math.PI, false); an.lineTo(-w - 1.1, -.2); an.lineTo(-w, -.2); an.lineTo(-w, 3.4); an.absarc(0, 3.4, w, Math.PI, 0, true); an.lineTo(w, -.2); an.lineTo(w + 1.1, -.2); an.closePath(); m(new T.ExtrudeGeometry(an, { depth: 1.2, bevelEnabled: false }), surface(0xb4afa4, { tache: .12 }), c, 0, -d, S);
       const mt = new T.MeshStandardMaterial({ color: 0x8a8578, side: 2, roughness: 1 }), t = m(new T.CylinderGeometry(w, w, 150, 28, 1, true, 0, Math.PI), mt, c, 3.4, -d - 75, S, false); t.geometry.rotateY(-Math.PI / 2); t.rotation.set(-Math.PI / 2, 0, 0, 'YXZ'); for (const q of [-w, w]) { const k = m(new T.PlaneGeometry(150, 3.6), mt, c + q, 1.7, -d - 75, S, false); k.rotation.y = Math.PI / 2; } for (const s of [-1, 1]) m(box(1.6, .22, 150), X('trottoir'), c + s * (w - .85), .1, -d - 75, S, false);
       for (let i = 0; i < 14; i++) for (const q of [-2, 2]) m(box(.35, .08, 2.6), lum(0xfff0c4), c + q, 3.4 + w - .75, -d - 4 - i * 9, S, false); for (let i = 0; i < 4; i++) { const q = m(box(.05, .5, .9), lum(0x18a050), c + w - .08, 2.6, -d - 12 - i * 28, S, false); q.position.x -= .05; m(box(.08, 2, 1), mat(0x1f7a45), c + w - .05, 1.2, -d - 14 - i * 28, S, false); }
       for (let i = 0; i < 46; i++) { const x = (al() > .5 ? 1 : -1) * (w + 3 + al() * 46); D.arbre(L, c + x, Math.max(1, 15 - Math.abs(x) * .16), -d - 3 - al() * 14, .8 + al() * .5, al, al() > .5 ? 'sapin' : ''); } }
   }
   function logoVelo(k) { k.strokeStyle = '#f6f6f2'; k.lineWidth = 8; k.lineCap = 'round'; k.beginPath(); k.arc(34, 84, 22, 0, 7); k.moveTo(116, 84); k.arc(94, 84, 22, 0, 7); k.moveTo(34, 84); k.lineTo(52, 46); k.lineTo(84, 46); k.lineTo(94, 84); k.moveTo(52, 46); k.lineTo(64, 84); k.lineTo(84, 46); k.moveTo(84, 46); k.lineTo(80, 32); k.lineTo(94, 32); k.stroke(); }
-  function fleches(k, x, z, rot) { const L = { T: [[-.09, -1.6], [.09, -1.6], [.09, .5], [.35, .5], [0, 1.6], [-.35, .5], [-.09, .5]], D: [[-.09, -1.6], [.09, -1.6], [.09, .35], [.4, .35], [.4, .02], [1.05, .5], [.4, .98], [.4, .62], [-.09, .62]] }; L.G = L.D.map(([a, b]) => [-a, b]).reverse(); for (const c of k) { const s = new T.Shape(); L[c].forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); const o = m(new T.ShapeGeometry(s), X('blanc'), x, .024, z, S, false); o.rotation.set(-Math.PI / 2, 0, rot); o.scale.setScalar(1.25); } }
+  function fleches(k, x, z, rot) { J?.push({ t: 'fleches', k, x, z, rot }); const L = { T: [[-.09, -1.6], [.09, -1.6], [.09, .5], [.35, .5], [0, 1.6], [-.35, .5], [-.09, .5]], D: [[-.09, -1.6], [.09, -1.6], [.09, .35], [.4, .35], [.4, .02], [1.05, .5], [.4, .98], [.4, .62], [-.09, .62]] }; L.G = L.D.map(([a, b]) => [-a, b]).reverse(); for (const c of k) { const s = new T.Shape(); L[c].forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); const o = m(new T.ShapeGeometry(s), X('blanc'), x, .024, z, S, false); o.rotation.set(-Math.PI / 2, 0, rot); o.scale.setScalar(1.25); } }
 
   // piétons et objets libres : [genre, couleur, x, z(monde), cap en degrés, options]
   for (const [k, c, x, z, rot = 0, o = {}] of sp.o ?? []) { const g = ajoute(fabrique(k, c, o), x, z, rot * Math.PI / 180, o.y ?? 0); R.mobiles.push({ g, c, k, libre: 1, o }); }

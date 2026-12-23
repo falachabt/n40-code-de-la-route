@@ -8,6 +8,7 @@ import { creer, lienDefi, MODES, nomThemeDuel } from '../lib/duels.js';
 import { annoncer, typo } from '../lib/textes.js';
 import Connexion from './Connexion.jsx';
 import Visuel from './Visuel.jsx';
+import PlusDeDetails from '../details/PlusDeDetails.jsx';
 import Ico from './Ico.jsx';
 
 const FINIS = ['termine', 'refuse', 'annule', 'expire'];
@@ -136,5 +137,5 @@ function Bilan({ d }) {
 const Point = ({ j }) => <i className={'pt ' + (!j?.choix?.length ? 'vide' : j.juste ? 'v' : 'f')} />;
 function Pli({ o: { question: q, correction: c, moi, autre }, x }) {
   const [ouvert, setOuvert] = useState(false), mot = j => !j?.choix?.length ? 'pas de réponse' : j.juste ? 'bonne réponse' : 'mauvaise réponse';
-  return <details onToggle={ev => setOuvert(ev.currentTarget.open)}><summary><span>{typo(q.q)}</span><span className="pts" role="img" aria-label={`Toi : ${mot(moi)}. ${x} : ${mot(autre)}.`}><Point j={moi} /><Point j={autre} /></span><Ico n="chevron" /></summary>{ouvert && <div><Visuel v={c.v} decrire complet revele={typeof c.v === 'object'} /><ul>{q.a.map((a, k) => { const t = moi?.choix?.includes(k), l = autre?.choix?.includes(k), ok = c.ok.includes(k); return ok || t || l ? <li key={k} className={ok ? 'v' : 'f'}>{typo(a)} <small>({[ok ? 'bonne réponse' : '', t ? 'toi' : '', l ? x : ''].filter(Boolean).join(', ')})</small></li> : null; })}</ul><p>{typo(c.x)}</p></div>}</details>;
+  return <details onToggle={ev => setOuvert(ev.currentTarget.open)}><summary><span>{typo(q.q)}</span><span className="pts" role="img" aria-label={`Toi : ${mot(moi)}. ${x} : ${mot(autre)}.`}><Point j={moi} /><Point j={autre} /></span><Ico n="chevron" /></summary>{ouvert && <div><Visuel v={c.v} decrire complet revele={typeof c.v === 'object'} /><ul>{q.a.map((a, k) => { const t = moi?.choix?.includes(k), l = autre?.choix?.includes(k), ok = c.ok.includes(k); return ok || t || l ? <li key={k} className={ok ? 'v' : 'f'}>{typo(a)} <small>({[ok ? 'bonne réponse' : '', t ? 'toi' : '', l ? x : ''].filter(Boolean).join(', ')})</small></li> : null; })}</ul><p>{typo(c.x)}</p><PlusDeDetails q={{ ...q, ...c, gen: /^K\d/.test(c.id) }} /></div>}</details>;
 }

@@ -4,6 +4,7 @@ import { jourDe, noter } from '../lib/etat.js';
 import { useBanque, useEtat } from '../lib/usage.js';
 import { annoncer, typo } from '../lib/textes.js';
 import Visuel from './Visuel.jsx';
+import PlusDeDetails from '../details/PlusDeDetails.jsx';
 import Lancer from './Lancer.jsx';
 
 const CLE = 'n40-question-du-jour';
@@ -25,5 +26,5 @@ export default function QuestionDuJour({ fermer }) {
   return <div className="question du-jour">{q ? <Visuel v={q.v} revele={choix != null} /> : <div className="visuel"><div className="scene" /><div className="attente3d" aria-hidden="true"><i /></div></div>}
     <div><p className="enonce" id="qj-q">Je suis en bleu. {q ? typo(q.q) : 'Qui passe en premier\u00a0?'}</p>
       <div className="reponses" role="group" aria-labelledby="qj-q">{q ? q.ordre.map((r, k) => { const bon = r === q.ok[0], mis = r === choix; return <button key={r} type="button" disabled={choix != null} className={choix == null ? '' : bon ? 'ok' : mis ? 'ko' : ''} onClick={() => jouer(r)}><b>{'ABCD'[k]}</b><span>{typo(q.a[r])}</span>{choix != null && (bon || mis) && <em>{bon ? 'Bonne' : 'Fausse'}</em>}</button>; }) : [0, 1, 2].map(k => <button key={k} type="button" disabled aria-hidden="true"><b>{'ABC'[k]}</b><span>&nbsp;</span></button>)}</div>
-      {choix != null && <div className="apres-reponse" ref={suite}><div className={'correction' + (juste ? '' : ' faux')}><h2>{juste ? 'Bien vu' : 'Raté'}</h2><p>{typo(q.x)}</p></div><div className="actions">{fermer && <button type="button" className="pan large" onClick={fermer}>Continuer ma route</button>}<Lancer type="croix" className={'pan large' + (fermer ? ' blanc' : '')}>10 autres carrefours</Lancer></div></div>}</div></div>;
+      {choix != null && <div className="apres-reponse" ref={suite}><div className={'correction' + (juste ? '' : ' faux')}><h2>{juste ? 'Bien vu' : 'Raté'}</h2><p>{typo(q.x)}</p><PlusDeDetails q={q} /></div><div className="actions">{fermer && <button type="button" className="pan large" onClick={fermer}>Continuer ma route</button>}<Lancer type="croix" className={'pan large' + (fermer ? ' blanc' : '')}>10 autres carrefours</Lancer></div></div>}</div></div>;
 }

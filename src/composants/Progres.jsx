@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ETAPES, KM_TOTAL } from '../moteur/data/cours.js';
 import { km } from '../moteur/js/parcours.js';
@@ -7,11 +7,11 @@ import * as E from '../lib/etat.js';
 import { useBanque, useEtat } from '../lib/usage.js';
 import { estimation, BADGES } from '../lib/avancement.js';
 import { pl, annoncer } from '../lib/textes.js';
-import { peutParler } from '../lib/voix.js';
+import ReglageVoix from './ReglageVoix.jsx';
 import { COMPTES } from '../lib/compte.js';
 import Barres from './Barres.jsx';
 export default function Progres() {
-  const { pret, etat } = useEtat(), B = useBanque(), [voix, setVoix] = useState(false), [raz, setRaz] = useState(false); useEffect(() => setVoix(peutParler()), []);
+  const { pret, etat } = useEtat(), B = useBanque(), [raz, setRaz] = useState(false);
   if (!pret || !B) return <div className="page"><div className="titre"><h1>Tes progrès</h1></div><p className="charge">On compte tes kilomètres…</p></div>;
   const X = estimation(B), ex = etat.sess.filter(s => s.type === 'examen').slice(-12), reg = etat.reg, tot = Object.keys(etat.jours).reduce((s, j) => s + E.faitLe(j), 0), suite = E.serieJours();
   const T = Object.fromEntries(ETAPES.map(e => { const L = B.deTheme(e.id); return [e.id, [L.filter(q => E.su(q.id)).length, L.length]]; }));
@@ -32,7 +32,7 @@ export default function Progres() {
     <section><h2>Réglages</h2><div className="reglages">
       <label htmlFor="g-date">Date de mon examen<input type="date" id="g-date" value={reg.examen} onChange={ev => E.regler({ examen: /^\d{4}-\d\d-\d\d$/.test(ev.target.value) ? ev.target.value : '' })} /></label>
       <label htmlFor="g-but">Objectif par jour<select id="g-but" value={reg.but} onChange={ev => E.regler({ but: +ev.target.value })}>{[10, 20, 40, 80].map(n => <option key={n} value={n}>{n} réponses</option>)}</select></label>
-      {voix && <label className="inter" htmlFor="g-son">Lire les questions à voix haute<input type="checkbox" id="g-son" checked={reg.son} onChange={ev => E.regler({ son: ev.target.checked })} /></label>}
+      <ReglageVoix />
       <p className="doux">Ta progression est enregistrée sur cet appareil.{COMPTES && <> <Link href="/compte">La retrouver sur mes autres appareils</Link></>}</p>
       {raz ? <div><p><b>Tout effacer ?</b> Leçons, notes, badges : c’est définitif.</p><div className="rang"><button className="pan" type="button" onClick={() => { E.toutEffacer(); setRaz(false); scrollTo(0, 0); annoncer('Progression effacée'); }}>Oui, effacer</button><button className="pan blanc" type="button" onClick={() => setRaz(false)}>Non, garder</button></div></div> : <button className="lien" type="button" onClick={() => setRaz(true)}>Effacer toute ma progression</button>}
     </div></section></div>;

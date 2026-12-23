@@ -123,3 +123,6 @@ li.v-mer { display: flex !important; }
   .v-portique { inset-inline: 20px; } .v-panneau { width: max-content; margin: 18px 0 0; padding: 14px 22px 12px; border-radius: 12px; text-align: left; } .v-panneau::before { height: 18px; } .v-panneau h1 { font-size: 1.5rem; } .v-panneau p { margin: 4px 0 0; font-size: 1rem; } .v-panneau .pan { display: none; }
 }
 @media (max-width: 359px) { .v-tete-in { gap: 6px; } .v-menu { font-size: 0; gap: 0; width: 44px; justify-content: center; } .v-partir { padding-inline: 14px; } }
+
+/* Texte agrandi sur petit écran : l'en-tête et les titres restent dans l'écran. */
+@media (max-width: 899px) { .v-tete-in { gap: 8px min(20px, 2vw); } .v-menu, .v-partir { font-size: min(1rem, 4.4vw); padding-inline: min(14px, 3vw); } .v-tete .logo span { font-size: min(1.25rem, 6vw); } .v a { overflow-wrap: anywhere; } .v-themes h2 { font-size: min(1.3125rem, 5.9vw); hyphens: auto; overflow-wrap: anywhere; } }

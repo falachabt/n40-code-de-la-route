@@ -46,3 +46,6 @@ Il faut le servir en HTTP (les modules et `panneaux.json` ne se chargent pas dep
 
 ## 23 h 25 : tirages identiques partout
 - `js/priorite.js` : les deux mélanges ne dépendent plus du moteur JavaScript. Une question K12 est la même dans Node, Chrome et Safari.
+
+## Le 23 décembre, 23 h 55 : description des scènes pour Blender
+- `export/` : scènes décrites au mètre près et images de référence, voir `export/LISEZMOI.md`. `construire(spec, { journal: true })` est nouveau, le rendu ne change pas.

@@ -8,6 +8,7 @@ import { pl, typo } from '../lib/textes.js';
 import Lancer from './Lancer.jsx';
 import Barres from './Barres.jsx';
 import Visuel from './Visuel.jsx';
+import PlusDeDetails from '../details/PlusDeDetails.jsx';
 import Ico from './Ico.jsx';
 export default function Resultat() {
   const { pret } = useEtat(), B = useBanque(), r = useRouter(), [R, setR] = useState(null);
@@ -23,7 +24,7 @@ export default function Resultat() {
 }
 function Pli({ q, choix }) {
   const [ouvert, setOuvert] = useState(false);
-  return <details onToggle={ev => setOuvert(ev.currentTarget.open)}><summary>{typo(q.q)}<Ico n="chevron" /></summary>{ouvert && <div><Visuel v={q.v} decrire complet /><ul>{q.a.map((x, i) => q.ok.includes(i) ? <li key={i} className="v">Bonne réponse : {typo(x)}</li> : choix.includes(i) ? <li key={i} className="f">Ta réponse : {x}</li> : null)}{!choix.length && <li className="f">Tu n’as pas répondu.</li>}</ul><p>{typo(q.x)}</p></div>}</details>;
+  return <details onToggle={ev => setOuvert(ev.currentTarget.open)}><summary>{typo(q.q)}<Ico n="chevron" /></summary>{ouvert && <div><Visuel v={q.v} decrire complet /><ul>{q.a.map((x, i) => q.ok.includes(i) ? <li key={i} className="v">Bonne réponse : {typo(x)}</li> : choix.includes(i) ? <li key={i} className="f">Ta réponse : {x}</li> : null)}{!choix.length && <li className="f">Tu n’as pas répondu.</li>}</ul><p>{typo(q.x)}</p><PlusDeDetails q={q} /></div>}</details>;
 }
 function Partage({ code, ok }) {
   const [dit, setDit] = useState(''), adresse = typeof location === 'undefined' ? '' : `${location.origin}/ami/${code}`;

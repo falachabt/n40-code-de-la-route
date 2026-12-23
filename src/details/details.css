@@ -1,0 +1,41 @@
+/* « Plus de détails » : tout est préfixé .det-, sur fond blanc, avec les couleurs du site. */
+.det-plus { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin: 2px 0 -6px; padding: 4px 0; border: 0; background: none; color: var(--encre); font-weight: 600; font-size: 1rem; text-decoration: underline; text-decoration-color: #16181d55; text-underline-offset: 4px; }
+.det-plus:hover { text-decoration-color: currentColor; } .det-plus svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .det-plus + small { margin-top: 4px; }
+.det-panne { display: block; font-size: .9375rem; color: var(--rouge-f); }
+
+.feuille.det { height: min(94dvh, 900px); max-height: none; } .det > header h2 { font-size: 1.375rem; }
+.feuille .det-corps { flex: 1; min-height: 0; padding-top: 0; font-weight: 400; } .det-corps p { margin: 0; }
+.det-resume { font-size: 1.0625rem; line-height: 1.4; color: var(--doux); max-width: 62ch; }
+.det-choix { display: flex; gap: 8px; overflow-x: auto; margin: 10px -16px 0; padding: 3px 16px; scrollbar-width: none; } .det-choix::-webkit-scrollbar { display: none; } .det-choix > * { flex: none; }
+
+.det-duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.det-scene { position: relative; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: #eaeff4; } .det-scene > div:first-child { position: absolute; inset: 0; } .det-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; } .det-scene.prete canvas { opacity: 1; }
+.det-duo.sans .det-ecran, .det-duo.sans .det-barre { display: none; }
+.det-image .visuel, .det-image .schema { margin: 0; } .det-image > * { animation: det-vient .3s; } @keyframes det-vient { from { opacity: 0; } }
+.det-dessus { position: absolute; inset: 0; z-index: 2; background: #fff; animation: det-vient .25s; } .det-dessus .visuel { height: 100%; } .det-dessus .panneaux, .det-dessus .schema { height: 100%; aspect-ratio: auto; box-sizing: border-box; }
+.det-calque { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.det-bulle { position: absolute; left: 0; top: 0; padding: 5px 10px 4px; border-radius: 8px; background: var(--encre); color: #fff; font-weight: 700; font-size: .9375rem; line-height: 1.2; white-space: nowrap; box-shadow: 0 1px 5px #0004; will-change: transform; } .det-bulle.stop { background: var(--rouge-f); } .det-bulle.va { background: var(--vert); }
+.det-fil { display: flex; gap: 5px; margin-top: 8px; } .det-fil i { flex: 1; height: 5px; border-radius: 3px; background: var(--trait); transition: background .2s; } .det-fil .fait { background: #8fb0dc; } .det-fil .la { background: var(--bleu); }
+
+.det-etapes { display: grid; } .det-etapes li { grid-area: 1/1; visibility: hidden; } .det-etapes li[aria-current] { visibility: visible; }
+.det-etapes button { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; width: 100%; padding: 4px 0; border: 0; background: none; text-align: left; } .det-etapes [aria-current] button { cursor: default; }
+.det-etapes button > b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--encre); color: #fff; font-weight: 900; line-height: 1; } .det-etapes strong { display: block; font-size: 1.125rem; font-weight: 900; line-height: 1.25; padding-top: 4px; } .det-etapes span span { display: block; margin-top: 4px; font-size: 1.0625rem; line-height: 1.42; } .det-etapes span b { font-weight: 700; }
+.det-duo.sans li { grid-area: auto; visibility: visible; }
+.det-barre { display: flex; gap: 10px; align-items: center; } .det-barre .pan { flex: 1; } .det-rond { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 2px solid var(--trait); border-radius: 10px; background: #fff; } .det-rond svg { width: 22px; height: 22px; } .det-rond:hover:enabled { border-color: var(--encre); } .det-rond:disabled { color: #a9b0b9; cursor: default; }
+
+.det-suite { display: grid; gap: 20px; margin-top: 26px; } .det-suite section { margin: 0; } .det-suite h3 { font-size: 1.125rem; margin-bottom: 4px; } .det-suite p { font-size: 1.0625rem; line-height: 1.45; max-width: 66ch; }
+.det-astuce { background: var(--jaune); border-radius: 12px; padding: 14px 18px 15px; } .det-astuce p { font-weight: 700; }
+.det-panneaux ul { display: grid; gap: 12px; margin-top: 8px; } .det-panneaux li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; } .det-panneaux i { display: grid; place-items: center; width: 60px; height: 56px; } .det-panneaux .pn { width: 60px; height: 56px; }
+.det-suite .det-sanction { font-weight: 700; border-top: 2px solid var(--encre); padding-top: 12px; max-width: none; } .det-suite .det-source { font-size: .875rem; color: var(--doux); margin-top: -10px; }
+
+@media (min-width: 760px) {
+  .feuille.det { width: min(1080px, calc(100vw - 48px)); height: min(92dvh, 860px); } .det-choix { flex-wrap: wrap; overflow: visible; margin: 14px 0 0; padding: 0; } .det-resume { font-size: 1.125rem; }
+  .det-scene { aspect-ratio: 16/10; } .det-duo { margin-top: 16px; } .det-suite { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 36px; margin-top: 30px; } .det-astuce, .det-panneaux, .det-suite > p { grid-column: 1/-1; } .det-panneaux ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 36px; }
+}
+@media (min-width: 900px) {
+  .det-duo { grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 12px 24px; } .det-ecran { grid-area: 1/1; } .det-barre { grid-area: 2/1; align-self: start; } .det-barre .pan { flex: 0 1 240px; margin-left: auto; }
+  .det-etapes { grid-area: 1/2/3/3; align-content: start; gap: 2px; } .det-etapes li { grid-area: auto; visibility: visible; } .det-etapes li button { padding: 9px 12px 9px 10px; border-radius: 10px; } .det-etapes li:not([aria-current]) button:hover { background: var(--voile); } .det-etapes [aria-current] button { background: var(--bleu-c); }
+  .det-etapes li:not([aria-current]) button > b { background: var(--voile); color: var(--encre); box-shadow: inset 0 0 0 1.5px var(--trait); } .det-etapes strong { font-size: 1.0625rem; } .det-etapes span span { font-size: .9375rem; line-height: 1.4; } .det-etapes li:not([aria-current]) span span { color: var(--doux); }
+}
+.det-clig { position: absolute; left: 50%; bottom: 10px; width: 46px; height: 34px; margin-left: -23px; display: grid; place-items: center; border-radius: 9px; background: #16181dee; } .det-clig svg { width: 26px; height: 26px; fill: #2b4a38; } .det-clig.on svg { fill: #35d06a; } .det-clig.g svg { transform: scaleX(-1); }
+.det header h2, .correction.faux .det header h2, .correction .det h2, .correction .det h3 { color: var(--encre); }
