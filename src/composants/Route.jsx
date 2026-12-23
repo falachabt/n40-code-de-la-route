@@ -44,7 +44,7 @@ export default function Route({ entiere, montrer }) {
         <div className="ville" data-k={ville} style={biaisVille(ville)}><span className="eb">{e.ville}</span><div><h2 id={'ville-' + e.id}>{e.titre}</h2><span className={complet ? 'fait' : 'doux'}>{complet ? 'Étape finie' : `${n} / ${e.lecons.length} leçons`}</span></div></div>
         <ul>{P.map((p, i) => {
           if (cache(p.k)) return null;
-          const ok = fait[i].fait, ici = pret && S?.id === p.id, note = etat.peages[p.id], c = `borne ${p.type} ${ok ? 'ok' : ''} ${ici ? 'ici' : ''}`;
+          const ok = fait[i].fait, ici = pret && S?.id === p.id, note = etat.peages[p.id], c = `borne b-${p.type} ${ok ? 'ok' : ''} ${ici ? 'ici' : ''}`;
           const suite = p.defi ? fait[i].suite : p.type === 'lecon' ? (ok ? 'Validée' : ici ? 'Prochaine leçon' : `${p.lecon.cartes.length} cartes et un quiz`) : note != null ? `Meilleur : ${note} %` : p.type === 'halte' ? 'Halte : 10 panneaux' : '15 questions, 80 % pour passer';
           const dedans = <><i aria-hidden="true">{p.type === 'lecon' ? p.id : p.type === 'halte' ? '!' : p.type === 'peage' ? 't' : <Ico n={p.type === 'faute' ? 'defis' : 'examens'} />}</i><span><b>{p.type === 'peage' ? `Péage ${duNom(e.ville)}` : typo(p.titre)}</b><small>{suite}</small></span></>;
           return <li key={p.id} className={replie && p.k === ici0 - 1 ? 'avant' : undefined} data-k={p.k} data-ici={ici || undefined} style={biais(p.k)}>{p.type === 'lecon' ? <Link className={c} href={lienLecon(p.id)}>{dedans}</Link> : <button type="button" className={c} onClick={() => L.lancer(p.type, { id: p.id })}>{dedans}</button>}</li>;
