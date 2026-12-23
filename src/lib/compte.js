@@ -4,7 +4,8 @@ import { clientN40 } from './client-api.js';
 import * as E from './etat.js';
 
 export const COMPTES = process.env.COMPTES === '1';
-export const api = clientN40();
+// Un serveur muet ne bloque jamais l'écran : au bout de 12 s, on abandonne et le mode invité continue.
+export const api = clientN40({ fetch: (u, o) => fetch(u, { ...o, signal: AbortSignal.timeout(12_000) }) });
 const DRAPEAU = 'n40-connecte', PROPRIO = 'n40-proprietaire';
 const lire = c => { try { return localStorage.getItem(c); } catch { return null; } }, ecrire = (c, v) => { try { v == null ? localStorage.removeItem(c) : localStorage.setItem(c, v); } catch { /* sans stockage */ } };
 
