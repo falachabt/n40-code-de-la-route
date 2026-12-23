@@ -1,3 +1,4 @@
+import { SLUG_LECON, SLUG_PANNEAU, lienLecon, lienPanneau } from './src/lib/adresses.js';
 /* API_N40 : adresse du serveur des comptes et des défis à deux. Sans elle, le site marche en mode invité et n'appelle rien. */
 const API = process.env.API_N40?.replace(/\/$/, '');
 const fixe = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
@@ -6,8 +7,11 @@ const securite = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' }, { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
   { key: 'Content-Security-Policy', value: `default-src 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'${API ? ' ' + API.replace(/^http/, 'ws') : ''}${process.env.NODE_ENV === 'development' ? ' ws:' : ''}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` }
 ];
+// Premières adresses des leçons et des panneaux (/cours/L1, /panneaux/AB4) : elles mènent aux nouvelles.
+const anciennes = [...Object.keys(SLUG_LECON).map(id => ({ source: '/cours/' + id, destination: lienLecon(id), permanent: true })), ...Object.keys(SLUG_PANNEAU).map(c => ({ source: '/panneaux/' + c, destination: lienPanneau(c), permanent: true }))];
 export default {
   poweredByHeader: false, reactStrictMode: true,
   async headers() { return [{ source: '/:p*', headers: securite }, { source: '/panneaux/:f*.svg', headers: fixe }, { source: '/panneaux.json', headers: fixe }, { source: '/polices/:f*', headers: fixe }]; },
+  async redirects() { return anciennes; },
   async rewrites() { return API ? [{ source: '/api/:p*', destination: `${API}/api/:p*` }] : []; }
 };

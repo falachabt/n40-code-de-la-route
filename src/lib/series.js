@@ -3,7 +3,8 @@ import { ETAPES, LECONS, ARRIVEE } from '../moteur/data/cours.js';
 import { suivant, serieHalte, HALTES } from '../moteur/js/parcours.js';
 import { alea } from '../moteur/js/geometrie.js';
 import * as E from './etat.js';
-import { pl } from './textes.js';
+import { pl, duNom } from './textes.js';
+import { lienLecon } from './adresses.js';
 import { chargerBanque } from './usage.js';
 import { nomTheme, verifierBadges } from './avancement.js';
 import { codeAmi, GRAINES } from './code.js';
@@ -21,7 +22,7 @@ const hasard = n => Math.floor(Math.random() * n);
 const FABRIQUES = {
   lecon: (B, { id }) => { const l = LECONS.find(x => x.id === id); return { titre: l.titre, ids: choisir(B, B.deLecon(id), 5), plus: { id } }; },
   halte: (B, { id }) => { const h = HALTES.find(x => x.id === id); return { titre: h.titre, ids: serieHalte(E.etat, h, B.melange), plus: { id } }; },
-  peage: (B, { id }) => { const e = ETAPES.find(x => x.id === id); return { titre: `Péage de ${e.ville}`, ids: B.melange(e.lecons.flatMap(l => B.melange(B.deLecon(l.id)).slice(0, Math.ceil(15 / e.lecons.length)))).slice(0, 15).map(q => q.id), plus: { id } }; },
+  peage: (B, { id }) => { const e = ETAPES.find(x => x.id === id); return { titre: `Péage ${duNom(e.ville)}`, ids: B.melange(e.lecons.flatMap(l => B.melange(B.deLecon(l.id)).slice(0, Math.ceil(15 / e.lecons.length)))).slice(0, 15).map(q => q.id), plus: { id } }; },
   serie: (B, { t = null, n = 10 }) => ({ titre: t ? nomTheme(t) : 'Série mélangée', ids: choisir(B, t ? B.deTheme(t) : B.TOUTES, n), plus: { t } }),
   panneaux: (B, { codes }) => ({ titre: 'Reconnaître les panneaux', ids: choisir(B, codes.map(c => B.question('P' + c)), 10), plus: { codes } }),
   revoir: B => { const L = aRevoir(B); return L.length ? { titre: 'Mes erreurs et révisions', ids: B.melange(L).sort((a, b) => E.rate(b.id) - E.rate(a.id)).slice(0, 15).map(q => q.id), plus: {} } : null; },
@@ -36,7 +37,7 @@ export const aRevoir = B => B.TOUTES.filter(q => E.aRevoir(q.id));
 export async function lancer(routeur, type, args = {}) {
   if (type === 'chrono') return routeur.push('/contre-la-montre');
   const B = await chargerBanque(), s = FABRIQUES[type](B, args); if (!s) return;
-  const ici = location.pathname, retour = /^\/(serie|resultat|contre-la-montre)$/.test(ici) ? '/' : ici;
+  const ici = location.pathname, retour = /^\/(serie|resultat|contre-la-montre)$/.test(ici) ? '/route' : ici;
   E.garderSerie({ type, mode: 'corrige', graine: hasard(1e9), i: 0, rep: {}, t0: Date.now(), retour, ...s }); routeur.push('/serie');
 }
 
@@ -49,18 +50,18 @@ export function conclure(B, s) {
   const R = { type: s.type, titre: s.titre, ok, n: s.ids.length, note: `${ok} / ${s.ids.length}`, bon: p >= 80, phrase: '', rep: s.rep, th, bouton: 'Refaire une série', action: { type: 'serie' } };
   if (n) E.finSession({ type: s.type, titre: s.titre, ok, n: s.ids.length, th, duree: s.duree });
   const encore = (type, args) => ({ type, args }), record = cle => { const r = E.record(cle, ok); return r ? ' Nouveau record.' : ` Record : ${E.etat.rec[cle] ?? 0}.`; };
-  const reprendre = () => { const S = suivant(E.etat); return !S ? ['Retour à la route', { lien: '/' }] : S.type === 'lecon' ? ['Leçon suivante', { lien: '/cours/' + S.id }] : S.type === 'halte' ? ['Halte panneaux', encore('halte', { id: S.id })] : ['Passer le péage', encore('peage', { id: S.id })]; };
+  const reprendre = () => { const S = suivant(E.etat); return !S ? ['Retour à la route', { lien: '/route' }] : S.type === 'lecon' ? ['Leçon suivante', { lien: lienLecon(S.id) }] : S.type === 'halte' ? ['Halte panneaux', encore('halte', { id: S.id })] : ['Passer le péage', encore('peage', { id: S.id })]; };
   switch (s.type) {
     case 'examen': R.bon = ok >= 35; R.phrase = R.bon ? 'Reçu. Il fallait 35 bonnes réponses.' : `Pas encore. Il manque ${pl(35 - ok, 'bonne réponse', 'bonnes réponses')}.`; R.bouton = 'Nouvel examen'; R.action = encore('examen'); break;
     case 'lecon':
       R.phrase = R.bon ? 'Leçon validée.' : 'Il faut 4 bonnes réponses sur 5 pour valider la leçon.'; if (R.bon) E.finLecon(s.plus.id);
-      [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('lecon', { id: s.plus.id })]; if (!R.bon) R.second = ['Relire la leçon', '/cours/' + s.plus.id]; break;
+      [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('lecon', { id: s.plus.id })]; if (!R.bon) R.second = ['Relire la leçon', lienLecon(s.plus.id)]; break;
     case 'halte':
       E.finPeage(s.plus.id, p); R.phrase = R.bon ? 'Halte validée. Ces panneaux sont à toi.' : 'Il faut 80 % pour valider la halte. Tu peux aussi continuer la route.';
       [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('halte', { id: s.plus.id })]; break;
     case 'peage': {
       const i = ETAPES.findIndex(x => x.id === s.plus.id); E.finPeage(s.plus.id, p); R.phrase = R.bon ? `Péage passé. Direction ${ETAPES[i + 1]?.ville ?? ARRIVEE}.` : 'Il faut 80 % pour passer le péage.';
-      [R.bouton, R.action] = R.bon ? ['Reprendre la route', { lien: '/' }] : ['Réessayer', encore('peage', { id: s.plus.id })]; break;
+      [R.bouton, R.action] = R.bon ? ['Reprendre la route', { lien: '/route' }] : ['Réessayer', encore('peage', { id: s.plus.id })]; break;
     }
     case 'jour': E.finJour(ok, s.ids.length); R.phrase = 'Défi du jour terminé. Un nouveau défi arrive demain.'; R.bouton = 'Autres défis'; R.action = { lien: '/defis' }; break;
     case 'faute': { const r = record('faute'); R.note = `${ok}`; R.bon = r.includes('Nouveau') || ok >= 10; R.phrase = (ok > 1 ? 'bonnes réponses de suite.' : 'bonne réponse de suite.') + r; R.bouton = 'Rejouer'; R.action = encore('faute'); break; }

@@ -17,6 +17,8 @@ npm run dev
 
 La 3D (three.js) n'est chargée que dans le navigateur, à la première scène. La banque de questions n'est chargée que sur les écrans qui s'en servent.
 
+- `n40-api` : serveur Cloudflare des comptes et des défis à deux, indépendant du site. Voir `n40-api/LISEZMOI.md`.
+
 ## Réglages
 Aucun secret dans ce dépôt. `.env.example` liste les variables. `API_N40` allume plus tard les comptes et les défis à deux ; vide, le site n'appelle aucun serveur.
 

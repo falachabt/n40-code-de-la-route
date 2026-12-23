@@ -11,12 +11,12 @@ import Visuel from './Visuel.jsx';
 import Ico from './Ico.jsx';
 export default function Resultat() {
   const { pret } = useEtat(), B = useBanque(), r = useRouter(), [R, setR] = useState(null);
-  useEffect(() => { if (!pret) return; const b = E.bilanGarde(); if (b) setR(b); else r.replace('/'); }, [pret, r]);
+  useEffect(() => { if (!pret) return; const b = E.bilanGarde(); if (b) setR(b); else r.replace('/route'); }, [pret, r]);
   if (!R || !B) return <p className="charge">On compte les points…</p>;
   const faux = Object.keys(R.rep).filter(id => !R.rep[id][1] && B.question(id));
   return <div className="page"><div className="titre"><h1>{R.titre}</h1></div>
     <div className="resultat"><div><div className={'note' + (R.bon ? '' : ' rate')}><strong>{R.note}</strong><p>{R.phrase}</p>{R.badges?.length > 0 && <p className="gagne">{R.badges.length > 1 ? 'Badges gagnés' : 'Badge gagné'} : {R.badges.join(', ')}</p>}</div>
-      <div className="actions">{R.code && <Partage code={R.code} ok={R.ok} />}{R.action.lien ? <Link className="pan large" href={R.action.lien}>{R.bouton} <Ico n="fleche" /></Link> : <Lancer className={'pan large' + (R.code ? ' blanc' : '')} type={R.action.type} args={R.action.args}>{R.bouton}</Lancer>}{R.second && <Link className="pan blanc large" href={R.second[1]}>{R.second[0]}</Link>}{R.action.lien !== '/' && <Link className="pan blanc large" href="/">Retour à la route</Link>}</div></div>
+      <div className="actions">{R.code && <Partage code={R.code} ok={R.ok} />}{R.action.lien ? <Link className="pan large" href={R.action.lien}>{R.bouton} <Ico n="fleche" /></Link> : <Lancer className={'pan large' + (R.code ? ' blanc' : '')} type={R.action.type} args={R.action.args}>{R.bouton}</Lancer>}{R.second && <Link className="pan blanc large" href={R.second[1]}>{R.second[0]}</Link>}{R.action.lien !== '/route' && <Link className="pan blanc large" href="/route">Retour à la route</Link>}</div></div>
       <div>{Object.keys(R.th).length > 1 ? <><h2>Par thème</h2><Barres T={R.th} /></> : <><h2>{faux.length ? 'À retravailler' : 'Rien à corriger'}</h2><p className="intro">{faux.length ? 'Tes erreurs reviendront dans « Mes erreurs » jusqu’à ce que tu les réussisses.' : 'Tout est juste. Tu peux passer à la suite.'}</p></>}</div>
       {faux.length > 0 && <section className="tout"><h2>{pl(faux.length, 'erreur')} à revoir</h2><div className="plis">{faux.slice(0, 60).map(id => <Pli key={id} q={B.question(id)} choix={R.rep[id][0]} />)}</div></section>}
     </div></div>;

@@ -1,0 +1,67 @@
+// Connexion Google (code d'autorisation, PKCE, state, nonce) et sessions.
+import { aleatoire, cookie, debase64url, empreinte, poserCookie, Refus, type Env } from './outils.ts';
+
+const SESSION = '__Host-n40', DEPART = '__Host-n40-google', DUREE = 60 * 86400, JOUR = 864e5;
+export interface User { id: string; pseudo: string; cree: number }
+
+export async function quiEstLa(req: Request, env: Env, ctx: ExecutionContext): Promise<User | null> {
+  const j = cookie(req, SESSION); if (!j || !/^[\w-]{43}$/.test(j)) return null; const t = Date.now(), h = await empreinte(j);
+  const l = await env.DB.prepare('SELECT u.id, u.pseudo, u.cree, s.expire FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.jeton = ? AND s.expire > ?').bind(h, t).first<User & { expire: number }>();
+  if (!l) return null;
+  if (l.expire - t < DUREE * 1000 - 7 * JOUR) ctx.waitUntil(env.DB.prepare('UPDATE sessions SET expire = ? WHERE jeton = ?').bind(t + DUREE * 1000, h).run());                      // prolongée au plus une fois par semaine
+  return { id: l.id, pseudo: l.pseudo, cree: l.cree };
+}
+export const prolonger = (req: Request): Record<string, string> => { const j = cookie(req, SESSION); return j ? { 'Set-Cookie': poserCookie(SESSION, j, DUREE) } : {}; };
+export const oublier = { 'Set-Cookie': poserCookie(SESSION, '', 0) };
+export async function deconnecter(req: Request, env: Env, partout: boolean, user: User | null) {
+  const j = cookie(req, SESSION); if (partout && user) await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id).run();
+  else if (j) await env.DB.prepare('DELETE FROM sessions WHERE jeton = ?').bind(await empreinte(j)).run();
+}
+
+export function lirePseudo(x: unknown): string {
+  const s = typeof x === 'string' ? x.normalize('NFC').replace(/’/g, "'").replace(/\s+/g, ' ').trim() : '';
+  if ([...s].length < 2 || [...s].length > 20 || !/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} '._-]*$/u.test(s) || /\p{M}{3,}/u.test(s)) throw new Refus('pseudo_invalide'); return s;
+}
+const pseudoDe = (prenom: unknown) => { try { return lirePseudo(typeof prenom === 'string' ? [...prenom].slice(0, 20).join('') : ''); } catch { return 'Conducteur'; } };
+
+// `retour` ne peut mener que sur le site lui-même.
+function cheminSur(r: string | null, env: Env) {
+  if (!r || r.length > 300 || !r.startsWith('/') || /[\\\x00-\x1f]/.test(r)) return '/';
+  try { const u = new URL(r, env.SITE); return u.origin === env.SITE && !u.pathname.startsWith('//') && !u.pathname.startsWith('/api/') ? u.pathname + u.search : '/'; } catch { return '/'; }
+}
+const aller = (url: string, ...cookies: string[]) => { const h = new Headers({ Location: url, 'Cache-Control': 'private, no-store', 'CDN-Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }); for (const c of cookies) h.append('Set-Cookie', c); return new Response(null, { status: 302, headers: h }); };
+const adresseRetour = (env: Env) => env.SITE + '/api/auth/google/retour';
+
+export async function partir(url: URL, env: Env) {
+  const state = aleatoire(24), nonce = aleatoire(24), verif = aleatoire(48), retour = cheminSur(url.searchParams.get('retour'), env);
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) { const u = new URL(retour, env.SITE); u.searchParams.set('connexion', 'erreur'); return aller(u.href); }                    // accès Google pas encore réglé
+  const g = new URL(env.GOOGLE_AUTORISATION ?? 'https://accounts.google.com/o/oauth2/v2/auth');
+  g.search = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: adresseRetour(env), response_type: 'code', scope: 'openid profile', state, nonce, code_challenge: await empreinte(verif), code_challenge_method: 'S256', prompt: 'select_account' }).toString();
+  return aller(g.href, poserCookie(DEPART, [state, nonce, verif, encodeURIComponent(retour)].join('~'), 600));
+}
+
+export async function revenir(req: Request, url: URL, env: Env) {
+  const [state, nonce, verif, brut] = (cookie(req, DEPART) ?? '').split('~'); let retour = '/'; try { retour = cheminSur(decodeURIComponent(brut ?? '/'), env); } catch { /* cookie abîmé */ }
+  const fin = (r: string, ...c: string[]) => { const u = new URL(retour, env.SITE); u.searchParams.set('connexion', r); return aller(u.href, poserCookie(DEPART, '', 0), ...c); };
+  if (!state || !nonce || !verif || url.searchParams.get('state') !== state) return fin('erreur');                         // retour qui ne correspond à aucun départ de ce navigateur
+  if (url.searchParams.get('error') === 'access_denied') return fin('refusee');
+  const code = url.searchParams.get('code'); if (!code || code.length > 2000) return fin('erreur');
+  let qui: { sub: string; prenom: unknown };
+  try {
+    const r = await fetch(env.GOOGLE_JETON ?? 'https://oauth2.googleapis.com/token', { method: 'POST', signal: AbortSignal.timeout(8000), body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: adresseRetour(env), grant_type: 'authorization_code', code_verifier: verif }) });
+    if (!r.ok) throw new Error('échange refusé ' + r.status);
+    // Jeton reçu directement de Google en HTTPS avec notre secret : la signature n'a pas à être revérifiée (OpenID Connect Core, 3.1.3.7). Le contenu, si.
+    const c = JSON.parse(debase64url((await r.json<{ id_token: string }>()).id_token.split('.')[1]!)) as Record<string, unknown>;
+    if (!['https://accounts.google.com', 'accounts.google.com'].includes(c.iss as string) || c.aud !== env.GOOGLE_CLIENT_ID || c.nonce !== nonce || typeof c.exp !== 'number' || c.exp * 1000 < Date.now() || typeof c.sub !== 'string' || !c.sub || c.sub.length > 255) throw new Error('jeton inattendu');
+    qui = { sub: c.sub, prenom: c.given_name };
+  } catch (e) { console.error('connexion Google :', e instanceof Error ? e.message : 'échec'); return fin('erreur'); }
+  const t = Date.now(), jeton = aleatoire(), ancien = cookie(req, SESSION);
+  await env.DB.prepare('INSERT INTO users (id, google_sub, pseudo, cree) VALUES (?, ?, ?, ?) ON CONFLICT (google_sub) DO NOTHING').bind(aleatoire(16), qui.sub, pseudoDe(qui.prenom), t).run();
+  const u = (await env.DB.prepare('SELECT id FROM users WHERE google_sub = ?').bind(qui.sub).first<{ id: string }>())!;
+  await env.DB.batch([
+    ...(ancien ? [env.DB.prepare('DELETE FROM sessions WHERE jeton = ?').bind(await empreinte(ancien))] : []),
+    env.DB.prepare('INSERT INTO sessions (jeton, user_id, cree, expire) VALUES (?, ?, ?, ?)').bind(await empreinte(jeton), u.id, t, t + DUREE * 1000),
+    env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND jeton NOT IN (SELECT jeton FROM sessions WHERE user_id = ? ORDER BY cree DESC LIMIT 10)').bind(u.id, u.id),
+  ]);
+  return fin('ok', poserCookie(SESSION, jeton, DUREE));
+}

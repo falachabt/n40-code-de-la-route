@@ -1,0 +1,4 @@
+# Copier en .dev.vars pour un essai local avec le vrai Google. Ne jamais envoyer .dev.vars sur git.
+SITE=http://localhost:3000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

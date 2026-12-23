@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ETAPES, ARRIVEE } from '../moteur/data/cours.js';
 import { pas, suivant } from '../moteur/js/parcours.js';
+import { lienLecon } from '../lib/adresses.js';
+import { duNom } from '../lib/textes.js';
 import { useEtat } from '../lib/usage.js';
 import { useLancer } from './Lancer.jsx';
 
@@ -36,8 +38,8 @@ export default function Route() {
         <ul>{P.map((p, i) => {
           const ok = fait[i].fait, ici = pret && S?.id === p.id, note = etat.peages[p.id], c = `borne ${p.type} ${ok ? 'ok' : ''} ${ici ? 'ici' : ''}`;
           const suite = p.type === 'lecon' ? (ok ? 'Validée' : ici ? 'Prochaine leçon' : `${p.lecon.cartes.length} cartes et un quiz`) : note != null ? `Meilleur : ${note} %` : p.type === 'halte' ? 'Halte : 10 panneaux' : '15 questions, 80 % pour passer';
-          const dedans = <><i aria-hidden="true">{p.type === 'lecon' ? p.id : p.type === 'halte' ? '!' : 't'}</i><span><b>{p.titre}</b><small>{suite}</small></span></>;
-          return <li key={p.id} data-k={p.k} data-ici={ici || undefined} style={biais(p.k)}>{p.type === 'lecon' ? <Link className={c} href={`/cours/${p.id}`}>{dedans}</Link> : <button type="button" className={c} onClick={() => L.lancer(p.type, { id: p.id })}>{dedans}</button>}</li>;
+          const dedans = <><i aria-hidden="true">{p.type === 'lecon' ? p.id : p.type === 'halte' ? '!' : 't'}</i><span><b>{p.type === 'peage' ? `Péage ${duNom(e.ville)}` : p.titre}</b><small>{suite}</small></span></>;
+          return <li key={p.id} data-k={p.k} data-ici={ici || undefined} style={biais(p.k)}>{p.type === 'lecon' ? <Link className={c} href={lienLecon(p.id)}>{dedans}</Link> : <button type="button" className={c} onClick={() => L.lancer(p.type, { id: p.id })}>{dedans}</button>}</li>;
         })}</ul>
       </section>;
     })}

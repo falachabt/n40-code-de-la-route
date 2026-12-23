@@ -1,0 +1,17 @@
+{
+  "name": "n40-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "banque": "node outils/exporter-banque.mjs",
+    "types": "tsc --noEmit",
+    "dev": "node outils/local.mjs",
+    "test": "node tests/lancer.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

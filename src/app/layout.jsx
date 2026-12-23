@@ -1,7 +1,7 @@
 import './globals.css';
+import { SITE } from '../lib/seo.jsx';
 import Demarrage from '../composants/Demarrage.jsx';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000');
 const description = 'Le code de la route pour le permis B : leçons, séries corrigées, examens blancs de 40 questions, défis, situations en 3D et tous les panneaux. Gratuit, sans compte.';
 export const metadata = {
   metadataBase: new URL(SITE), applicationName: 'N40', description,

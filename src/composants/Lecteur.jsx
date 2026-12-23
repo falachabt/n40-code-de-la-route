@@ -15,14 +15,14 @@ export default function Lecteur() {
   const { pret } = useEtat(), B = useBanque(), r = useRouter(), [serie, setSerie] = useState(null), fini = useRef(false);
   useEffect(() => {
     if (!pret || !B || serie) return; const s = E.serieGardee();
-    if (!s || s.i >= s.ids.length || s.ids.some(id => !B.question(id))) { r.replace('/'); return; }
+    if (!s || s.i >= s.ids.length || s.ids.some(id => !B.question(id))) { r.replace('/route'); return; }
     s.rep ??= {}; setRang(s.i); setSerie(s);
   }, [pret, B, r, serie]);
   const [rang, setRang] = useState(0);              // fixe pendant la correction, alors que serie.i est déjà sur la suivante
   const terminer = useCallback(() => { if (fini.current) return; fini.current = true; taire(); conclure(B, { ...serie, duree: Date.now() - serie.t0 }); r.replace('/resultat'); }, [B, serie, r]);
   const avancer = useCallback(() => { if (serie.i >= serie.ids.length) terminer(); else { setRang(serie.i); scrollTo(0, 0); } }, [serie, terminer]);
   if (!serie || !B) return <p className="charge">La route se prépare…</p>;
-  return <Question key={serie.ids[rang]} B={B} serie={serie} rang={rang} avancer={avancer} terminer={terminer} sortir={() => { taire(); E.garderSerie(serie); r.push(serie.retour ?? '/'); }} />;
+  return <Question key={serie.ids[rang]} B={B} serie={serie} rang={rang} avancer={avancer} terminer={terminer} sortir={() => { taire(); E.garderSerie(serie); r.push(serie.retour ?? '/route'); }} />;
 }
 
 function Question({ B, serie, rang, avancer, terminer, sortir }) {

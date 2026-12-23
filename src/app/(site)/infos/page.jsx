@@ -1,6 +1,7 @@
 import { ECRITES, PANNEAUX, CARREFOURS } from '../../../moteur/js/banque.js';
 import { LECONS } from '../../../moteur/data/cours.js';
-export const metadata = { title: 'Sources et limites', alternates: { canonical: '/infos' } };
+import { meta } from '../../../lib/seo.jsx';
+export const metadata = meta({ titre: 'Sources et limites', description: 'D’où viennent les règles, les questions et les panneaux de N40, et ce que ce site n’est pas.', chemin: '/infos' });
 export default function Page() {
   return <div className="texte"><h1>Sources et limites</h1>
     <p>N40 est un outil d’entraînement indépendant. Ce n’est ni une auto-école, ni un site officiel, et ses questions ne sont pas celles de l’examen officiel, qui restent confidentielles. La route N40 et ses étapes sont imaginaires.</p>

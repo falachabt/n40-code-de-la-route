@@ -1,0 +1,110 @@
+# Contrat entre le site N40 et son serveur (v1)
+
+Le site (Next.js, Vercel) parle au serveur (Cloudflare Worker `n40-api`). Un invité n'appelle **jamais** le serveur : tout marche sans lui.
+Le compte Google ne sert qu'à deux choses : retrouver sa progression sur ses appareils, et les défis à deux.
+Un client TypeScript prêt à copier est dans `client/n40.ts` (toutes les routes, et le direct avec reconnexion).
+
+## 1. Branchement
+Tout `/api/*` passe par le site, qui le relaie. Le cookie de session appartient ainsi au domaine du site (Safari bloque les autres) et il n'y a pas de CORS.
+```js
+// next.config : API_N40 = https://n40-api.<compte>.workers.dev (adresse publique, pas un secret)
+async rewrites() { return [{ source: '/api/:path*', destination: `${process.env.API_N40}/api/:path*` }]; }
+```
+Ne crée donc aucune route `app/api/*` dans le site. Seul le direct (WebSocket) va droit au serveur, avec un ticket à usage unique (§6).
+En local : `npm run dev` dans `n40-api` lance le serveur sur `http://localhost:8787` avec un faux Google, pour un site sur `http://localhost:3000`.
+
+- Corps et réponses en JSON. Toute écriture (POST, PATCH, DELETE) demande `Content-Type: application/json`, même sans corps utile (`{}`), et vient du site (`Origin` vérifié).
+- Dates : millisecondes depuis 1970. Durées : `*_ms`.
+- Erreur : `{ "erreur": { "code": "…", "message": "phrase en français à afficher" } }`. Teste `code`, affiche `message`.
+
+| HTTP | codes |
+|---|---|
+| 400 | `requete_invalide`, `pseudo_invalide` |
+| 401 | `non_connecte` : session absente ou expirée → repasser en invité, garder la progression locale |
+| 403 | `origine_refusee` |
+| 404 | `introuvable` (aussi quand le défi appartient à d'autres) |
+| 409 | `deja_pris`, `propre_defi`, `pas_accepte`, `pas_encore`, `mauvaise_question`, `mauvais_mode`, `deja_commence`, `deja_fini` (→ relire le défi et montrer le résultat) |
+| 410 | `invitation_expiree`, `invitation_close` (refusée, annulée) |
+| 413 | `trop_gros` |
+| 429 | `trop_de_requetes`, `trop_de_defis` (en-tête `Retry-After` en secondes pour le premier) |
+| 500, 503 | `erreur_serveur`, `indisponible` → réessayer plus tard, rien n'est perdu en local |
+
+## 2. Connexion
+- **Se connecter** : vraie navigation (pas fetch) vers `/api/auth/google?retour=/defi/CODE`. `retour` : chemin du site, `/` par défaut.
+- Retour sur `retour` avec `connexion=ok`, `connexion=refusee` (la personne a annulé) ou `connexion=erreur` ajouté aux paramètres.
+- `GET /api/moi` → `{ "connecte": false }` ou `{ "connecte": true, "moi": { "id", "pseudo", "cree" } }`. N'est jamais une erreur 401.
+  Pour épargner le serveur, ne l'appelle que si l'appareil a déjà été connecté (drapeau local) ou si l'adresse porte `connexion=ok`.
+- `PATCH /api/moi` `{ "pseudo" }` → `{ "moi" }`. 2 à 20 caractères : lettres, chiffres, espace, `-`, `'`, `.`, `_`. Prérempli avec le prénom Google. C'est tout ce que l'adversaire voit.
+- `POST /api/deconnexion` `{ "partout": false }` → `{ "ok": true }`. `partout: true` ferme aussi les autres appareils.
+- `DELETE /api/moi` `{ "confirmer": "SUPPRIMER" }` → `{ "ok": true }`. Efface compte, progression, sessions. Un défi en cours est perdu par abandon ; l'adversaire garde son résultat contre « Compte supprimé ».
+
+Le serveur garde l'identifiant Google, le pseudo et rien d'autre : ni e-mail, ni nom, ni photo.
+
+## 3. Progression
+Le format est celui de `etat` dans `js/etat.js` (`v, raz, q, jours, lecons, peages, sess, badges, jour, rec, reg`), et le serveur applique la même fusion.
+- `GET /api/progression` → `{ "version": 3, "etat": {…} | null }`
+- `POST /api/progression` `{ "etat": {…} }` → `{ "version": 4, "etat": {…} }` : l'état **fusionné**, à refusionner avec l'état local puis à garder. Rien n'est jamais écrasé.
+
+Règles côté site :
+1. Envoyer 10 s après le dernier changement, et quand la page se cache. Pas à chaque réponse. Maximum 1 Mo.
+2. L'état local porte son propriétaire : `null` (invité) ou `moi.id`. À la connexion : propriétaire `null` ou identique → fusionner ; **autre compte → remplacer** par l'état du serveur, sans fusion.
+3. À la déconnexion : envoyer, puis vider l'état local. Sinon la progression passerait au compte suivant.
+4. Un nouveau champ de premier niveau est conservé tel quel (dernier envoi gagnant). S'il lui faut une vraie fusion, me prévenir.
+
+## 4. Défis : inviter, accepter
+L'hôte crée, partage le lien, l'autre accepte. Rien ne démarre avant.
+
+`Defi` =
+```json
+{ "id": "…", "mode": "direct" | "differe", "nb": 10, "theme": "mixte",
+  "statut": "attente" | "accepte" | "en_cours" | "termine" | "refuse" | "annule" | "expire",
+  "role": "hote" | "invite", "adversaire": { "pseudo": "Awa" } | null,
+  "code": "…" | null, "cree": 0, "expire": 0,
+  "moi":   { "repondu": 4, "fini": false, "score": 3 },
+  "autre": { "fini": true, "score": null },
+  "issue": null | "gagne" | "perdu" | "egalite" | "sans_vainqueur",
+  "motif": null | "score" | "abandon" | "delai" }
+```
+`code` : seulement pour l'hôte tant que l'invitation attend. `autre.score` reste `null` tant que je n'ai pas fini (différé) : affiche « a joué, résultat caché ».
+
+- `POST /api/defis` `{ "mode", "nb": 10 | 20 | 40, "theme": "mixte" | "L" | "C" | "R" | "U" | "D" | "A" | "P" | "M" | "S" | "E" }` → `201 { "defi", "lien": "https://site/defi/CODE" }`. `nb: 40` seulement en `mixte` (répartition de l'examen). 10 invitations en attente et 30 créations par jour au plus (`trop_de_defis`).
+- `GET /api/invitations/CODE` (**sans connexion**) → `{ "invitation": { "de": "Benny", "mode", "nb", "theme", "statut", "expire", "a_moi": false, "defi_id": null } }`. `defi_id` est rempli si je suis un des deux joueurs : envoyer vers le défi.
+- `POST /api/invitations/CODE/accepter` → `{ "defi" }`. Connexion obligatoire. Déjà accepté par moi → même réponse.
+- `POST /api/invitations/CODE/refuser` → `{ "ok": true }`. Sans connexion.
+- `POST /api/defis/ID/annuler` → `{ "defi" }`. Hôte, tant que personne n'a commencé.
+- `GET /api/defis` → `{ "defis": [Defi] }`, les 30 derniers. `GET /api/defis/ID` → `{ "defi" }`.
+- `GET /api/defis/ID/detail` → `{ "questions": [ { "question", "correction", "moi": { "choix", "juste" }, "autre": { "choix", "juste" } | null } ] }`. Une fois le défi terminé ; avant : `409 pas_encore`. `autre` peut être `null` (pas joué, compte supprimé). Gardé 90 jours.
+
+Délais : invitation valable 24 h en direct, 7 jours en différé. Une fois acceptée : 24 h pour se retrouver en direct, 7 jours pour jouer en différé. Passé ce délai, celui qui a fini gagne (`motif: "delai"`) ; si aucun n'a fini, `statut: "expire"` et `sans_vainqueur`.
+
+## 5. Questions, et jeu en différé
+`question` = `{ "q": "énoncé", "a": ["réponse", …], "v": image, "multi": 1 }` : réponses **déjà mélangées par le serveur, à afficher dans cet ordre**. `multi` : nombre de réponses attendues. `v` : même grammaire que dans la banque (`"s:nom"`, `"p:CODE"`…, ou objet scène pour un carrefour). Ne passe pas par `ordreReponses`.
+`correction` = `{ "id", "ok": [positions], "x": "explication", "ref", "le", "v": image }`. Son `v` est complet : pour un carrefour, il contient en plus `ordre`, l'ordre de passage à rejouer (retiré de la question, car c'est la réponse). `id` permet d'appeler `noter(id, juste)`.
+Un choix est une liste de positions dans `a`. Juste seulement si toutes les bonnes et aucune mauvaise. **20 s par question**, comptées par le serveur ; recharger la page ne relance pas le temps.
+
+- `POST /api/defis/ID/question` → `{ "fini": false, "n": 0, "total": 10, "question", "restant_ms": 20000, "limite_ms": 20000, "manquees": [] }`. Le temps part au premier appel, donc appelle-le quand l'écran est prêt. Rappelé, il rend la même question. Si le temps est passé, la question est comptée fausse, listée dans `manquees`, et la suivante est servie. À la fin : `{ "fini": true, "defi", "manquees" }`.
+- `POST /api/defis/ID/reponse` `{ "n": 0, "choix": [2] }` → `{ "n", "juste", "hors_delai", "choix", "correction", "score", "fini" }`. `choix: []` = pas de réponse. Renvoyer le même `n` rend le premier résultat, sans rien changer (`deja_fini` si le défi vient de se terminer).
+
+## 6. Direct
+1. `POST /api/defis/ID/ticket` → `{ "url": "wss://…/direct/ID?ticket=…" }`. Valable 30 s, une fois. En reprendre un à chaque connexion.
+2. `new WebSocket(url)`. L'hôte peut se connecter dès la création : il voit l'autre accepter ou refuser.
+3. Envoyer le texte `ping` toutes les 10 s ; le serveur répond `pong`. Sans signe de vie pendant 25 s, le joueur est noté absent.
+
+Le serveur envoie toujours l'état complet, vu par ce joueur. Affiche-le, rien à recoller :
+```json
+{ "t": "etat", "phase": "invitation" | "salle" | "decompte" | "question" | "correction" | "fin",
+  "restant_ms": 20000, "n": 0, "total": 10, "question": {…} | null, "correction": {…} | null,
+  "moi":   { "pseudo", "present": true, "pret": false, "repondu": false, "choix": null, "juste": null, "score": 0, "suite": false },
+  "autre": { "pseudo", "present": true, "pret": false, "repondu": true, "choix": null, "juste": null, "score": 0, "suite": false } | null,
+  "retour_avant_ms": null, "issue": null, "motif": null, "statut": "accepte" }
+```
+- `invitation` : l'autre n'a pas accepté. `salle` : il faut les deux `present` **et** `pret`. Puis `decompte` 3 s, `question` 20 s (finit plus tôt si les deux ont répondu), `correction` 8 s (plus tôt si les deux font `suite`), et ainsi de suite jusqu'à `fin`.
+- `choix` et `juste` des deux ne sont donnés qu'en `correction`. Pendant `question`, seul `autre.repondu` se voit.
+- Le joueur envoie `{ "t": "pret" }`, `{ "t": "repondre", "n", "choix" }`, `{ "t": "suite", "n" }`, `{ "t": "quitter" }`.
+- Refus d'un message : `{ "t": "erreur", "code", "message" }`, la partie continue.
+- **Coupure** : la partie continue, on revient avec un nouveau ticket et on retrouve tout. `retour_avant_ms` dit à l'autre combien il reste avant l'abandon (45 s). Les deux absents 45 s : `sans_vainqueur`.
+- **`quitter`** : abandon immédiat une fois le décompte lancé ; avant, on sort simplement de la salle.
+- Fermetures : `4000` ouvert ailleurs (ne pas se reconnecter), `4001` partie finie, `4002` invitation refusée, annulée ou expirée ; autre code : reprendre un ticket, avec une attente croissante. Le même code arrive juste avant en message, `{ "t": "ferme", "code" }`, plus rapide que la fermeture sur certains réseaux.
+
+## 7. Limite connue
+Le serveur n'envoie jamais une bonne réponse avant la validation. Mais la banque est dans le site public, pour les invités : quelqu'un de décidé peut y chercher. Les 20 s comptées par le serveur limitent cela, sans l'empêcher.

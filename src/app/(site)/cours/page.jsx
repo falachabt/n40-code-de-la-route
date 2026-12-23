@@ -1,3 +1,4 @@
 import Cours from '../../../composants/Cours.jsx';
-export const metadata = { title: 'Les cours', description: 'Les leçons du code de la route, courtes, avec les panneaux et les situations en 3D.', alternates: { canonical: '/cours' } };
+import { meta } from '../../../lib/seo.jsx';
+export const metadata = meta({ titre: 'Cours de code de la route gratuits', description: 'Toutes les leçons du code de la route pour le permis B, classées par thème officiel : priorités, panneaux, vitesse, alcool, autoroute, premiers secours.', chemin: '/cours' });
 export default function Page() { return <Cours />; }

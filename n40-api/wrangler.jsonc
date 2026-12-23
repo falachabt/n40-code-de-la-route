@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "n40-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  // SITE : adresse exacte du site en ligne. GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET se règlent chez Cloudflare (type Secret), jamais ici.
+  "vars": { "SITE": "https://n40-code.vercel.app" },
+  "d1_databases": [{ "binding": "DB", "database_name": "n40", "database_id": "b38c8888-6db2-4da1-8ae6-b2b64fb1ab8d", "migrations_dir": "migrations" }],
+  "durable_objects": { "bindings": [{ "name": "PARTIES", "class_name": "Partie" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Partie"] }],
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "4001", "simple": { "limit": 240, "period": 60 } },
+    { "name": "LIMITE_PROGRESSION", "namespace_id": "4002", "simple": { "limit": 15, "period": 60 } },
+    { "name": "LIMITE_ANONYME", "namespace_id": "4003", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 3 * * *"] },
+  // Pas de journal des adresses appelées : elles peuvent porter un code Google ou un ticket.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}

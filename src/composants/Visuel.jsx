@@ -21,12 +21,16 @@ export default function Visuel({ v, revele = false, decrire = false, complet = f
 }
 
 function Scene({ spec, revele }) {
-  const boite = useRef(null), pilote = useRef(null), cadre = useRef(null), [etat, setEtat] = useState('charge'), [grand, setGrand] = useState(false), [vue, setVue] = useState(spec.cam ?? 'pov'), [essai, setEssai] = useState(0);
+  const boite = useRef(null), pilote = useRef(null), cadre = useRef(null), [etat, setEtat] = useState('charge'), [grand, setGrand] = useState(false), [vue, setVue] = useState(spec.cam ?? 'pov'), [essai, setEssai] = useState(0), [proche, setProche] = useState(false);
+  useEffect(() => {                                      // la 3D ne se charge qu'à l'approche de l'écran, une fois la page affichée
+    let t; const o = new IntersectionObserver(e => { if (!e.at(-1).isIntersecting) return; o.disconnect(); t = setTimeout(() => setProche(true), document.readyState === 'complete' ? 0 : 300); }, { rootMargin: '300px' }); o.observe(cadre.current);
+    return () => { o.disconnect(); clearTimeout(t); };
+  }, []);
   useEffect(() => {
-    let la = true, p; setEtat('charge'); setVue(spec.cam ?? 'pov');
+    if (!proche) return; let la = true, p; setEtat('charge'); setVue(spec.cam ?? 'pov');
     charger3d().then(m => { if (!la) return; p = pilote.current = m.monter(boite.current, spec); p.pret.then(() => la && setEtat('prete')); }).catch(() => la && setEtat('panne'));
     return () => { la = false; p?.detruire(); pilote.current = null; };
-  }, [spec, essai]);
+  }, [spec, essai, proche]);
   useEffect(() => {                                      // après la réponse : l'ordre de passage se joue
     if (!revele || etat !== 'prete' || !spec.ordre) return; pilote.current.rejouer(); setVue('drone');
   }, [revele, etat, spec]);
