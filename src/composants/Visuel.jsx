@@ -36,7 +36,7 @@ function Scene({ spec, revele }) {
   }, [revele, etat, spec]);
   const fermer = useCallback(() => setGrand(false), []);
   useEffect(() => {
-    if (!grand) return; const touche = e => { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } };
+    if (!grand) return; const touche = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(); } };
     document.documentElement.classList.add('fige'); addEventListener('keydown', touche, true); cadre.current.querySelector('.outils button')?.focus();
     return () => { document.documentElement.classList.remove('fige'); removeEventListener('keydown', touche, true); };
   }, [grand, fermer]);

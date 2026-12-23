@@ -6,7 +6,7 @@ const Choix = ({ nom, L, v, poser }) => <fieldset><legend>{nom}</legend><div cla
 export default function Labo() {
   const [v, setV] = useState(50), [sol, setSol] = useState('sec'), [moi, setMoi] = useState('net');
   const m = v / 3.6, r = Math.round(m * R[moi]), f = Math.round(m * m / 2 / A[sol]), T = r + f, max = Math.max(140, T * 1.08), k = 100 / max, autos = Math.round(T / 4.5);
-  return <div className="page"><Titre intro="Change la vitesse, la route et le conducteur. Regarde où la voiture s’arrête.">En combien de mètres je m’arrête ?</Titre>
+  return <div className="page"><Titre intro="Change la vitesse, la route et le conducteur. Regarde où la voiture s’arrête.">En combien de mètres je m’arrête ?</Titre>
     <div className="labo"><div className="tout">
       <div className="piste"><div className="r" style={{ width: `${r * k}%` }} /><div className="f" style={{ left: `${r * k}%`, width: `${f * k}%` }} />
         {[25, 50, 100, 200, 300, 400].filter(d => d < max * .92).map(d => <div key={d} className="mur" style={{ left: `${d * k}%` }}><span>{d} m</span></div>)}
