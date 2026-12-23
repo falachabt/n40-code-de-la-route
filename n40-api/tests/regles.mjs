@@ -3,7 +3,7 @@ import { build } from 'esbuild'; import { mkdtempSync, existsSync } from 'node:f
 const racine = fileURLToPath(new URL('..', import.meta.url)), d = mkdtempSync(tmpdir() + '/n40-');
 await build({ stdin: { contents: `export * as J from './src/jeu.ts'; export * as B from './src/banque.ts'; export * as P from './src/progression.ts'; export { lirePseudo } from './src/compte.ts'`, resolveDir: racine, loader: 'ts' }, bundle: true, format: 'esm', outfile: d + '/t.mjs', logLevel: 'error' });
 const { J, B, P, lirePseudo } = await import(d + '/t.mjs');
-const T = 1e12, partie = (mode, nb = 10) => ({ id: 'x', mode, statut: 'accepte', questions: B.tirer('mixte', nb), j: { a: J.joueur('A', 'Awa'), b: J.joueur('B', 'Ben') }, phase: 'salle', n: 0, fin: null, expire: T + 7 * 864e5, gagnant: null, motif: null, ecrit: false });
+const T = 1e12, D = (p, n) => J.lecture(p.questions[n]) + J.LIMITE, partie = (mode, nb = 10) => ({ id: 'x', mode, statut: 'accepte', questions: B.tirer('mixte', nb), j: { a: J.joueur('A', 'Awa'), b: J.joueur('B', 'Ben') }, phase: 'salle', n: 0, fin: null, expire: T + 7 * 864e5, gagnant: null, motif: null, ecrit: false });
 const lance = p => { J.arrive(p, 'a', T); J.arrive(p, 'b', T); J.pret(p, 'a', T); assert.equal(p.phase, 'salle', 'un seul prêt ne suffit pas'); J.pret(p, 'b', T); assert.equal(p.phase, 'decompte'); J.avancer(p, T + 3000); assert.equal(p.phase, 'question'); return T + 3000; };
 
 test('tirage : bon nombre, sans doublon, toujours une bonne réponse, thèmes respectés', () => {
@@ -19,8 +19,9 @@ test('direct : égalité de traitement et secret pendant la question', () => {
   const p = partie('direct'), t = lance(p); J.repondreDirect(p, 'a', 0, p.questions[0].ok, t + 100);
   const v = J.vue(p, 'b', t + 200); assert.equal(v.autre.repondu, true); assert.equal(v.autre.choix, null); assert.equal(v.autre.juste, null); assert.equal(v.autre.score, 0, 'le score ne trahit pas'); assert.equal(v.correction, null);
   assert.equal(J.vue(p, 'a', t + 200).moi.juste, null); J.repondreDirect(p, 'a', 0, [], t + 300); assert.deepEqual(p.j.a.rep[0].c, p.questions[0].ok, 'on ne change pas de réponse');
-  J.avancer(p, t + 20_500); assert.equal(p.phase, 'question', 'marge réseau'); J.avancer(p, t + 21_000); assert.equal(p.phase, 'correction'); const w = J.vue(p, 'b', t + 21_000); assert.equal(w.autre.score, 1); assert.equal(w.moi.juste, false); assert.ok(w.correction.x);
-  assert.equal(J.repondreDirect(p, 'b', 0, p.questions[0].ok, t + 21_100), 'mauvaise_question'); assert.equal(J.repondreDirect(p, 'b', 1, [0], t + 21_100), 'mauvaise_question');
+  const f = t + D(p, 0); assert.equal(v.lecture_ms, J.lecture(p.questions[0]) - 200); assert.equal(v.restant_ms - v.lecture_ms, 20_000); assert.equal(J.vue(p, 'b', f - 5000).lecture_ms, 0); assert.equal(J.vue(p, 'b', f - 5000).restant_ms, 5000);
+  J.avancer(p, f + 500); assert.equal(p.phase, 'question', 'marge réseau'); J.avancer(p, f + 1000); assert.equal(p.phase, 'correction'); const w = J.vue(p, 'b', f + 1000); assert.equal(w.autre.score, 1); assert.equal(w.moi.juste, false); assert.ok(w.correction.x);
+  assert.equal(J.repondreDirect(p, 'b', 0, p.questions[0].ok, f + 1100), 'mauvaise_question'); assert.equal(J.repondreDirect(p, 'b', 1, [0], f + 1100), 'mauvaise_question');
 });
 test('direct : partie entière sans personne pour répondre, puis scores', () => {
   const p = partie('direct'); let t = lance(p); for (let g = 0; p.phase !== 'fin' && g < 100; g++) { t = p.fin; if (p.phase === 'question' && p.n < 3) { J.repondreDirect(p, 'b', p.n, p.questions[p.n].ok, t - 5000); } J.avancer(p, t); }
@@ -34,18 +35,19 @@ test('direct : coupure, retour à temps, abandon, double absence', () => {
 });
 test('direct : un réveil très en retard ne boucle pas', () => { const p = partie('direct', 40); lance(p); J.avancer(p, T + 36e5); assert.ok(['question', 'correction', 'fin'].includes(p.phase)); });
 test('différé : horloge du serveur, retard, relecture, fin quand les deux ont fini', () => {
-  const p = partie('differe'); let s = J.servir(p, 'a', T); assert.equal(s.n, 0); assert.equal(J.servir(p, 'a', T + 5000).restant_ms, 15_000, 'recharger ne relance pas le temps');
+  const p = partie('differe'); let s = J.servir(p, 'a', T); assert.equal(s.n, 0); assert.equal(J.servir(p, 'a', T + 5000).restant_ms, D(p, 0) - 5000, 'recharger ne relance pas le temps');
   assert.equal(J.repondre(p, 'a', 1, [0], T + 5000), 'mauvaise_question'); let r = J.repondre(p, 'a', 0, p.questions[0].ok, T + 5000); assert.equal(r.juste, true); assert.equal(J.repondre(p, 'a', 0, [], T + 6000).juste, true, 'relecture identique');
   assert.equal(J.repondre(p, 'a', 1, p.questions[1].ok, T + 6000), 'mauvaise_question', 'pas de réponse sans avoir reçu la question');
-  J.servir(p, 'a', T + 7000); r = J.repondre(p, 'a', 1, p.questions[1].ok, T + 7000 + 21_500); assert.equal(r.hors_delai, true); assert.equal(r.juste, false);
-  J.servir(p, 'a', T + 5e4); s = J.servir(p, 'a', T + 9e4); assert.deepEqual(s.manquees, [2]); assert.equal(s.n, 3);
-  for (let i = 3; i < 10; i++) { J.servir(p, 'a', T + 9e4); J.repondre(p, 'a', i, p.questions[i].ok, T + 9e4); } assert.equal(p.phase, 'salle'); assert.equal(J.servir(p, 'a', T + 1e5).fini, true);
+  J.servir(p, 'a', T + 7000); r = J.repondre(p, 'a', 1, p.questions[1].ok, T + 7000 + D(p, 1) + 1500); assert.equal(r.hors_delai, true); assert.equal(r.juste, false);
+  J.servir(p, 'a', T + 1e5); s = J.servir(p, 'a', T + 2e5); assert.deepEqual(s.manquees, [2]); assert.equal(s.n, 3);
+  for (let i = 3; i < 10; i++) { J.servir(p, 'a', T + 2e5); J.repondre(p, 'a', i, p.questions[i].ok, T + 2e5); } assert.equal(p.phase, 'salle'); assert.equal(J.servir(p, 'a', T + 1e5).fini, true);
   for (let i = 0; i < 10; i++) { J.servir(p, 'b', T + 2e5); J.repondre(p, 'b', i, [], T + 2e5); } assert.equal(p.gagnant, 'a'); assert.equal(J.score(p.j.a), 8);
 });
 test('différé : délai dépassé', () => {
   let p = partie('differe'); for (let i = 0; i < 10; i++) { J.servir(p, 'b', T); J.repondre(p, 'b', i, [], T); } J.avancer(p, p.expire); assert.equal(p.gagnant, 'b'); assert.equal(p.motif, 'delai'); assert.equal(p.statut, 'termine');
   p = partie('differe'); J.avancer(p, p.expire); assert.equal(p.gagnant, 'aucun'); assert.equal(p.statut, 'expire');
 });
+test('temps de lecture : suit la longueur, et aucune question de la banque n’est coupée', () => { assert.ok(J.lecture({ q: 'x'.repeat(200), a: ['Oui', 'Non'], ok: [0] }) > J.lecture({ q: 'x'.repeat(50), a: ['Oui', 'Non'], ok: [0] })); for (const th of B.THEMES) for (let i = 0; i < 30; i++) for (const q of B.tirer(th, 10)) { const l = J.lecture(q); assert.ok(l > 2000 && l < 35_000, q.q); } });
 test('choix malformés refusés', () => { const q = B.tirer('C', 10)[0]; for (const c of [null, 'x', [9], [-1], [0.5], ['0'], [0, 0], [0, 1, 2, 3, 4, 5, 6], { length: 1 }]) assert.equal(J.lireChoix(c, q), null); });
 test('pseudos', () => { for (const x of ['Awa', 'Jean-Paul', "N'Golo", 'Élodie B.', '李雷', 'Awa  B']) lirePseudo(x); for (const x of ['', 'a', '<b>x</b>', 'x'.repeat(21), '@tous', 'a\u202eb', null, {}, 'http://x']) assert.throws(() => lirePseudo(x), undefined, String(x)); });
 

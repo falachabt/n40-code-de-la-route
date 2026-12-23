@@ -16,7 +16,7 @@ Service Cloudflare (Worker + D1 + Durable Objects, offre gratuite). Le contrat a
 - Google : code d'autorisation avec PKCE, `state` et `nonce`. Gardés : identifiant Google et pseudo. Ni e-mail, ni nom, ni photo, ni jeton Google.
 - Direct : ticket d'usage unique, 30 s, lié à la partie et au joueur ; origine vérifiée.
 - Limites : débit par personne, 10 invitations ouvertes et 30 défis par jour, tailles de corps. Le débit des visiteurs non connectés est indicatif (adresse transmise par le site).
-- Connu et assumé : la banque est publique dans le site, donc quelqu'un peut y chercher une réponse pendant ses 20 secondes.
+- Connu et assumé : la banque est publique dans le site, donc quelqu'un peut y chercher une réponse pendant le temps d'une question.
 
 ## Offre gratuite
 Par jour : 100 000 requêtes, 100 000 lignes écrites en D1, 100 000 dans les Durable Objects. Au-delà, le service refuse jusqu'à minuit UTC, sans rien facturer ; les invités ne voient aucune différence.

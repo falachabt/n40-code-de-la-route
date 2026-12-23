@@ -80,9 +80,11 @@ Délais : invitation valable 24 h en direct, 7 jours en différé. Une fois acce
 ## 5. Questions, et jeu en différé
 `question` = `{ "q": "énoncé", "a": ["réponse", …], "v": image, "multi": 1 }` : réponses **déjà mélangées par le serveur, à afficher dans cet ordre**. `multi` : nombre de réponses attendues. `v` : même grammaire que dans la banque (`"s:nom"`, `"p:CODE"`…, ou objet scène pour un carrefour). Ne passe pas par `ordreReponses`.
 `correction` = `{ "id", "ok": [positions], "x": "explication", "ref", "le", "v": image }`. Son `v` est complet : pour un carrefour, il contient en plus `ordre`, l'ordre de passage à rejouer (retiré de la question, car c'est la réponse). `id` permet d'appeler `noter(id, juste)`.
-Un choix est une liste de positions dans `a`. Juste seulement si toutes les bonnes et aucune mauvaise. **20 s par question**, comptées par le serveur ; recharger la page ne relance pas le temps.
+Un choix est une liste de positions dans `a`. Juste seulement si toutes les bonnes et aucune mauvaise. **Temps par question** : un temps de lecture, puis **20 s** pour répondre, comptés par le serveur ; recharger la page ne relance rien.
+Le temps de lecture vaut 1 s + 70 ms par caractère lu (énoncé, réponses, « Réponse A : », « 2 réponses attendues »), 35 s au plus ; aucune question actuelle n'atteint ce plafond. Il est le même pour les deux joueurs, voix allumée ou non, et on peut répondre dès le début.
+`restant_ms` est le temps total restant, `lecture_ms` la part de lecture qui reste (0 ensuite). Tant que `lecture_ms` > 0, montre « lecture » ; après, le chrono de 20 s (`limite_ms`). Une voix enregistrée plus longue que ce temps : me donner les durées.
 
-- `POST /api/defis/ID/question` → `{ "fini": false, "n": 0, "total": 10, "question", "restant_ms": 20000, "limite_ms": 20000, "manquees": [] }`. Le temps part au premier appel, donc appelle-le quand l'écran est prêt. Rappelé, il rend la même question. Si le temps est passé, la question est comptée fausse, listée dans `manquees`, et la suivante est servie. À la fin : `{ "fini": true, "defi", "manquees" }`.
+- `POST /api/defis/ID/question` → `{ "fini": false, "n": 0, "total": 10, "question", "restant_ms": 32500, "lecture_ms": 12500, "limite_ms": 20000, "manquees": [] }`. Le temps part au premier appel, donc appelle-le quand l'écran est prêt. Rappelé, il rend la même question. Si le temps est passé, la question est comptée fausse, listée dans `manquees`, et la suivante est servie. À la fin : `{ "fini": true, "defi", "manquees" }`.
 - `POST /api/defis/ID/reponse` `{ "n": 0, "choix": [2] }` → `{ "n", "juste", "hors_delai", "choix", "correction", "score", "fini" }`. `choix: []` = pas de réponse. Renvoyer le même `n` rend le premier résultat, sans rien changer (`deja_fini` si le défi vient de se terminer).
 
 ## 6. Direct
@@ -93,12 +95,12 @@ Un choix est une liste de positions dans `a`. Juste seulement si toutes les bonn
 Le serveur envoie toujours l'état complet, vu par ce joueur. Affiche-le, rien à recoller :
 ```json
 { "t": "etat", "phase": "invitation" | "salle" | "decompte" | "question" | "correction" | "fin",
-  "restant_ms": 20000, "n": 0, "total": 10, "question": {…} | null, "correction": {…} | null,
+  "restant_ms": 32500, "lecture_ms": 12500, "n": 0, "total": 10, "question": {…} | null, "correction": {…} | null,
   "moi":   { "pseudo", "present": true, "pret": false, "repondu": false, "choix": null, "juste": null, "score": 0, "suite": false },
   "autre": { "pseudo", "present": true, "pret": false, "repondu": true, "choix": null, "juste": null, "score": 0, "suite": false } | null,
   "retour_avant_ms": null, "issue": null, "motif": null, "statut": "accepte" }
 ```
-- `invitation` : l'autre n'a pas accepté. `salle` : il faut les deux `present` **et** `pret`. Puis `decompte` 3 s, `question` 20 s (finit plus tôt si les deux ont répondu), `correction` 8 s (plus tôt si les deux font `suite`), et ainsi de suite jusqu'à `fin`.
+- `invitation` : l'autre n'a pas accepté. `salle` : il faut les deux `present` **et** `pret`. Puis `decompte` 3 s, `question` lecture + 20 s (finit plus tôt si les deux ont répondu), `correction` 8 s (plus tôt si les deux font `suite`), et ainsi de suite jusqu'à `fin`.
 - `choix` et `juste` des deux ne sont donnés qu'en `correction`. Pendant `question`, seul `autre.repondu` se voit.
 - Le joueur envoie `{ "t": "pret" }`, `{ "t": "repondre", "n", "choix" }`, `{ "t": "suite", "n" }`, `{ "t": "quitter" }`.
 - Refus d'un message : `{ "t": "erreur", "code", "message" }`, la partie continue.
@@ -107,4 +109,4 @@ Le serveur envoie toujours l'état complet, vu par ce joueur. Affiche-le, rien �
 - Fermetures : `4000` ouvert ailleurs (ne pas se reconnecter), `4001` partie finie, `4002` invitation refusée, annulée ou expirée ; autre code : reprendre un ticket, avec une attente croissante. Le même code arrive juste avant en message, `{ "t": "ferme", "code" }`, plus rapide que la fermeture sur certains réseaux.
 
 ## 7. Limite connue
-Le serveur n'envoie jamais une bonne réponse avant la validation. Mais la banque est dans le site public, pour les invités : quelqu'un de décidé peut y chercher. Les 20 s comptées par le serveur limitent cela, sans l'empêcher.
+Le serveur n'envoie jamais une bonne réponse avant la validation. Mais la banque est dans le site public, pour les invités : quelqu'un de décidé peut y chercher. Le temps compté par le serveur limite cela, sans l'empêcher.

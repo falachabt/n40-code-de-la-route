@@ -41,7 +41,11 @@ export class Partie extends DurableObject<Env> {
     const p = this.p; if (!p) return;
     await this.ctx.storage.put('p', p);
     if (p.phase === 'fin') { this.diffuser(); this.fermer(); return this.clore(); }
-    const r = J.reveil(p); if (r !== null && r !== this.prevu) { this.prevu = r; await this.ctx.storage.setAlarm(Math.max(r, Date.now() + 5)); } this.diffuser();
+    const r = J.reveil(p), t = Date.now();
+    if (r !== null) {                                     // en pleine partie, on repasse au moins toutes les 20 s voir si chacun est toujours là
+      const vise = J.actif(p) ? Math.min(r, t + 20_000) : r; if (this.prevu <= t || this.prevu > vise || (!J.actif(p) && this.prevu !== r)) { this.prevu = vise; await this.ctx.storage.setAlarm(Math.max(vise, t + 5)); }
+    }
+    this.diffuser();
   }
   private async noter() {                                 // l'avancement visible dans la liste des défis
     const p = this.p; if (!p || p.phase === 'fin') return;

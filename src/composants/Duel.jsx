@@ -6,6 +6,9 @@ import { noter } from '../lib/etat.js';
 import { api, useCompte } from '../lib/compte.js';
 import { creer, lienDefi, MODES, nomThemeDuel } from '../lib/duels.js';
 import { annoncer, typo } from '../lib/textes.js';
+import { lire, morceaux, taire } from '../lib/voix.js';
+import { useEtat } from '../lib/usage.js';
+import BoutonVoix from './BoutonVoix.jsx';
 import Connexion from './Connexion.jsx';
 import Visuel from './Visuel.jsx';
 import PlusDeDetails from '../details/PlusDeDetails.jsx';
@@ -50,9 +53,10 @@ function Attente({ d, charger }) {
 }
 
 /* ---- Une question, la même vue pour les deux façons de jouer ---- */
+// Le serveur laisse à chacun le temps de la lecture, voix allumée ou non, puis 20 secondes : les deux joueurs ont toujours le même temps.
 function Jauge({ fin, limite }) {
   const j = useRef(null), t = useRef(null);
-  useEffect(() => { const f = () => { const r = Math.max(0, fin - performance.now()); if (!j.current) return; j.current.firstChild.style.transform = `scaleX(${Math.min(1, r / limite)})`; j.current.classList.toggle('court', r < 5000); t.current.textContent = Math.ceil(r / 1000) + ' s'; }; f(); const h = setInterval(f, 100); return () => clearInterval(h); }, [fin, limite]);
+  useEffect(() => { const f = () => { const r = Math.max(0, fin - performance.now()), lit = r > limite; if (!j.current) return; j.current.parentNode.classList.toggle('ecoute', lit); j.current.firstChild.style.transform = `scaleX(${Math.min(1, r / limite)})`; j.current.classList.toggle('court', r < 5000); t.current.textContent = lit ? 'Lecture, le temps attend' : Math.ceil(r / 1000) + ' s'; }; f(); const h = setInterval(f, 100); return () => clearInterval(h); }, [fin, limite]);
   return <div className="compte"><div className="chrono" ref={j}><i /></div><span ref={t} aria-hidden="true" /></div>;
 }
 function Question({ q, corr, moi, noms, envoye, envoyer, bas, fin, limite = 20_000 }) {
@@ -61,6 +65,8 @@ function Question({ q, corr, moi, noms, envoye, envoyer, bas, fin, limite = 20_0
   // Une seule scène par question : l'ordre de passage la complète à la correction, la 3D ne repart pas de zéro.
   const [v] = useState(() => typeof (corr?.v ?? q.v) === 'object' ? { ...(corr?.v ?? q.v) } : corr?.v ?? q.v); if (corr && typeof v === 'object') v.ordre ??= corr.v.ordre;
   useEffect(() => { if (corr) bloc.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [corr]);
+  const voix = useEtat().etat.reg.son;
+  useEffect(() => { if (!voix || fait) return; lire(morceaux({ id: '', q: q.q, a: q.a, ok: Array(attendu).fill(0) }, q.a.map((_, k) => k))); return taire; }, [voix, fait]); // eslint-disable-line -- une lecture par question
   const cocher = k => { if (!fait) setChoix(c => c.includes(k) ? c.filter(y => y !== k) : attendu === 1 ? [k] : [...c, k]); };
   // Le temps est compté par le serveur : ce qui est coché part juste avant la fin.
   const partir = useRef(null); partir.current = () => { if (!fait) envoyer([...choisi.current].sort()); };
@@ -83,9 +89,9 @@ function Differe({ d, poser }) {
   const r = useRouter(), [s, setS] = useState(null), [non, setNon] = useState(''), [occupe, setOccupe] = useState(false), [ret, setRet] = useState(null), [score, setScore] = useState(d.moi.score ?? 0), x = d.adversaire?.pseudo ?? 'ton ami';
   const suivante = async () => { setOccupe(true); setNon(''); try { const q = await api.question(d.id); if (q.fini) return poser(q.defi); setRet(null); setS({ ...q, fin: performance.now() + q.restant_ms }); } catch (e) { setNon(e.message); } finally { setOccupe(false); } };
   const envoyer = async choix => { if (occupe) return; setOccupe(true); setNon(''); try { const o = await api.repondre(d.id, s.n, choix); setScore(o.score); setRet({ ...o, garde: choix }); noter(o.correction.id, o.juste); annoncer((o.juste ? 'Bonne réponse. ' : o.hors_delai ? 'Temps écoulé. ' : 'Mauvaise réponse. ') + o.correction.x); } catch (e) { if (e.code === 'mauvaise_question' || e.code === 'deja_fini') { setOccupe(false); return suivante(); } setRet({ panne: choix }); setNon(e.message); } finally { setOccupe(false); } };
-  if (!s) return <Cadre><h1>À toi de jouer</h1><p className="intro">Contre {x} : {regle(d)}</p><p>Le temps part dès que la question s’affiche et ne s’arrête pas si tu quittes la page. Prêt ?</p><button type="button" className="pan large" disabled={occupe} onClick={suivante}>{d.moi.repondu ? 'Reprendre' : 'Commencer'} <Ico n="fleche" /></button><p role="alert">{non}</p></Cadre>;
+  if (!s) return <Cadre><h1>À toi de jouer</h1><p className="intro">Contre {x} : {regle(d)}</p><p>À chaque question, tu as le temps de la lire, puis 20 secondes. Le temps ne s’arrête pas si tu quittes la page. Prêt ?</p><button type="button" className="pan large" disabled={occupe} onClick={suivante}>{d.moi.repondu ? 'Reprendre' : 'Commencer'} <Ico n="fleche" /></button><p role="alert">{non}</p></Cadre>;
   const corr = ret?.correction;
-  return <><Barre quitter={() => r.push('/defis')}><Avance n={s.n} total={s.total} fait={!!corr} /><span className="num">{s.n + 1} / {s.total}</span></Barre><h1 className="sr">Défi contre {x}</h1>
+  return <><Barre quitter={() => r.push('/defis')}><Avance n={s.n} total={s.total} fait={!!corr} /><span className="num">{s.n + 1} / {s.total}</span><BoutonVoix /></Barre><h1 className="sr">Défi contre {x}</h1>
     {s.manquees.length > 0 && !corr && <p className="bandeau" role="status">Temps écoulé sur {s.manquees.length > 1 ? `les questions ${s.manquees.map(m => m + 1).join(', ')}` : `la question ${s.manquees[0] + 1}`} : on passe à la suite.</p>}
     <Question key={s.n} q={s.question} corr={corr} moi={corr ? { choix: ret.choix, juste: ret.juste } : null} fin={corr ? 0 : s.fin} limite={s.limite_ms} envoye={occupe || !!ret} envoyer={envoyer}
       bas={corr ? <button type="button" className="pan large" autoFocus disabled={occupe} onClick={suivante}>{ret.fini ? 'Voir le résultat' : 'Question suivante'} <Ico n="fleche" /></button> : ret?.panne ? <button type="button" className="pan large" onClick={() => envoyer(ret.panne)}>Renvoyer ma réponse</button> : null} />
@@ -112,7 +118,7 @@ function Direct({ d, charger }) {
   if (s.phase === 'decompte') return <Cadre quitter={() => setSort(true)}><p className="depart-compte" role="status"><Rebours fin={s.fin} nu /></p><p className="centre intro">Première question…</p></Cadre>;
   if (s.phase === 'fin') return <Cadre><p className="charge">On compte les points…</p></Cadre>;
   const corr = s.phase === 'correction' ? s.correction : null;
-  return <><Barre quitter={() => setSort(true)}><Avance n={s.n} total={s.total} fait={!!corr} /><span className="num">{s.n + 1} / {s.total}</span></Barre><h1 className="sr">Défi en direct contre {x}</h1>
+  return <><Barre quitter={() => setSort(true)}><Avance n={s.n} total={s.total} fait={!!corr} /><span className="num">{s.n + 1} / {s.total}</span><BoutonVoix /></Barre><h1 className="sr">Défi en direct contre {x}</h1>
     <ul className="scores"><li><span>Toi</span><b>{s.moi.score}</b></li><li className={s.autre?.repondu && !corr ? 'repondu' : ''}><b>{s.autre?.score ?? 0}</b><span>{x}</span></li></ul>
     <p className="petit centre suivi" role="status">{corr ? `${x} : ${s.autre?.juste ? 'bonne réponse' : s.autre?.choix?.length ? 'mauvaise réponse' : 'pas de réponse'}` : s.autre?.repondu ? `${x} a répondu` : `${x} réfléchit…`}</p>{panne}
     <Question key={s.n} q={s.question} corr={corr} moi={s.moi} noms={s.autre} fin={s.fin} limite={corr ? 8000 : 20_000} envoye={s.moi.repondu} envoyer={c => partie.current.repondre(s.n, c)} bas={corr ? <button type="button" className="pan large" autoFocus disabled={s.moi.suite} onClick={() => partie.current.suite(s.n)}>{s.moi.suite ? `On attend ${x}…` : s.n + 1 >= s.total ? 'Voir le résultat' : 'Suivante'}</button> : null} />

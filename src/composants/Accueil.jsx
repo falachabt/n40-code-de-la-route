@@ -24,7 +24,7 @@ export default function Accueil() {
     <div className="accueil">
       <div className="cote selon-etat">
         <div className="direction"><p>{quoi}</p><dl><div><dt>{titre}</dt></div><div><dt>{ARRIVEE}</dt><dd>{KM_TOTAL - fait} km</dd></div></dl><button className="pan" type="button" onClick={continuer}>{debut ? 'Commencer' : 'Continuer'} <Ico n="fleche" /></button></div>
-        <div className="lignes">{aFinir && <Link className="ligne jaune" href="/serie"><span><b>À finir</b><small>{gardee.titre}, {`${gardee.i}\u00a0sur\u00a0${gardee.ids.length}`}</small></span></Link>}
+        <div className="lignes">{aFinir && <Link className="ligne jaune" href="/serie"><span><b>À finir</b><small>{gardee.titre}, {gardee.mode === 'mort' ? `${gardee.i}\u00a0de\u00a0suite` : `${gardee.i}\u00a0sur\u00a0${gardee.ids.length}`}</small></span></Link>}
           <Link className="ligne" href="/question-du-jour"><span><b>Question du jour</b><small className={qj ? (qj.ok ? 'reussie' : 'ratee') : ''}>{!qj ? 'Qui passe ?' : qj.ok ? <><Ico n="coche" />Réussie</> : 'Ratée, à revoir'}</small></span></Link></div>
         <Sommaire montrer={() => setEntiere(true)} />
       </div>

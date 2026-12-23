@@ -49,3 +49,13 @@ Il faut le servir en HTTP (les modules et `panneaux.json` ne se chargent pas dep
 
 ## Le 23 décembre, 23 h 55 : description des scènes pour Blender
 - `export/` : scènes décrites au mètre près et images de référence, voir `export/LISEZMOI.md`. `construire(spec, { journal: true })` est nouveau, le rendu ne change pas.
+
+## Lot du 24 décembre, 0 h 15 : défis sur la route
+- `data/defis.js` et `js/defis.js` (nouveaux). Rien d'existant ne change : `js/parcours.js`, `js/etat.js`, la fusion et le serveur restent tels quels. `suivant` et `km` ignorent les défis.
+- **Où** : `pasAvecDefis(etat, etape)` remplace `pas(etat, etape)` pour dessiner la route. Elle ajoute des pas `{ type: 'faute' | 'chrono', id, titre, fait, defi, score, suite }`, `suite` étant la petite ligne de la borne. Un sans-faute par ville, juste avant le péage (`FL` à `FE`), et quatre contre-la-montre : `TC` Colmar, `TD` Lyon, `TM` Montpellier, `TE` Bordeaux. Jamais bloquants, rejouables toujours.
+- **Sans faute** : `serieFaute(B, defi('FL'))` rend `{ ids, paliers }`. Toutes les questions écrites du thème, puis de la ville suivante, et ainsi de suite, sans jamais deux fois la même. Mode `mort`. `passage({ paliers }, i)` rend le texte à montrer avant la question `i` quand un thème vient d'être bouclé, sinon `null`. Garder `paliers` dans `plus` pour survivre à un rechargement.
+- **Contre la montre** : `serieChrono(B, defi('TC'))` rend jusqu'à 90 identifiants, `defi.genre` vaut `panneaux` (écran actuel) ou `eclair` (question courte écrite, à montrer sans son image). Dans les deux cas : une seule bonne réponse, d'indice `q.ok[0]` (pas toujours 0 en `eclair`). Pas de lecture à voix haute pendant ces 60 secondes.
+- **Score** : `avant = meilleur(etat, d)`, puis `E.record(d.cle, n)`, puis `resultat(d, n, avant)` rend `{ note, bon, phrase }`. `regle(d)` donne la règle à afficher avant de partir. La borne passe en « faite » à 10.
+- **Proposer** : `defiApres(etat, id)` rend le défi placé juste après la borne qu'on vient de finir, à mettre en second bouton seulement.
+- Contrôle : `node outils/defis.mjs`.
+- Textes des questions relus en entier (486 écrites, 205 panneaux, 60 carrefours) : gelés, aucun changement, aucun identifiant modifié.

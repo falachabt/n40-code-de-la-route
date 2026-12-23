@@ -3,6 +3,9 @@ import { correction, publique, type QDefi } from './banque.ts';
 import type { Code } from './outils.ts';
 
 export const LIMITE = 20_000, GRACE = 1_000, DECOMPTE = 3_000, CORRECTION = 8_000, ABANDON = 45_000, SILENCE = 25_000;
+// Le temps de lire la question, à voix haute ou non, passe avant les 20 s de réponse : le même pour les deux joueurs, qu'ils écoutent ou pas.
+export const lecture = (q: Pick<QDefi, 'q' | 'a' | 'ok'>) => Math.min(35_000, 1_000 + 70 * (q.q.length + q.a.reduce((s, r) => s + r.length + 13, 0) + (q.ok.length > 1 ? 22 : 0)));      // 13 : « Réponse A : » ; 22 : « 2 réponses attendues »
+const duree = (q: QDefi) => lecture(q) + LIMITE;
 export type Role = 'a' | 'b';                             // a : hôte, b : invité
 export const autre = (r: Role): Role => r === 'a' ? 'b' : 'a';
 export interface Rep { c: number[]; j: 0 | 1; h?: 1 }     // choix, juste, hors délai
@@ -32,10 +35,10 @@ export function abandonner(p: P, r: Role) { if (p.phase !== 'fin') commence(p) ?
 /* ---- Différé : chacun son horloge ---- */
 export function servir(p: P, r: Role, t: number) {
   const j = p.j[r]!, manquees: number[] = [];
-  if (j.debut !== null && t > j.debut + LIMITE) { manquees.push(j.rep.length); j.rep.push({ c: [], j: 0, h: 1 }); j.debut = null; }
+  if (j.debut !== null && t > j.debut + duree(p.questions[j.rep.length]!)) { manquees.push(j.rep.length); j.rep.push({ c: [], j: 0, h: 1 }); j.debut = null; }
   if (aFini(p, r)) { finDiffere(p); return { fini: true as const, manquees }; }
-  j.debut ??= t; const n = j.rep.length;
-  return { fini: false as const, n, total: p.questions.length, question: publique(p.questions[n]!), restant_ms: j.debut + LIMITE - t, limite_ms: LIMITE, manquees };
+  j.debut ??= t; const n = j.rep.length, q = p.questions[n]!, d = duree(q);
+  return { fini: false as const, n, total: p.questions.length, question: publique(q), restant_ms: j.debut + d - t, lecture_ms: Math.max(0, j.debut + d - LIMITE - t), limite_ms: LIMITE, manquees };
 }
 export type Servi = ReturnType<typeof servir>;
 export function repondre(p: P, r: Role, n: unknown, choix: unknown, t: number): Code | { n: number; juste: boolean; hors_delai: boolean; choix: number[]; correction: ReturnType<typeof correction>; score: number; fini: boolean } {
@@ -43,14 +46,14 @@ export function repondre(p: P, r: Role, n: unknown, choix: unknown, t: number): 
   const q = p.questions[n]!;
   if (n === j.rep.length && j.debut !== null) {
     const c = lireChoix(choix, q); if (!c) return 'requete_invalide';
-    const tard = t > j.debut + LIMITE + GRACE; j.rep.push(tard ? { c: [], j: 0, h: 1 } : { c, j: juste(q, c) }); j.debut = null; finDiffere(p);
+    const tard = t > j.debut + duree(q) + GRACE; j.rep.push(tard ? { c: [], j: 0, h: 1 } : { c, j: juste(q, c) }); j.debut = null; finDiffere(p);
   } else if (n >= j.rep.length) return 'mauvaise_question';
   const rep = j.rep[n]!; return { n, juste: !!rep.j, hors_delai: !!rep.h, choix: rep.c, correction: correction(q), score: score(j), fini: aFini(p, r) };
 }
 function finDiffere(p: P) { if (p.phase !== 'fin' && p.j.b && aFini(p, 'a') && aFini(p, 'b')) auScore(p); }
 
 /* ---- Direct : une horloge commune ---- */
-function poser(p: P, n: number, t: number) { p.phase = 'question'; p.n = n; p.fin = t + LIMITE + GRACE; p.j.a.suite = p.j.b!.suite = false; }
+function poser(p: P, n: number, t: number) { p.phase = 'question'; p.n = n; p.fin = t + duree(p.questions[n]!) + GRACE; p.j.a.suite = p.j.b!.suite = false; }
 function corriger(p: P, t: number) {
   for (const r of ['a', 'b'] as const) { const j = p.j[r]!; if (j.rep.length <= p.n) j.rep.push({ c: [], j: 0, h: 1 }); }
   p.phase = 'correction'; p.fin = t + CORRECTION;
@@ -101,7 +104,7 @@ export function vue(p: P, moi: Role, t: number) {
   const lui = p.j[autre(moi)], absent = actif(p) && lui?.absent != null ? Math.max(0, lui.absent + ABANDON - t) : null;
   const reste = p.fin === null ? null : Math.max(0, p.fin - (p.phase === 'question' ? GRACE : 0) - t);
   return {
-    t: 'etat', phase: p.phase, restant_ms: reste, n: p.n, total: p.questions.length, question: q && publique(q), correction: corr ? correction(q!) : null,
+    t: 'etat', phase: p.phase, restant_ms: reste, lecture_ms: p.phase === 'question' ? Math.max(0, reste! - LIMITE) : 0, n: p.n, total: p.questions.length, question: q && publique(q), correction: corr ? correction(q!) : null,
     moi: cote(p.j[moi]!, true), autre: lui && cote(lui, false), retour_avant_ms: absent, issue: issue(p.gagnant, moi), motif: p.motif, statut: p.statut,
   };
 }

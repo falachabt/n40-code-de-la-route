@@ -9,11 +9,11 @@ export interface Defi {
 export interface Invitation { de: string; mode: Mode; nb: number; theme: string; statut: Statut; expire: number; a_moi: boolean; defi_id: string | null }
 export interface Question { q: string; a: string[]; v: unknown; multi: number }
 export interface Correction { id: string; ok: number[]; x: string; ref: string; le: string; v: unknown }
-export type Servie = { fini: false; n: number; total: number; question: Question; restant_ms: number; limite_ms: number; manquees: number[] } | { fini: true; defi: Defi; manquees: number[] };
+export type Servie = { fini: false; n: number; total: number; question: Question; restant_ms: number; lecture_ms: number; limite_ms: number; manquees: number[] } | { fini: true; defi: Defi; manquees: number[] };
 export interface Verdict { n: number; juste: boolean; hors_delai: boolean; choix: number[]; correction: Correction; score: number; fini: boolean }
 export interface Cote { pseudo: string; present: boolean; pret: boolean; repondu: boolean; choix: number[] | null; juste: boolean | null; score: number; suite: boolean }
 export interface EtatDirect {
-  t: 'etat'; phase: 'invitation' | 'salle' | 'decompte' | 'question' | 'correction' | 'fin'; restant_ms: number | null; n: number; total: number; question: Question | null; correction: Correction | null;
+  t: 'etat'; phase: 'invitation' | 'salle' | 'decompte' | 'question' | 'correction' | 'fin'; restant_ms: number | null; lecture_ms: number; n: number; total: number; question: Question | null; correction: Correction | null;
   moi: Cote; autre: Cote | null; retour_avant_ms: number | null; issue: Issue; motif: Motif; statut: Statut;
 }
 export class ErreurN40 extends Error { code: string; http: number; constructor(code: string, message: string, http: number) { super(message); this.code = code; this.http = http; } }

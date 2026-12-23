@@ -3,17 +3,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ETAPES, ARRIVEE } from '../moteur/data/cours.js';
 import { pas, suivant } from '../moteur/js/parcours.js';
+import { pasAvecDefis } from '../moteur/js/defis.js';
 import { lienLecon } from '../lib/adresses.js';
 import { duNom, typo } from '../lib/textes.js';
 import { useEtat } from '../lib/usage.js';
 import { useLancer } from './Lancer.jsx';
+import Ico from './Ico.jsx';
 
 /* La route dessinée : les bornes suivent le texte, et le ruban d'asphalte est tracé d'après leur position réelle.
    Le texte peut donc grandir ou passer à la ligne sans rien chevaucher. */
 const L_ROUTE = 44, pente = k => Math.sin(k * .8);
 export default function Route({ entiere, montrer }) {
   const { pret, etat } = useEtat(), S = suivant(etat), zone = useRef(null), [trace, setTrace] = useState(null), L = useLancer();
-  const rangs = useMemo(() => { let k = 0; return ETAPES.map(e => ({ e, ville: k++, P: pas({ lecons: {}, peages: {} }, e).map(p => ({ ...p, k: k++ })) })); }, []);
+  const rangs = useMemo(() => { let k = 0; return ETAPES.map(e => ({ e, ville: k++, P: pasAvecDefis({ lecons: {}, peages: {}, rec: {} }, e).map(p => ({ ...p, k: k++ })) })); }, []);
   const fin = rangs.at(-1).P.at(-1).k + 1;
   // Le chemin déjà fait se replie : on arrive toujours sur sa ville, la dernière borne passée et la prochaine.
   const ici0 = pret && S ? rangs.flatMap(x => x.P).find(p => p.id === S.id)?.k ?? 0 : 0, villeIci = pret && S ? rangs.find(x => x.e.id === S.e.id).ville : 0, replie = pret && !entiere && ici0 > 2;
@@ -37,14 +39,14 @@ export default function Route({ entiere, montrer }) {
     {passees > 0 && <button type="button" className="lien passees" onClick={montrer}>Voir {passees > 1 ? `les ${passees} bornes passées` : 'la borne passée'}</button>}
     {rangs.map(({ e, ville, P }) => {
       if (cache(P.at(-1).k)) return null;
-      const fait = pas(etat, e), n = fait.filter(p => p.type === 'lecon' && p.fait).length, complet = n === e.lecons.length && fait.at(-1).fait;
+      const fait = pasAvecDefis(etat, e), n = fait.filter(p => p.type === 'lecon' && p.fait).length, complet = n === e.lecons.length && fait.at(-1).fait;
       return <section key={e.id} aria-labelledby={'ville-' + e.id}>
         <div className="ville" data-k={ville} style={biaisVille(ville)}><span className="eb">{e.ville}</span><div><h2 id={'ville-' + e.id}>{e.titre}</h2><span className={complet ? 'fait' : 'doux'}>{complet ? 'Étape finie' : `${n} / ${e.lecons.length} leçons`}</span></div></div>
         <ul>{P.map((p, i) => {
           if (cache(p.k)) return null;
           const ok = fait[i].fait, ici = pret && S?.id === p.id, note = etat.peages[p.id], c = `borne ${p.type} ${ok ? 'ok' : ''} ${ici ? 'ici' : ''}`;
-          const suite = p.type === 'lecon' ? (ok ? 'Validée' : ici ? 'Prochaine leçon' : `${p.lecon.cartes.length} cartes et un quiz`) : note != null ? `Meilleur : ${note} %` : p.type === 'halte' ? 'Halte : 10 panneaux' : '15 questions, 80 % pour passer';
-          const dedans = <><i aria-hidden="true">{p.type === 'lecon' ? p.id : p.type === 'halte' ? '!' : 't'}</i><span><b>{p.type === 'peage' ? `Péage ${duNom(e.ville)}` : typo(p.titre)}</b><small>{suite}</small></span></>;
+          const suite = p.defi ? fait[i].suite : p.type === 'lecon' ? (ok ? 'Validée' : ici ? 'Prochaine leçon' : `${p.lecon.cartes.length} cartes et un quiz`) : note != null ? `Meilleur : ${note} %` : p.type === 'halte' ? 'Halte : 10 panneaux' : '15 questions, 80 % pour passer';
+          const dedans = <><i aria-hidden="true">{p.type === 'lecon' ? p.id : p.type === 'halte' ? '!' : p.type === 'peage' ? 't' : <Ico n={p.type === 'faute' ? 'defis' : 'examens'} />}</i><span><b>{p.type === 'peage' ? `Péage ${duNom(e.ville)}` : typo(p.titre)}</b><small>{suite}</small></span></>;
           return <li key={p.id} className={replie && p.k === ici0 - 1 ? 'avant' : undefined} data-k={p.k} data-ici={ici || undefined} style={biais(p.k)}>{p.type === 'lecon' ? <Link className={c} href={lienLecon(p.id)}>{dedans}</Link> : <button type="button" className={c} onClick={() => L.lancer(p.type, { id: p.id })}>{dedans}</button>}</li>;
         })}</ul>
       </section>;

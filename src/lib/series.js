@@ -1,6 +1,7 @@
 // Fabrique les séries de questions, puis tire le bilan d'une série finie.
 import { ETAPES, LECONS, ARRIVEE } from '../moteur/data/cours.js';
 import { suivant, serieHalte, HALTES } from '../moteur/js/parcours.js';
+import { defi, defiApres, resultat, serieFaute } from '../moteur/js/defis.js';
 import { alea } from '../moteur/js/geometrie.js';
 import * as E from './etat.js';
 import { pl, duNom } from './textes.js';
@@ -28,14 +29,14 @@ const FABRIQUES = {
   revoir: B => { const L = aRevoir(B); return L.length ? { titre: 'Mes erreurs et révisions', ids: B.melange(L).sort((a, b) => E.rate(b.id) - E.rate(a.id)).slice(0, 15).map(q => q.id), plus: {} } : null; },
   examen: (B, { n = 13 + hasard(1e6) }) => ({ titre: n <= 12 ? `Examen blanc ${n}` : 'Examen blanc surprise', ids: B.examen(n), mode: 'examen', plus: { n } }),
   jour: B => ({ titre: 'Défi du jour', ids: dixDe(B, B.graineDe('jour' + E.jourDe())), graine: 1, plus: {} }),
-  faute: B => ({ titre: 'Sans faute', ids: B.melange(B.TOUTES).map(q => q.id), mode: 'mort', plus: {} }),
+  faute: (B, { id } = {}) => id ? { titre: `Sans faute à ${ETAPES.find(e => e.id === defi(id).etape).ville}`, mode: 'mort', ...(({ ids, paliers }) => ({ ids, plus: { id, paliers } }))(serieFaute(B, defi(id))) } : ({ titre: 'Sans faute', ids: B.melange(B.TOUTES).map(q => q.id), mode: 'mort', plus: {} }),
   croix: () => { const g = 100 + hasard(9e5); return { titre: 'Carrefours 3D', ids: Array.from({ length: 10 }, (_, i) => 'K' + (g + i)), plus: {} }; },
   ami: (B, { g = hasard(GRAINES), score = null }) => ({ titre: 'Défi entre amis', ids: dixDe(B, B.graineDe('ami' + g)), graine: g, plus: { g, score } })
 };
 export const aRevoir = B => B.TOUTES.filter(q => E.aRevoir(q.id));
 
 export async function lancer(routeur, type, args = {}) {
-  if (type === 'chrono') return routeur.push('/contre-la-montre');
+  if (type === 'chrono') return routeur.push('/contre-la-montre' + (args.id ? '?borne=' + args.id : ''));
   const B = await chargerBanque(), s = FABRIQUES[type](B, args); if (!s) return;
   const ici = location.pathname, retour = /^\/(serie|resultat|contre-la-montre)$/.test(ici) ? '/route' : ici;
   E.garderSerie({ type, mode: 'corrige', graine: hasard(1e9), i: 0, rep: {}, t0: Date.now(), retour, ...s }); routeur.push('/serie');
@@ -51,21 +52,25 @@ export function conclure(B, s) {
   if (n) E.finSession({ type: s.type, titre: s.titre, ok, n: s.ids.length, th, duree: s.duree });
   const encore = (type, args) => ({ type, args }), record = cle => { const r = E.record(cle, ok); return r ? ' Nouveau record.' : ` Record : ${E.etat.rec[cle] ?? 0}.`; };
   const reprendre = () => { const S = suivant(E.etat); return !S ? ['Retour à la route', { lien: '/route' }] : S.type === 'lecon' ? ['Leçon suivante', { lien: lienLecon(S.id) }] : S.type === 'halte' ? ['Halte panneaux', encore('halte', { id: S.id })] : ['Passer le péage', encore('peage', { id: S.id })]; };
+  // Un défi posé sur la route : son record à lui, et ses propres phrases.
+  const surRoute = d => { const avant = E.etat.rec[d.cle] ?? 0; Object.assign(R, resultat(d, ok, avant)); E.record(d.cle, ok); R.bouton = 'Rejouer'; R.action = encore(s.type, { id: d.id }); };
+  // Après une borne réussie, le défi qui la suit est proposé en second.
+  const puisDefi = () => { const p = R.bon && !R.second && defiApres(E.etat, s.plus.id); if (p) R.second = [p.titre, encore(p.type, { id: p.id })]; };
   switch (s.type) {
     case 'examen': R.bon = ok >= 35; R.phrase = R.bon ? 'Reçu. Il fallait 35 bonnes réponses.' : `Pas encore. Il manque ${pl(35 - ok, 'bonne réponse', 'bonnes réponses')}.`; R.bouton = 'Nouvel examen'; R.action = encore('examen'); break;
     case 'lecon':
       R.phrase = R.bon ? 'Leçon validée.' : 'Il faut 4 bonnes réponses sur 5 pour valider la leçon.'; if (R.bon) E.finLecon(s.plus.id);
-      [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('lecon', { id: s.plus.id })]; if (!R.bon) R.second = ['Relire la leçon', lienLecon(s.plus.id)]; break;
+      [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('lecon', { id: s.plus.id })]; if (!R.bon) R.second = ['Relire la leçon', lienLecon(s.plus.id)]; puisDefi(); break;
     case 'halte':
       E.finPeage(s.plus.id, p); R.phrase = R.bon ? 'Halte validée. Ces panneaux sont à toi.' : 'Il faut 80 % pour valider la halte. Tu peux aussi continuer la route.';
-      [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('halte', { id: s.plus.id })]; break;
+      [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('halte', { id: s.plus.id })]; puisDefi(); break;
     case 'peage': {
       const i = ETAPES.findIndex(x => x.id === s.plus.id); E.finPeage(s.plus.id, p); R.phrase = R.bon ? `Péage passé. Direction ${ETAPES[i + 1]?.ville ?? ARRIVEE}.` : 'Il faut 80 % pour passer le péage.';
       [R.bouton, R.action] = R.bon ? ['Reprendre la route', { lien: '/route' }] : ['Réessayer', encore('peage', { id: s.plus.id })]; break;
     }
     case 'jour': E.finJour(ok, s.ids.length); R.phrase = 'Défi du jour terminé. Un nouveau défi arrive demain.'; R.bouton = 'Autres défis'; R.action = { lien: '/defis' }; break;
-    case 'faute': { const r = record('faute'); R.note = `${ok}`; R.bon = r.includes('Nouveau') || ok >= 10; R.phrase = (ok > 1 ? 'bonnes réponses de suite.' : 'bonne réponse de suite.') + r; R.bouton = 'Rejouer'; R.action = encore('faute'); break; }
-    case 'chrono': { const r = record('chrono'); R.note = `${ok}`; R.bon = r.includes('Nouveau') || ok >= 15; R.phrase = (ok > 1 ? 'panneaux reconnus' : 'panneau reconnu') + ' en 60 secondes.' + r; R.bouton = 'Rejouer'; R.action = { lien: '/contre-la-montre' }; break; }
+    case 'faute': { if (s.plus?.id) { surRoute(defi(s.plus.id)); break; } const r = record('faute'); R.note = `${ok}`; R.bon = r.includes('Nouveau') || ok >= 10; R.phrase = (ok > 1 ? 'bonnes réponses de suite.' : 'bonne réponse de suite.') + r; R.bouton = 'Rejouer'; R.action = encore('faute'); break; }
+    case 'chrono': { if (s.plus?.id) { surRoute(defi(s.plus.id)); break; } const r = record('chrono'); R.note = `${ok}`; R.bon = r.includes('Nouveau') || ok >= 15; R.phrase = (ok > 1 ? 'panneaux reconnus' : 'panneau reconnu') + ' en 60 secondes.' + r; R.bouton = 'Rejouer'; R.action = { lien: '/contre-la-montre' }; break; }
     case 'croix': R.phrase = 'carrefours compris.' + (E.record('croix', ok) ? ' Nouveau record.' : ''); R.bouton = 'Dix nouveaux carrefours'; R.action = encore('croix'); break;
     case 'ami': {
       const a = s.plus.score; R.phrase = a == null ? 'À ton ami de jouer.' : ok > a ? `Gagné. Ton ami avait ${a} sur 10.` : ok === a ? `Égalité à ${a} sur 10.` : `Perdu. Ton ami avait ${a} sur 10.`;

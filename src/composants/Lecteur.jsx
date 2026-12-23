@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ETAPES, LECONS } from '../moteur/data/cours.js';
+import { defi, passage, regle } from '../moteur/js/defis.js';
 import * as E from '../lib/etat.js';
 import { useBanque, useEtat } from '../lib/usage.js';
 import { conclure } from '../lib/series.js';
@@ -20,15 +21,24 @@ export default function Lecteur() {
     if (!s || s.i >= s.ids.length || s.ids.some(id => !B.question(id))) { r.replace('/route'); return; }
     s.rep ??= {}; setRang(s.i); setSerie(s);
   }, [pret, B, r, serie]);
-  const [rang, setRang] = useState(0);              // fixe pendant la correction, alors que serie.i est déjà sur la suivante
+  const [lu, setLu] = useState(-1), [rang, setRang] = useState(0);              // fixe pendant la correction, alors que serie.i est déjà sur la suivante
   const terminer = useCallback(() => { if (fini.current) return; fini.current = true; taire(); conclure(B, { ...serie, duree: Date.now() - serie.t0 }); r.replace('/resultat'); }, [B, serie, r]);
   const avancer = useCallback(() => { if (serie.i >= serie.ids.length) terminer(); else { setRang(serie.i); scrollTo(0, 0); } }, [serie, terminer]);
   if (!serie || !B) return <p className="charge">La route se prépare…</p>;
-  return <Question key={serie.ids[rang]} B={B} serie={serie} rang={rang} avancer={avancer} terminer={terminer} sortir={() => { taire(); E.garderSerie(serie); r.push(serie.retour ?? '/route'); }} />;
+  // Sans faute d'une ville : la règle au départ, puis un arrêt à chaque thème bouclé.
+  const annonce = !serie.plus?.paliers || serie.rep[serie.ids[rang]] || lu === rang ? null : rang === 0 ? { titre: serie.titre, texte: regle(defi(serie.plus.id)), bouton: 'Partir' } : (p => p && { ...p, bouton: 'Continuer' })(passage(serie.plus, rang));
+  const sortir = () => { taire(); E.garderSerie(serie); r.push(serie.retour ?? '/route'); };
+  if (annonce) return <Annonce {...annonce} score={rang} partir={() => setLu(rang)} sortir={sortir} />;
+  return <Question key={serie.ids[rang]} B={B} serie={serie} rang={rang} avancer={avancer} terminer={terminer} sortir={sortir} />;
+}
+
+export function Annonce({ titre, texte, bouton, score = 0, partir, sortir }) {
+  const b = useRef(null); useEffect(() => { b.current.focus({ preventScroll: true }); scrollTo(0, 0); }, []);
+  return <><div className="barre"><button type="button" onClick={sortir} aria-label="Quitter"><Ico n="fermer" /></button></div><div className="invitation annonce">{score > 0 && <p className="note"><strong>{score}</strong><span>bonnes réponses de suite</span></p>}<h1>{titre}</h1><p className="intro">{typo(texte)}</p><button type="button" className="pan large" ref={b} onClick={partir}>{bouton} <Ico n="fleche" /></button></div></>;
 }
 
 function Question({ B, serie, rang, avancer, terminer, sortir }) {
-  const N = serie.ids.length, exam = serie.mode === 'examen', q = useMemo(() => B.question(serie.ids[rang]), [B, serie, rang]), ordre = useMemo(() => B.ordreReponses(q, serie.graine), [B, q, serie]);
+  const P = serie.plus?.paliers, ip = P ? P.findLastIndex(p => p.i <= rang) : 0, debut = P ? P[ip].i : 0, N = serie.ids.length, NT = (P?.[ip + 1]?.i ?? N) - debut, ou = rang - debut, exam = serie.mode === 'examen', q = useMemo(() => B.question(serie.ids[rang]), [B, serie, rang]), ordre = useMemo(() => B.ordreReponses(q, serie.graine), [B, q, serie]);
   const [choix, setChoix] = useState([]), [rendu, setRendu] = useState(null), [ecoute, setEcoute] = useState(() => E.etat.reg.son), [bloquee, setBloquee] = useState(false), voix = useEtat().etat.reg.son, reste = useRef(null), jauge = useRef(null), enonce = useRef(null), correction = useRef(null), suite = useRef(null), clos = useRef(false), choisi = useRef([]);
   choisi.current = choix;
   const valider = useCallback(() => {
@@ -60,7 +70,7 @@ function Question({ B, serie, rang, avancer, terminer, sortir }) {
   });
   const le = LECONS.find(l => l.id === q.le) ?? ETAPES[0].lecons[0];
   return <>
-    <div className="barre"><button type="button" onClick={sortir} aria-label="Quitter et garder ma place"><Ico n="fermer" /></button><div className="avance" role="progressbar" aria-label="Avancement" aria-valuemin={0} aria-valuemax={N} aria-valuenow={rang}><i style={{ width: `${100 * (rang + (rendu ? 1 : 0)) / N}%` }} /></div><span className="num">{N > 90 ? rang + 1 : `${rang + 1} / ${N}`}</span><BoutonVoix /></div>
+    <div className="barre"><button type="button" onClick={sortir} aria-label="Quitter et garder ma place"><Ico n="fermer" /></button><div className="avance" role="progressbar" aria-label="Avancement" aria-valuemin={0} aria-valuemax={NT} aria-valuenow={ou}><i style={{ width: `${100 * (ou + (rendu ? 1 : 0)) / NT}%` }} /></div><span className="num">{N > 90 && !P ? rang + 1 : `${ou + 1} / ${NT}`}</span><BoutonVoix /></div>
     <h1 className="sr">{serie.titre}</h1>
     {exam && <div className={'compte' + (ecoute ? ' ecoute' : '')}><div className="chrono" ref={jauge}><i /></div>{ecoute ? <span key="e">{bloquee ? 'Touche l’écran pour la voix' : 'Écoute, le temps attend'}</span> : <span key="s" ref={reste} aria-hidden="true" />}</div>}
     <div className="question"><Visuel v={q.v} revele={!!rendu} />
