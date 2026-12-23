@@ -18,13 +18,14 @@ function Appareils({ google }) {
     <p className="petit" role="alert">{non}</p>
     {google ? <Link className="pan" href="/appareil">Connecter un autre appareil</Link> : <p className="petit doux">Pour connecter ou déconnecter un autre appareil, passe par celui où tu es connecté avec Google.</p>}</section>;
 }
+const Bas = () => <p className="bas-profil"><Link href="/confidentialite">Confidentialité</Link><Link href="/infos">Sources et limites</Link><Link href="/">À propos de N40</Link></p>;
 export default function Compte() {
   const { etat, moi, nuage } = useCompte(), [pseudo, setPseudo] = useState(''), [dit, setDit] = useState(''), [sur, setSur] = useState(false), [occupe, setOccupe] = useState(false), google = moi && moi.session !== 'code';
   useEffect(() => { if (moi) setPseudo(moi.pseudo); }, [moi]);
   const faire = async (f, fini = '') => { setOccupe(true); setDit(''); try { await f(); setDit(fini); } catch (e) { setDit(e.message); } setOccupe(false); };
   if (!moi) return <div className="page compte-page"><div className="titre"><h1>Profil et réglages</h1></div>
     {!COMPTES ? <p className="doux">Ta progression est enregistrée sur cet appareil.</p> : etat === 'attente' ? <p className="charge">Un instant…</p> : <div className="carte-compte"><Portrait grand /><div><h2>Tu joues en invité</h2><p>Tout est ouvert. Connecte-toi pour retrouver ta progression sur un autre appareil, ou pour jouer à deux.</p></div><Connexion className="large" /></div>}
-    <Reglages /></div>;
+    <Reglages /><Bas /></div>;
   return <div className="page compte-page"><div className="titre"><h1>Profil et réglages</h1></div>
     <div className="carte-compte"><Portrait moi={moi} grand /><div><h2>{moi.pseudo}</h2><p role="status">{NUAGE[nuage]}</p></div>
       <form onSubmit={ev => { ev.preventDefault(); faire(() => renommer(pseudo.trim()), 'Pseudo enregistré.'); }}><label htmlFor="c-pseudo">Mon pseudo, le seul nom que voit un adversaire</label><div className="recherche-ligne"><input type="text" id="c-pseudo" value={pseudo} onChange={ev => setPseudo(ev.target.value)} minLength={2} maxLength={20} required autoComplete="nickname" /><button className="pan" disabled={occupe || pseudo.trim() === moi.pseudo}>Enregistrer</button></div></form>
@@ -32,5 +33,5 @@ export default function Compte() {
     {PAR_CODE && <Appareils google={google} />}
     <Reglages compte />
     <section><h2>Me déconnecter</h2><div className="rang"><button type="button" className="pan blanc" disabled={occupe} onClick={() => faire(() => deconnecter(false))}>De cet appareil</button>{google && <button type="button" className="pan blanc" disabled={occupe} onClick={() => faire(() => deconnecter(true))}>De tous mes appareils</button>}</div></section>
-    {google && <section><h2>Supprimer mon compte</h2><p className="doux">Ton compte, ta progression et tes sessions sont effacés tout de suite. C’est définitif.</p>{sur ? <div className="rang"><button type="button" className="pan rouge" disabled={occupe} onClick={() => faire(supprimerCompte)}>Oui, tout supprimer</button><button type="button" className="pan blanc" onClick={() => setSur(false)}>Non, garder</button></div> : <button type="button" className="lien" onClick={() => setSur(true)}>Supprimer mon compte</button>}</section>}</div>;
+    {google && <section><h2>Supprimer mon compte</h2><p className="doux">Ton compte, ta progression et tes sessions sont effacés tout de suite. C’est définitif.</p>{sur ? <div className="rang"><button type="button" className="pan rouge" disabled={occupe} onClick={() => faire(supprimerCompte)}>Oui, tout supprimer</button><button type="button" className="pan blanc" onClick={() => setSur(false)}>Non, garder</button></div> : <button type="button" className="lien" onClick={() => setSur(true)}>Supprimer mon compte</button>}</section>}<Bas /></div>;
 }
