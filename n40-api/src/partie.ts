@@ -11,6 +11,8 @@ const TERMINES = ['termine', 'refuse', 'annule', 'expire'], FERMETURE = { rempla
 
 export class Partie extends DurableObject<Env> {
   private p: P | null = null; private tickets: Record<string, Ticket> = {}; private chargement: Promise<void> | null = null; private prevu = 0;
+  private sondes: Partial<Record<Role, number>> = {};      // joueurs qui passent par le site, faute de WebSocket : heure du dernier passage
+  private finales = new Map<string, J.Vue>();              // la dernière image, gardée en mémoire pour eux
   private debit = new WeakMap<WebSocket, { t: number; n: number }>();
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -40,7 +42,7 @@ export class Partie extends DurableObject<Env> {
   private async garder() {
     const p = this.p; if (!p) return;
     await this.ctx.storage.put('p', p);
-    if (p.phase === 'fin') { this.diffuser(); this.fermer(); return this.clore(); }
+    if (p.phase === 'fin') { const t = Date.now(); for (const r of ['a', 'b'] as const) if (p.mode === 'direct' && p.j[r]?.id) this.finales.set(p.j[r]!.id, J.vue(p, r, t)); this.diffuser(); this.fermer(); return this.clore(); }
     const r = J.reveil(p), t = Date.now();
     if (r !== null) {                                     // en pleine partie, on repasse au moins toutes les 20 s voir si chacun est toujours là
       const vise = J.actif(p) ? Math.min(r, t + 20_000) : r; if (this.prevu <= t || this.prevu > vise || (!J.actif(p) && this.prevu !== r)) { this.prevu = vise; await this.ctx.storage.setAlarm(Math.max(vise, t + 5)); }
@@ -110,9 +112,10 @@ export class Partie extends DurableObject<Env> {
     J.arrive(this.p, k.r, t); await this.garder(); return new Response(null, { status: 101, webSocket: client });
   }
   private vivants(r: Role) { return this.ctx.getWebSockets(r).filter(ws => ws.readyState === WebSocket.OPEN && !ws.deserializeAttachment()?.mort); }
+  private suivi(r: Role, t: number) { return t - (this.sondes[r] ?? 0) < 10_000; }
   private guetter(t: number) {                            // téléphone sorti du réseau : la connexion a l'air ouverte mais ne parle plus
     for (const r of ['a', 'b'] as const) {
-      const L = this.vivants(r), vif = L.some(ws => t - Math.max(ws.deserializeAttachment()?.depuis ?? 0, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0) < J.SILENCE);
+      const L = this.vivants(r), vif = L.some(ws => t - Math.max(ws.deserializeAttachment()?.depuis ?? 0, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0) < J.SILENCE) || this.suivi(r, t);
       if (this.p?.j[r]) vif ? this.p.j[r]!.absent = null : J.part(this.p, r, t);
     }
   }
@@ -122,6 +125,24 @@ export class Partie extends DurableObject<Env> {
   }
   private fermer() { const p = this.p!, c = p.statut === 'termine' || p.motif ? FERMETURE.finie : FERMETURE.close; for (const ws of this.ctx.getWebSockets()) if (!ws.deserializeAttachment()?.mort) raccrocher(ws, c, p.statut); }
 
+  private agir(p: P, r: Role, m: { t?: unknown; n?: unknown; choix?: unknown }, t: number): Code | null {
+    this.guetter(t); J.arrive(p, r, t); if (p.phase === 'fin') return null;
+    switch (m.t) {
+      case 'pret': if (p.phase === 'invitation') return 'pas_accepte'; J.pret(p, r, t); if (p.statut === 'en_cours') this.ctx.waitUntil(this.noter()); return null;
+      case 'repondre': return J.repondreDirect(p, r, m.n, m.choix, t);
+      case 'suite': J.suite(p, r, m.n, t); return null;
+      case 'quitter': delete this.sondes[r]; if (J.actif(p)) J.abandonner(p, r); else J.part(p, r, t); return null;
+      default: return 'requete_invalide';
+    }
+  }
+  /** Le direct sans WebSocket : le joueur passe environ une fois par seconde, par l'adresse du site. Rien n'est écrit tant que rien ne change. */
+  async sonder(id: string, user: string, message: unknown): Promise<Resultat<{ etat: J.Vue; erreur?: Code }>> {
+    const e = await this.entrer(id, user), finale = this.finales.get(user); if ('code' in e) return finale ? { ok: { etat: finale } } : e; const p = this.p!, r = e.ok, t = Date.now(), absents = () => `${p.j.a.absent} ${p.j.b?.absent}`, avant = absents(); if (p.mode !== 'direct') return { code: 'mauvais_mode' };
+    this.sondes[r] = t; this.guetter(t); let erreur: Code | null = null;
+    if (message !== undefined) erreur = message && typeof message === 'object' ? this.agir(p, r, message, t) : 'requete_invalide';
+    const etat = J.vue(p, r, t); if (message !== undefined || absents() !== avant) await this.garder(); return { ok: { etat, ...(erreur ? { erreur } : {}) } };
+  }
+
   async webSocketMessage(ws: WebSocket, brut: string | ArrayBuffer) {
     const at = ws.deserializeAttachment() as { r: Role; mort?: boolean; depuis: number } | null, t = Date.now(), p = this.p; if (!at || at.mort || !p || p.phase === 'fin') return;
     const d = this.debit.get(ws); if (!d || t - d.t > 10_000) this.debit.set(ws, { t, n: 1 }); else if (++d.n > 40) return ws.close(1008, 'trop de messages');
@@ -129,21 +150,14 @@ export class Partie extends DurableObject<Env> {
     const non = (code: Code) => ws.send(JSON.stringify({ t: 'erreur', code, message: phrase(code) }));
     if (typeof brut !== 'string' || brut.length > 500) return non('requete_invalide');
     let m: { t?: unknown; n?: unknown; choix?: unknown }; try { m = JSON.parse(brut); } catch { return non('requete_invalide'); } if (!m || typeof m !== 'object') return non('requete_invalide');
-    this.guetter(t); J.arrive(p, at.r, t);
-    if ((p.phase as string) !== 'fin') switch (m.t) {
-      case 'pret': if (p.phase === 'invitation') { non('pas_accepte'); break; } J.pret(p, at.r, t); if (p.statut === 'en_cours') this.ctx.waitUntil(this.noter()); break;
-      case 'repondre': { const e = J.repondreDirect(p, at.r, m.n, m.choix, t); if (e) non(e); break; }
-      case 'suite': J.suite(p, at.r, m.n, t); break;
-      case 'quitter': if (J.actif(p)) J.abandonner(p, at.r); else { ws.close(1000, 'sorti'); J.part(p, at.r, t); } break;
-      default: return non('requete_invalide');
-    }
+    const e = this.agir(p, at.r, m, t); if (e) non(e); if (m.t === 'quitter' && !e && (p.phase as string) !== 'fin') ws.close(1000, 'sorti');
     await this.garder();
   }
   async webSocketClose(ws: WebSocket) { try { ws.close(); } catch { /* déjà fermé */ } await this.perdu(ws); }
   async webSocketError(ws: WebSocket) { await this.perdu(ws); }
   private async perdu(ws: WebSocket) {
     const at = ws.deserializeAttachment() as { r: Role; mort?: boolean } | null; if (!at || at.mort || !this.p || this.p.phase === 'fin') return;
-    if (this.vivants(at.r).some(x => x !== ws)) return; J.part(this.p, at.r, Date.now()); await this.garder();
+    if (this.vivants(at.r).some(x => x !== ws) || this.suivi(at.r, Date.now())) return; J.part(this.p, at.r, Date.now()); await this.garder();
   }
   async alarm() {
     this.prevu = 0; const p = this.p; if (!p) return; const t = Date.now(); if (p.phase !== 'fin') { if (J.actif(p)) this.guetter(t); J.avancer(p, t); } await this.garder();

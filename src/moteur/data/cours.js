@@ -4,7 +4,7 @@ export const ETAPES = [
 { id:'L', ville:'Strasbourg', km:0, titre:'La circulation routière', lecons:[
  { id:'L1', titre:'Lire les panneaux', cartes:[
   ['La forme parle en premier','**Triangle** : danger. **Rond rouge** : interdiction. **Rond bleu** : obligation. **Carré bleu** : indication. Avant même de lire le dessin, la forme te dit quoi faire.','p:A14 B3 B21b C1a'],
-  ['Où commence la règle ?','Un panneau de danger est placé environ **150 m avant** hors agglomération, **50 m avant** en ville. Une interdiction ou une obligation commence **au panneau**.','s:campVirD'],
+  ['Où commence la règle ?','Un panneau de danger est placé environ **150 m avant** hors agglomération, **50 m avant** en ville. Une interdiction ou une obligation commence **au panneau**.','s:campDanger'],
   ['Où s’arrête-t-elle ?','Une interdiction s’arrête au panneau de fin, ou **à la prochaine intersection**. Un panneau de **zone** vaut dans toutes les rues, jusqu’à la sortie de zone.','p:B14 B33 B30 B51'],
   ['Les couleurs des directions','**Bleu** : autoroute. **Vert** : grands itinéraires. **Blanc** : destinations proches. **Jaune** : temporaire, et il l’emporte sur tous les autres panneaux.','p:D_AUTO D_VERT D_BLANC KD22D'],
   ['Entrer et sortir d’une ville','Le nom bordé de rouge : tu entres, **50 km/h**. Le nom barré : tu sors, les limitations de la route reviennent.','p:EB10 EB20'],

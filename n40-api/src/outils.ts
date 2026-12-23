@@ -4,6 +4,7 @@ export interface Env {
   DB: D1Database; PARTIES: DurableObjectNamespace<Partie>;
   SITE: string; GOOGLE_CLIENT_ID: string; GOOGLE_CLIENT_SECRET: string;
   GOOGLE_AUTORISATION?: string; GOOGLE_JETON?: string;                       // faux Google des essais locaux seulement
+  LIMITE_CODE?: RateLimit; PHOTOS?: string;                                  // PHOTOS : domaine des photos dans les essais locaux
   LIMITE?: RateLimit; LIMITE_PROGRESSION?: RateLimit; LIMITE_ANONYME?: RateLimit;
 }
 
@@ -14,8 +15,10 @@ const ERREURS = {
   pseudo_invalide: [400, 'Choisis un pseudo de 2 à 20 caractères : lettres, chiffres, espace, tiret, apostrophe ou point.'],
   non_connecte: [401, 'Connecte-toi pour continuer.'],
   origine_refusee: [403, 'Cette demande ne vient pas du site.'],
+  google_requis: [403, 'À faire depuis l’appareil connecté avec Google.'],
   ticket_refuse: [403, 'Ce lien de connexion au direct n’est plus valable.'],
   introuvable: [404, 'Introuvable.'],
+  code_inconnu: [404, 'Ce code n’existe pas ou a expiré. Affiche-en un nouveau sur l’ordinateur.'],
   deja_pris: [409, 'Quelqu’un d’autre a déjà accepté ce défi.'],
   propre_defi: [409, 'C’est ton propre défi. Envoie le lien à quelqu’un.'],
   pas_accepte: [409, 'Ton adversaire n’a pas encore accepté.'],
@@ -65,6 +68,14 @@ export function cookie(req: Request, nom: string) {
 }
 // __Host- : le navigateur refuse ce cookie s'il n'est pas sûr, limité à ce domaine exact et à tout le site.
 export const poserCookie = (nom: string, valeur: string, duree: number) => `${nom}=${valeur}; Path=/; Max-Age=${duree}; HttpOnly; Secure; SameSite=Lax`;
+
+// « Chrome sur Windows » : deux mots choisis dans une liste, jamais le texte envoyé par l'appareil.
+export function nomAppareil(req: Request) {
+  const u = req.headers.get('User-Agent') ?? '', choix = (L: [RegExp, string][]) => L.find(([r]) => r.test(u))?.[1];
+  const nav = choix([[/EdgA?\/|EdgiOS/, 'Edge'], [/OPR\/|OPT\//, 'Opera'], [/SamsungBrowser/, 'Samsung Internet'], [/Firefox\/|FxiOS/, 'Firefox'], [/Chrome\/|CriOS/, 'Chrome'], [/Safari\//, 'Safari']]);
+  const os = choix([[/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Android/, 'Android'], [/CrOS/, 'Chromebook'], [/Windows/, 'Windows'], [/Macintosh/, 'Mac'], [/Linux/, 'Linux']]);
+  return nav && os ? `${nav} sur ${os}` : nav ?? os ?? 'Appareil inconnu';
+}
 
 export function hasard(n: number) {                       // entier de 0 à n - 1, sans biais, non devinable
   const max = Math.floor(2 ** 32 / n) * n, t = new Uint32Array(1); do crypto.getRandomValues(t); while (t[0]! >= max); return t[0]! % n;

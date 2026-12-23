@@ -1,5 +1,5 @@
-import * as C from './compte.ts'; import * as D from './defis.ts'; import * as Pr from './progression.ts';
-import { corps, json, Refus, refuser, type Env } from './outils.ts';
+import * as A from './appareils.ts'; import * as C from './compte.ts'; import * as D from './defis.ts'; import * as Pr from './progression.ts';
+import { corps, empreinte, json, nomAppareil, Refus, refuser, type Env } from './outils.ts';
 export { Partie } from './partie.ts';
 
 const limiter = async (l: RateLimit | undefined, key: string) => { if (l && !(await l.limit({ key })).success) throw new Refus('trop_de_requetes'); };
@@ -11,16 +11,30 @@ async function api(req: Request, url: URL, env: Env, ctx: ExecutionContext): Pro
   if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(M)) throw new Refus('introuvable');
   // Écriture : seulement depuis une page du site. Avec le cookie SameSite, un autre site ne peut rien faire au nom de la personne.
   if (M !== 'GET') { if (req.headers.get('Origin') !== env.SITE) throw new Refus('origine_refusee'); if (!/^application\/json\b/i.test(req.headers.get('Content-Type') ?? '')) throw new Refus('requete_invalide'); }
+  if (chemin === 'POST appareil' && seul) {
+    await limiter(env.LIMITE_CODE, 'n:' + adresse(req)); await limiter(env.LIMITE_ANONYME, 'N:' + (req.headers.get('CF-Connecting-IP') ?? '?'));    // la seconde ne se contourne pas avec un faux en-tête
+    const r = await A.commencer(env, nomAppareil(req)); return json(r.corps, 201, { 'Set-Cookie': r.cookie });
+  }
+  if (chemin === 'POST appareil' && duo && b === 'attente') {
+    const s = A.secretDe(req); await limiter(env.LIMITE_ANONYME, s ? 'l:' + await empreinte(s) : 'i:' + adresse(req));
+    const r = await A.attendre(req, env, nomAppareil(req)), rep = json({ etat: r.etat }); for (const k of r.cookies) rep.headers.append('Set-Cookie', k); return rep;
+  }
   const u = await C.quiEstLa(req, env, ctx); await limiter(u ? env.LIMITE : env.LIMITE_ANONYME, u ? 'u:' + u.id : 'i:' + adresse(req));
 
-  if (chemin === 'GET moi' && seul) return u ? json({ connecte: true, moi: u }, 200, C.prolonger(req)) : json({ connecte: false });
-  if (chemin === 'POST deconnexion' && seul) { await C.deconnecter(req, env, (await corps(req)).partout === true, u); return json({ ok: true }, 200, C.oublier); }
+  if (chemin === 'GET moi' && seul) return u ? json({ connecte: true, moi: C.public_(u) }, 200, C.prolonger(req, u)) : json({ connecte: false });
+  if (chemin === 'POST deconnexion' && seul) { const partout = (await corps(req)).partout === true; if (partout && u) A.exigerGoogle(u); await C.deconnecter(req, env, partout, u); return json({ ok: true }, 200, C.oublier); }
   if (a === 'invitations' && M === 'GET' && duo) return json({ invitation: await D.invitation(env, b!, u) });
   if (a === 'invitations' && M === 'POST' && trio && c === 'refuser') { await D.refuser(env, b!, u); return json({ ok: true }); }
 
   if (!u) throw new Refus('non_connecte');
-  if (chemin === 'PATCH moi' && seul) { const pseudo = C.lirePseudo((await corps(req)).pseudo); await env.DB.prepare('UPDATE users SET pseudo = ? WHERE id = ?').bind(pseudo, u.id).run(); return json({ moi: { ...u, pseudo } }); }
-  if (chemin === 'DELETE moi' && seul) { if ((await corps(req)).confirmer !== 'SUPPRIMER') throw new Refus('requete_invalide'); await env.DB.batch(await D.effacerDe(env, u)); return json({ ok: true }, 200, C.oublier); }
+  if (chemin === 'PATCH moi' && seul) { const pseudo = C.lirePseudo((await corps(req)).pseudo); await env.DB.prepare('UPDATE users SET pseudo = ? WHERE id = ?').bind(pseudo, u.id).run(); return json({ moi: C.public_({ ...u, pseudo }) }); }
+  if (chemin === 'GET moi' && duo && b === 'photo') return C.photo(u, env);
+  if (chemin === 'GET appareils' && seul) return json({ appareils: await A.lister(env, u) });
+  if (chemin === 'DELETE appareils' && duo) return json({ ok: true }, 200, await A.retirer(env, u, b!) ? C.oublier : {});
+  if (chemin === 'POST appareil' && duo && (b === 'voir' || b === 'confirmer')) {
+    A.exigerGoogle(u); await limiter(env.LIMITE_CODE, 'c:' + u.id); const x = await corps(req); if (b === 'voir') return json({ appareil: await A.voir(env, x.code) }); await A.confirmer(env, u, x.code, x.accepter); return json({ ok: true });
+  }
+  if (chemin === 'DELETE moi' && seul) { A.exigerGoogle(u); if ((await corps(req)).confirmer !== 'SUPPRIMER') throw new Refus('requete_invalide'); await env.DB.batch(await D.effacerDe(env, u)); return json({ ok: true }, 200, C.oublier); }
   if (chemin === 'GET progression' && seul) return json(await Pr.lire(env.DB, u.id));
   if (chemin === 'POST progression' && seul) { await limiter(env.LIMITE_PROGRESSION, u.id); return json(await Pr.envoyer(env.DB, u.id, (await corps(req, 1_048_576)).etat)); }
   if (a === 'invitations' && M === 'POST' && trio && c === 'accepter') return json({ defi: await D.accepter(env, b!, u) });
@@ -32,6 +46,7 @@ async function api(req: Request, url: URL, env: Env, ctx: ExecutionContext): Pro
     case 'annuler': return json({ defi: await D.annuler(env, b!, u) });
     case 'question': return json(await D.question(env, b!, u));
     case 'reponse': return json(await D.reponse(env, b!, u, await corps(req)));
+    case 'direct': { const x = await corps(req); return json(await D.sonder(env, b!, u, x.message)); }
     case 'ticket': return json(await D.ticket(env, b!, u, url.origin));
   }
   throw new Refus('introuvable');

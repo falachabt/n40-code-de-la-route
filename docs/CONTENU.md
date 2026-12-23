@@ -59,3 +59,11 @@ Il faut le servir en HTTP (les modules et `panneaux.json` ne se chargent pas dep
 - **Proposer** : `defiApres(etat, id)` rend le défi placé juste après la borne qu'on vient de finir, à mettre en second bouton seulement.
 - Contrôle : `node outils/defis.mjs`.
 - Textes des questions relus en entier (486 écrites, 205 panneaux, 60 carrefours) : gelés, aucun changement, aucun identifiant modifié.
+
+## Lot du 24 décembre, 0 h 40 : images qui contredisaient leur réponse
+Fichiers changés : `data/scenes.js`, `data/q1.js` (image de deux questions), `data/cours.js` (une carte). Aucun texte, aucun identifiant ne change.
+- `campPieton`, `campNuitPieton` : le piéton marche à sa gauche, face à moi. Il était du mauvais côté. De nuit, il est vraiment vêtu de sombre.
+- `campPluieCamion` : le camion à dépasser roule devant moi, il ne vient plus en face.
+- `campDanger` et `rueDanger` (nouvelles) : le danger est à 150 m du panneau hors agglomération, à 50 m en ville. Avant, l'image le montrait à quelques mètres.
+- `campDist`, `autoPluie` : écart d'au moins deux secondes. `campDepasseMoi` : clignotant gauche. `montCroise` : la route descend vraiment. `campCroise` : route étroite, sans ligne au milieu.
+- Contrôle : `node outils/export-scenes.mjs DOSSIER` puis `node outils/sens.mjs DOSSIER` (sens et côté de chaque véhicule et piéton).

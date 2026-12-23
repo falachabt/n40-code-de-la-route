@@ -18,6 +18,14 @@ export function clientN40({ base = '', fetch: f = (...a) => fetch(...a), WebSock
     renommer: async (pseudo        ) => (await appel              ('PATCH', 'moi', { pseudo })).moi,
     deconnecter: (partout = false) => appel              ('POST', 'deconnexion', { partout }),
     supprimerCompte: () => appel              ('DELETE', 'moi', { confirmer: 'SUPPRIMER' }),
+    appareils: async () => (await appel                           ('GET', 'appareils')).appareils,
+    retirerAppareil: (id        ) => appel              ('DELETE', `appareils/${e(id)}`),
+    /** Sur l'ordinateur sans Google : le code à afficher, puis `attendreAppareil` toutes les `intervalle_ms`. */
+    demanderCode: () => appel              ('POST', 'appareil'),
+    attendreAppareil: async () => (await appel                                                  ('POST', 'appareil/attente')).etat,
+    /** Sur le téléphone : à qui est ce code, puis la confirmation. Toujours montrer l'avertissement avant de confirmer. */
+    voirAppareil: async (code        ) => (await appel                                             ('POST', 'appareil/voir', { code })).appareil,
+    confirmerAppareil: (code        , accepter         ) => appel              ('POST', 'appareil/confirmer', { code, accepter }),
     lireProgression:    () => appel                                     ('GET', 'progression'),
     /** `quitte` : quand la page se ferme. Le navigateur limite alors l'envoi à 64 Ko, au-delà il part normalement. */
     envoyerProgression:    (etat   , quitte = false) => appel                              ('POST', 'progression', { etat }, quitte && JSON.stringify(etat).length < 60_000 ? { keepalive: true } : {}),
@@ -32,24 +40,36 @@ export function clientN40({ base = '', fetch: f = (...a) => fetch(...a), WebSock
     question: (id        ) => appel        ('POST', `defis/${e(id)}/question`),
     repondre: (id        , n        , choix          ) => appel         ('POST', `defis/${e(id)}/reponse`, { n, choix }),
 
-    /** Le direct, avec reconnexion. `fin` est appelé une seule fois : il n'y a plus rien à attendre. */
+    /** Le direct, avec reconnexion. Si le réseau bloque le WebSocket, passe seul par l'adresse du site. `fin` est appelé une seule fois : il n'y a plus rien à attendre. */
     direct(id        , { etat, liaison, erreur, fin }                                                                                                                                                                                             ) {
-      let ws                   = null, ping                                            , retente                                           , essais = 0, arrete = false, dernier = 0;
+      let ws                   = null, ping                                            , retente                                           , essais = 0, arrete = false, dernier = 0, vu = false, rates = 0, relais = false, file           = [], enCours = false;
       const stop = (r                                                ) => { if (arrete) return; arrete = true; clearInterval(ping); clearTimeout(retente); if (r) fin?.(r); };
       const plusTard = () => { if (arrete) return; liaison?.(false); clearTimeout(retente); retente = setTimeout(relier, Math.min(8000, 500 * 2 ** essais++) + Math.random() * 300); };
+      const definitif = (x         ) => { const c = (x             ).code; if (c === 'deja_fini') stop('finie'); else if (['introuvable', 'non_connecte', 'mauvais_mode'].includes(c)) { erreur?.(c, (x         ).message); stop('impossible'); } else return false; return true; };
+      /* Sans WebSocket : on demande l'état environ une fois par seconde, et tout de suite après chaque geste. */
+      async function passer() {
+        if (arrete || enCours) return; enCours = true; clearTimeout(retente); const m = file[0]; let attente = 1100;
+        try {
+          const o = await appel                                                                  ('POST', `defis/${e(id)}/direct`, m ? { message: m } : {});
+          if (m) file.shift(); if (essais) liaison?.(true); essais = 0; if (!arrete) { if (o.erreur) erreur?.(o.erreur.code, o.erreur.message); etat(o.etat); if (o.etat.phase === 'fin') stop(o.etat.statut === 'termine' || o.etat.motif ? 'finie' : 'close'); }
+        } catch (x) { if (!definitif(x)) { if (!essais) liaison?.(false); attente = Math.min(8000, 1100 * 2 ** essais++); } }
+        enCours = false; if (!arrete) retente = setTimeout(passer, file.length && !essais ? 0 : attente);
+      }
+      const basculer = () => { if (arrete || relais) return; relais = true; clearInterval(ping); clearTimeout(retente); const s = ws; ws = null; try { s?.close(); } catch { /* jamais ouvert */ } liaison?.(true); passer(); };
       async function relier() {
-        if (arrete) return; let url        ;
+        if (arrete || relais) return; let url        ;
         try { url = (await appel                 ('POST', `defis/${e(id)}/ticket`)).url; }
-        catch (x) { const c = (x             ).code; if (c === 'deja_fini') return stop('finie'); if (['introuvable', 'non_connecte', 'mauvais_mode'].includes(c)) { erreur?.(c, (x         ).message); return stop('impossible'); } return plusTard(); }
-        if (arrete) return; const s = ws = ouvrir(url); dernier = Date.now(); let ferme = false;
-        const perdu = (code = 0) => { if (ferme) return; ferme = true; clearInterval(ping); if (code === 4000) return stop('ailleurs'); if (code === 4001) return stop('finie'); if (code === 4002) return stop('close'); plusTard(); };
-        s.onopen = () => { liaison?.(true); s.send('ping'); clearInterval(ping); ping = setInterval(() => { if (Date.now() - dernier > 25_000) { try { s.close(); } catch { /* déjà fermé */ } return perdu(); } if (s.readyState === 1) s.send('ping'); }, 10_000); };
-        s.onmessage = m => { dernier = Date.now(); if (typeof m.data !== 'string' || m.data === 'pong') return; const o = JSON.parse(m.data); if (o.t === 'etat') { essais = 0; if (!arrete) etat(o); } else if (o.t === 'erreur') erreur?.(o.code, o.message); else if (o.t === 'ferme') { perdu(o.code); try { s.close(); } catch { /* déjà fermé */ } } };
+        catch (x) { return definitif(x) ? undefined : plusTard(); }
+        if (arrete) return; let s           ; try { s = ws = ouvrir(url); } catch { return basculer(); } dernier = Date.now(); let ferme = false;
+        const delai = vu ? undefined : setTimeout(() => { if (!vu && !ferme) { ferme = true; basculer(); } }, 5000);           // rien reçu : ce réseau ne laisse pas passer
+        const perdu = (code = 0) => { if (ferme) return; ferme = true; clearInterval(ping); clearTimeout(delai); if (code === 4000) return stop('ailleurs'); if (code === 4001) return stop('finie'); if (code === 4002) return stop('close'); if (!vu && ++rates >= 2) return basculer(); plusTard(); };
+        s.onopen = () => { if (ferme) return s.close(); liaison?.(true); s.send('ping'); clearInterval(ping); ping = setInterval(() => { if (Date.now() - dernier > 25_000) { try { s.close(); } catch { /* déjà fermé */ } return perdu(); } if (s.readyState === 1) s.send('ping'); }, 10_000); };
+        s.onmessage = m => { if (relais) return; dernier = Date.now(); if (typeof m.data !== 'string' || m.data === 'pong') return; const o = JSON.parse(m.data); if (o.t === 'etat') { essais = 0; vu = true; clearTimeout(delai); if (!arrete) etat(o); } else if (o.t === 'erreur') erreur?.(o.code, o.message); else if (o.t === 'ferme') { perdu(o.code); try { s.close(); } catch { /* déjà fermé */ } } };
         s.onclose = c => perdu(c.code);
       }
-      const dire = (o        ) => { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); };
+      const dire = (o        ) => { if (relais) { if (!arrete) { file.push(o); passer(); } } else if (ws?.readyState === 1) ws.send(JSON.stringify(o)); };
       relier();
-      return { pret: () => dire({ t: 'pret' }), repondre: (n        , choix          ) => dire({ t: 'repondre', n, choix }), suite: (n        ) => dire({ t: 'suite', n }), quitter: () => dire({ t: 'quitter' }), fermer: () => { stop(); ws?.close(1000); } };
+      return { pret: () => dire({ t: 'pret' }), repondre: (n        , choix          ) => dire({ t: 'repondre', n, choix }), suite: (n        ) => dire({ t: 'suite', n }), quitter: () => dire({ t: 'quitter' }), fermer: () => { stop(); ws?.close(1000); if (relais && file.some(m => (m                 ).t === 'quitter')) appel('POST', `defis/${e(id)}/direct`, { message: { t: 'quitter' } }, { keepalive: true }).catch(() => {}); } };
     },
   };
 }

@@ -21,8 +21,8 @@ En local : `npm run dev` dans `n40-api` lance le serveur sur `http://localhost:8
 |---|---|
 | 400 | `requete_invalide`, `pseudo_invalide` |
 | 401 | `non_connecte` : session absente ou expirée → repasser en invité, garder la progression locale |
-| 403 | `origine_refusee` |
-| 404 | `introuvable` (aussi quand le défi appartient à d'autres) |
+| 403 | `origine_refusee`, `google_requis` |
+| 404 | `introuvable` (aussi quand le défi appartient à d'autres), `code_inconnu` |
 | 409 | `deja_pris`, `propre_defi`, `pas_accepte`, `pas_encore`, `mauvaise_question`, `mauvais_mode`, `deja_commence`, `deja_fini` (→ relire le défi et montrer le résultat) |
 | 410 | `invitation_expiree`, `invitation_close` (refusée, annulée) |
 | 413 | `trop_gros` |
@@ -32,13 +32,13 @@ En local : `npm run dev` dans `n40-api` lance le serveur sur `http://localhost:8
 ## 2. Connexion
 - **Se connecter** : vraie navigation (pas fetch) vers `/api/auth/google?retour=/defi/CODE`. `retour` : chemin du site, `/` par défaut.
 - Retour sur `retour` avec `connexion=ok`, `connexion=refusee` (la personne a annulé) ou `connexion=erreur` ajouté aux paramètres.
-- `GET /api/moi` → `{ "connecte": false }` ou `{ "connecte": true, "moi": { "id", "pseudo", "cree" } }`. N'est jamais une erreur 401.
+- `GET /api/moi` → `{ "connecte": false }` ou `{ "connecte": true, "moi": {…} }` (détail au §7). N'est jamais une erreur 401.
   Pour épargner le serveur, ne l'appelle que si l'appareil a déjà été connecté (drapeau local) ou si l'adresse porte `connexion=ok`.
 - `PATCH /api/moi` `{ "pseudo" }` → `{ "moi" }`. 2 à 20 caractères : lettres, chiffres, espace, `-`, `'`, `.`, `_`. Prérempli avec le prénom Google. C'est tout ce que l'adversaire voit.
 - `POST /api/deconnexion` `{ "partout": false }` → `{ "ok": true }`. `partout: true` ferme aussi les autres appareils.
 - `DELETE /api/moi` `{ "confirmer": "SUPPRIMER" }` → `{ "ok": true }`. Efface compte, progression, sessions. Un défi en cours est perdu par abandon ; l'adversaire garde son résultat contre « Compte supprimé ».
 
-Le serveur garde l'identifiant Google, le pseudo et rien d'autre : ni e-mail, ni nom, ni photo.
+Le serveur garde l'identifiant Google, le pseudo, l'adresse de la photo Google et le nom des appareils connectés (« Chrome sur Windows »). Ni e-mail, ni nom de famille.
 
 ## 3. Progression
 Le format est celui de `etat` dans `js/etat.js` (`v, raz, q, jours, lecons, peages, sess, badges, jour, rec, reg`), et le serveur applique la même fusion.
@@ -108,5 +108,28 @@ Le serveur envoie toujours l'état complet, vu par ce joueur. Affiche-le, rien �
 - **`quitter`** : abandon immédiat une fois le décompte lancé ; avant, on sort simplement de la salle.
 - Fermetures : `4000` ouvert ailleurs (ne pas se reconnecter), `4001` partie finie, `4002` invitation refusée, annulée ou expirée ; autre code : reprendre un ticket, avec une attente croissante. Le même code arrive juste avant en message, `{ "t": "ferme", "code" }`, plus rapide que la fermeture sur certains réseaux.
 
-## 7. Limite connue
+## 7. Profil et appareils
+`moi` = `{ "id", "pseudo", "cree", "photo": "/api/moi/photo?v=…" | null, "session": "google" | "code" }`.
+- **Photo** : celle de Google, relayée par notre serveur. Le navigateur n'appelle jamais Google, donc elle passe aussi sur un réseau fermé. Affiche-la telle quelle dans un `<img>`, et les initiales du pseudo si `photo` est `null` ou si l'image échoue. L'adversaire ne la voit pas.
+- `GET /api/appareils` → `{ "appareils": [ { "id", "nom": "Chrome sur Windows", "type": "google" | "code", "cree", "vu", "actuel": true } ] }`, le plus récent d'abord. `vu` est précis au jour.
+- `DELETE /api/appareils/ID` `{}` → `{ "ok": true }` : déconnecte cet appareil. Sur l'appareil actuel, même effet que la déconnexion.
+- Une session ouverte par code (`session: "code"`, 30 jours sans visite) joue, synchronise et change le pseudo. Elle ne peut pas supprimer le compte, déconnecter les autres appareils ni en connecter un autre : `403 google_requis`. Cache ces boutons et écris « à faire depuis l'appareil connecté avec Google ».
+
+### Connecter un ordinateur sans Google
+Rien ne passe par Google ni par workers.dev côté ordinateur : tout va à l'adresse du site.
+
+Sur l'ordinateur :
+1. `POST /api/appareil` `{}` → `{ "code": "BCDF-7K3M", "lien": "https://site/appareil?code=BCDF-7K3M", "expire", "intervalle_ms": 3000 }`. Affiche le code en grand et le QR de `lien`, dessiné dans la page (aucun service extérieur). Un secret part en plus dans un cookie invisible : le code seul ne sert à rien.
+2. `POST /api/appareil/attente` `{}` toutes les `intervalle_ms` → `{ "etat": "attente" | "ok" | "refuse" | "expire" }`. `ok` : la session est ouverte, relire `GET /api/moi` puis synchroniser comme après Google. `refuse` ou `expire` : proposer un nouveau code. Valable 10 minutes, une seule fois.
+
+Sur le téléphone, page `/appareil` (aussi depuis Profil, « Connecter un autre appareil ») :
+1. Pas connecté : se connecter avec Google, `retour=/appareil?code=…`. `moi.session` doit valoir `google`.
+2. `POST /api/appareil/voir` `{ "code" }` → `{ "appareil": { "nom": "Chrome sur Windows", "cree" } }`. Erreurs : `404 code_inconnu` (faux, expiré, déjà utilisé), `429 trop_de_requetes`. Majuscules, espaces et tirets sont tolérés.
+3. **Toujours** un écran de confirmation, même après un QR : le code, l'appareil, et « Ne confirme que si ce code est affiché devant toi. Si quelqu'un te l'a envoyé, refuse : il aurait accès à ton compte. » Boutons « Connecter cet appareil » et « Refuser ».
+4. `POST /api/appareil/confirmer` `{ "code", "accepter": true | false }` → `{ "ok": true }`.
+
+### Direct sur un réseau fermé
+Le direct ouvre un WebSocket vers workers.dev, que ce réseau peut bloquer. `client/n40.ts` passe alors seul par le site : même objet `etat`, mêmes appels, rien à changer dans tes écrans. Route utilisée : `POST /api/defis/ID/direct` `{ "message"?: {…} }` → `{ "etat", "erreur"? }`, environ une fois par seconde.
+
+## 8. Limite connue
 Le serveur n'envoie jamais une bonne réponse avant la validation. Mais la banque est dans le site public, pour les invités : quelqu'un de décidé peut y chercher. Le temps compté par le serveur limite cela, sans l'empêcher.

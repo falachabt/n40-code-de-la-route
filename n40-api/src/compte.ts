@@ -1,17 +1,40 @@
 // Connexion Google (code d'autorisation, PKCE, state, nonce) et sessions.
-import { aleatoire, cookie, debase64url, empreinte, poserCookie, Refus, type Env } from './outils.ts';
+import { aleatoire, cookie, debase64url, empreinte, json, nomAppareil, poserCookie, Refus, type Env } from './outils.ts';
 
-const SESSION = '__Host-n40', DEPART = '__Host-n40-google', DUREE = 60 * 86400, JOUR = 864e5;
-export interface User { id: string; pseudo: string; cree: number }
+const SESSION = '__Host-n40', DEPART = '__Host-n40-google', JOUR = 864e5, DUREE = { google: 60 * 86400, code: 30 * 86400 };
+/** `jeton` : empreinte de la session, à usage interne. Ce qui part au navigateur est `public_`. */
+export interface User { id: string; pseudo: string; cree: number; photo: string | null; session: 'google' | 'code'; jeton: string }
+export const public_ = (u: User) => ({ id: u.id, pseudo: u.pseudo, cree: u.cree, photo: u.photo ? '/api/moi/photo?v=' + u.photo.slice(-12).replace(/\W/g, '') : null, session: u.session });
 
 export async function quiEstLa(req: Request, env: Env, ctx: ExecutionContext): Promise<User | null> {
   const j = cookie(req, SESSION); if (!j || !/^[\w-]{43}$/.test(j)) return null; const t = Date.now(), h = await empreinte(j);
-  const l = await env.DB.prepare('SELECT u.id, u.pseudo, u.cree, s.expire FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.jeton = ? AND s.expire > ?').bind(h, t).first<User & { expire: number }>();
+  const l = await env.DB.prepare('SELECT u.id, u.pseudo, u.cree, u.photo, s.type session, s.vu, s.expire FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.jeton = ? AND s.expire > ?').bind(h, t).first<User & { expire: number; vu: number | null }>();
   if (!l) return null;
-  if (l.expire - t < DUREE * 1000 - 7 * JOUR) ctx.waitUntil(env.DB.prepare('UPDATE sessions SET expire = ? WHERE jeton = ?').bind(t + DUREE * 1000, h).run());                      // prolongée au plus une fois par semaine
-  return { id: l.id, pseudo: l.pseudo, cree: l.cree };
+  if (t - (l.vu ?? 0) > JOUR) ctx.waitUntil(env.DB.prepare('UPDATE sessions SET vu = ?, expire = ? WHERE jeton = ?').bind(t, t + DUREE[l.session] * 1000, h).run());                 // notée et prolongée au plus une fois par jour
+  return { id: l.id, pseudo: l.pseudo, cree: l.cree, photo: l.photo, session: l.session, jeton: h };
 }
-export const prolonger = (req: Request): Record<string, string> => { const j = cookie(req, SESSION); return j ? { 'Set-Cookie': poserCookie(SESSION, j, DUREE) } : {}; };
+export const prolonger = (req: Request, u: User): Record<string, string> => { const j = cookie(req, SESSION); return j ? { 'Set-Cookie': poserCookie(SESSION, j, DUREE[u.session]) } : {}; };
+/** Ouvre une session, ferme celle que ce navigateur avait peut-être déjà, et rend le cookie à poser. */
+export async function ouvrirSession(env: Env, req: Request, user: string, type: 'google' | 'code', nom: string) {
+  const t = Date.now(), jeton = aleatoire(), ancien = cookie(req, SESSION);
+  await env.DB.batch([
+    ...(ancien ? [env.DB.prepare('DELETE FROM sessions WHERE jeton = ?').bind(await empreinte(ancien))] : []),
+    env.DB.prepare('INSERT INTO sessions (jeton, user_id, cree, expire, type, nom, vu) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(await empreinte(jeton), user, t, t + DUREE[type] * 1000, type, nom, t),
+    env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND jeton NOT IN (SELECT jeton FROM sessions WHERE user_id = ? ORDER BY cree DESC LIMIT 10)').bind(user, user),
+  ]);
+  return poserCookie(SESSION, jeton, DUREE[type]);
+}
+
+const domainePhoto = (h: string, env: Env) => h === 'googleusercontent.com' || h.endsWith('.googleusercontent.com') || h === env.PHOTOS;
+function photoSure(x: unknown, env: Env) { try { const u = new URL(x as string); return typeof x === 'string' && x.length < 500 && (u.protocol === 'https:' || u.host === env.PHOTOS) && !u.username && domainePhoto(u.host, env) ? u.href : null; } catch { return null; } }
+/** La photo passe par nous : le navigateur n'appelle pas Google, ce qui marche aussi sur un réseau fermé. */
+export async function photo(u: User, env: Env) {
+  const url = photoSure(u.photo, env); if (!url) throw new Refus('introuvable');
+  const r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(6000) }).catch(() => null), type = r?.headers.get('Content-Type')?.split(';')[0]?.trim() ?? '';
+  if (!r?.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type) || +(r.headers.get('Content-Length') ?? 0) > 1e6) throw new Refus('introuvable');
+  const image = await r.arrayBuffer(); if (image.byteLength > 1e6) throw new Refus('introuvable');
+  const h = new Headers(json(null).headers); h.set('Content-Type', type); h.set('Cache-Control', 'private, max-age=86400'); return new Response(image, { headers: h });
+}
 export const oublier = { 'Set-Cookie': poserCookie(SESSION, '', 0) };
 export async function deconnecter(req: Request, env: Env, partout: boolean, user: User | null) {
   const j = cookie(req, SESSION); if (partout && user) await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id).run();
@@ -46,22 +69,16 @@ export async function revenir(req: Request, url: URL, env: Env) {
   if (!state || !nonce || !verif || url.searchParams.get('state') !== state) return fin('erreur');                         // retour qui ne correspond à aucun départ de ce navigateur
   if (url.searchParams.get('error') === 'access_denied') return fin('refusee');
   const code = url.searchParams.get('code'); if (!code || code.length > 2000) return fin('erreur');
-  let qui: { sub: string; prenom: unknown };
+  let qui: { sub: string; prenom: unknown; photo: string | null };
   try {
     const r = await fetch(env.GOOGLE_JETON ?? 'https://oauth2.googleapis.com/token', { method: 'POST', signal: AbortSignal.timeout(8000), body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: adresseRetour(env), grant_type: 'authorization_code', code_verifier: verif }) });
     if (!r.ok) throw new Error('échange refusé ' + r.status);
     // Jeton reçu directement de Google en HTTPS avec notre secret : la signature n'a pas à être revérifiée (OpenID Connect Core, 3.1.3.7). Le contenu, si.
     const c = JSON.parse(debase64url((await r.json<{ id_token: string }>()).id_token.split('.')[1]!)) as Record<string, unknown>;
     if (!['https://accounts.google.com', 'accounts.google.com'].includes(c.iss as string) || c.aud !== env.GOOGLE_CLIENT_ID || c.nonce !== nonce || typeof c.exp !== 'number' || c.exp * 1000 < Date.now() || typeof c.sub !== 'string' || !c.sub || c.sub.length > 255) throw new Error('jeton inattendu');
-    qui = { sub: c.sub, prenom: c.given_name };
+    qui = { sub: c.sub, prenom: c.given_name, photo: photoSure(c.picture, env) };
   } catch (e) { console.error('connexion Google :', e instanceof Error ? e.message : 'échec'); return fin('erreur'); }
-  const t = Date.now(), jeton = aleatoire(), ancien = cookie(req, SESSION);
-  await env.DB.prepare('INSERT INTO users (id, google_sub, pseudo, cree) VALUES (?, ?, ?, ?) ON CONFLICT (google_sub) DO NOTHING').bind(aleatoire(16), qui.sub, pseudoDe(qui.prenom), t).run();
+  await env.DB.prepare('INSERT INTO users (id, google_sub, pseudo, cree, photo) VALUES (?, ?, ?, ?, ?) ON CONFLICT (google_sub) DO UPDATE SET photo = excluded.photo').bind(aleatoire(16), qui.sub, pseudoDe(qui.prenom), Date.now(), qui.photo).run();
   const u = (await env.DB.prepare('SELECT id FROM users WHERE google_sub = ?').bind(qui.sub).first<{ id: string }>())!;
-  await env.DB.batch([
-    ...(ancien ? [env.DB.prepare('DELETE FROM sessions WHERE jeton = ?').bind(await empreinte(ancien))] : []),
-    env.DB.prepare('INSERT INTO sessions (jeton, user_id, cree, expire) VALUES (?, ?, ?, ?)').bind(await empreinte(jeton), u.id, t, t + DUREE * 1000),
-    env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND jeton NOT IN (SELECT jeton FROM sessions WHERE user_id = ? ORDER BY cree DESC LIMIT 10)').bind(u.id, u.id),
-  ]);
-  return fin('ok', poserCookie(SESSION, jeton, DUREE));
+  return fin('ok', await ouvrirSession(env, req, u.id, 'google', nomAppareil(req)));
 }

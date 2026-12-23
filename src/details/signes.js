@@ -1,9 +1,9 @@
 // Raconte un panneau : je le vois de loin, je lis le dessin, ce qu'il change sur la route, ce que je fais.
 // Écriture courte d'une étape : [titre, phrase, vue, déplacement, options]
-//   vue           'p' au volant, 'n' tout près du panneau, 'd' vu d'en haut (par défaut), ou une vue de film.js
+//   vue           'p' au volant, 'n' tout près du panneau, 'd' vu d'en haut (par défaut), 'c' d'un peu plus haut que ma voiture, ou une vue de film.js
 //   déplacement   route : 24 (je roule jusqu'à 24 m), [24, 40], [[-1.75, 20], …]. Croisement : 'ligne', 'passe' ou un nombre. Un objet passe tel quel dans « va »
 import { parCode } from '../moteur/js/banque.js';
-const VUES = { p: 'pov', n: 'panneau', d: 'drone' };
+const VUES = { p: 'pov', n: 'panneau', d: 'drone', c: 'pres' };
 export const m = (D, ...L) => ({ moi: L.map(b => Array.isArray(b) ? b : [D, b]) });
 export const pas = (E, croix, voie = 1.75) => E.map(([t, x, c = 'd', v, o]) => ({ t, x, cam: VUES[c] ?? c, ...(v == null ? {} : { va: typeof v === 'object' && !Array.isArray(v) ? v : croix ? { S: v } : m(voie, ...[].concat(typeof v === 'number' ? [v] : v)) }), ...o }));
 const voie = s => 1.75 - 3.5 * ((s.el ?? 1) - 1) + (s.dec ?? 0);

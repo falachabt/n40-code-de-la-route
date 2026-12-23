@@ -108,4 +108,5 @@ export function vue(p: P, moi: Role, t: number) {
     moi: cote(p.j[moi]!, true), autre: lui && cote(lui, false), retour_avant_ms: absent, issue: issue(p.gagnant, moi), motif: p.motif, statut: p.statut,
   };
 }
+export type Vue = ReturnType<typeof vue>;
 export const issue = (g: string | null, moi: Role) => g === null ? null : g === 'nul' ? 'egalite' : g === 'aucun' ? 'sans_vainqueur' : g === moi ? 'gagne' : 'perdu';

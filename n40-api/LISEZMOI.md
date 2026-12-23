@@ -13,7 +13,8 @@ Service Cloudflare (Worker + D1 + Durable Objects, offre gratuite). Le contrat a
 - Chaque route vérifie que le défi ou la progression appartient à la personne. Sinon la réponse est la même que si l'élément n'existait pas.
 - Bonnes réponses, explications et identifiants ne partent qu'après la validation. Score, temps et ordre des questions sont tenus par le serveur.
 - Session : jeton aléatoire dans un cookie `__Host-`, `HttpOnly`, `SameSite=Lax` ; la base n'en garde que l'empreinte. Écritures refusées si elles ne viennent pas du site.
-- Google : code d'autorisation avec PKCE, `state` et `nonce`. Gardés : identifiant Google et pseudo. Ni e-mail, ni nom, ni photo, ni jeton Google.
+- Google : code d'autorisation avec PKCE, `state` et `nonce`. Gardés : identifiant Google, pseudo, adresse de la photo (relayée par nous, montrée seulement à la personne). Ni e-mail, ni nom, ni jeton Google.
+- Connexion par code, pour un ordinateur sans Google : code de 8 signes valable 10 minutes et une fois, secret à part dans un cookie, confirmation obligatoire sur un appareil connecté avec Google. Une session ouverte ainsi ne peut ni supprimer le compte, ni gérer les autres appareils.
 - Direct : ticket d'usage unique, 30 s, lié à la partie et au joueur ; origine vérifiée.
 - Limites : débit par personne, 10 invitations ouvertes et 30 défis par jour, tailles de corps. Le débit des visiteurs non connectés est indicatif (adresse transmise par le site).
 - Connu et assumé : la banque est publique dans le site, donc quelqu'un peut y chercher une réponse pendant le temps d'une question.

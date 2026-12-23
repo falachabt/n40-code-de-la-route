@@ -16,9 +16,10 @@ export function fauxGoogle(port, { client = 'essai', secret = 'essai-local', tri
       let t = ''; for await (const m of req) t += m; const F = new URLSearchParams(t), c = codes.get(F.get('code')); codes.delete(F.get('code'));
       const bon = c && F.get('client_id') === client && F.get('client_secret') === secret && F.get('redirect_uri') === c.retour && createHash('sha256').update(F.get('code_verifier') ?? '').digest('base64url') === c.defi;
       if (!bon) { res.writeHead(400); return res.end('{"error":"invalid_grant"}'); }
-      const j = { iss: 'https://accounts.google.com', aud: client, sub: 'g-' + c.qui, given_name: c.qui, name: c.qui + ' NOM', picture: 'https://x/y.jpg', nonce: c.nonce, exp: Math.floor(Date.now() / 1000) + 3600, ...(triche[c.qui] ?? {}) };
+      const j = { iss: 'https://accounts.google.com', aud: client, sub: 'g-' + c.qui, given_name: c.qui, name: c.qui + ' NOM', picture: `http://127.0.0.1:${port}/photo-${encodeURIComponent(c.qui)}`, nonce: c.nonce, exp: Math.floor(Date.now() / 1000) + 3600, ...(triche[c.qui] ?? {}) };
       res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ access_token: 'x', id_token: `${b({ alg: 'RS256' })}.${b(j)}.signature` }));
     }
+    if (u.pathname.startsWith('/photo-')) { res.setHeader('Content-Type', 'image/png'); return res.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')); }
     res.writeHead(404); res.end();
   }).listen(port, '127.0.0.1', () => ok(s)); });
 }

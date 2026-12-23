@@ -5,7 +5,14 @@ const LOTS = {
   g: () => import('./notions/giratoires.js'),
   d: () => import('./notions/dangers.js'),
   i: () => import('./notions/interdits.js'),
-  l: () => import('./notions/lieux.js')
+  l: () => import('./notions/lieux.js'),
+  c: () => import('./notions/conduite.js'),
+  r: () => import('./notions/routes.js'),
+  a: () => import('./notions/autrui.js'),
+  k: () => import('./notions/conducteur.js'),
+  v: () => import('./notions/voiture.js'),
+  s: () => import('./notions/secours.js'),
+  e: () => import('./notions/papiers.js')
 };
 // « lot.notion/exemple à montrer en premier » : questions, par leçon et identifiant.
 const RANGS = `
@@ -62,7 +69,366 @@ i.fin/=B31 L1.5w2xg8
 i.fin L1.1g9brc3
 l.zone L1.u4e37a
 l.zone/ville L1.rzwotf
-l.zone/=EB20 L1.s5ve59`;
+l.zone/=EB20 L1.s5ve59
+c.directions L1.111ip5a
+c.directions/numeros L1.1h8rl7s
+c.ligne L2.1d99gsz
+c.ligne/velo L2.3zh2vo
+c.ligne/mienne L2.39j0bs
+c.ligne/autre L2.12qmqmd
+c.ligne/fleches L2.10bhxu8
+c.traits L2.1dxccy5
+c.traits/deux L2.1caqqeu
+c.jaune L2.zvvz1a
+c.jaune/trous L2.8707r
+i.obligation/=B27a L2.1li0m5n
+l.info/=C27 L2.193xrll
+c.limites L6.1q8b7bo
+c.limites/route L6.aisogk
+c.limites/separee L6.1tn8f23
+c.limites/autoroute L6.1omp3sn
+c.limites/pluie L6.txby4e
+c.limites/brouillard L6.15272el
+c.limites/probatoire L6.e1vmip
+c.limites/lent L6.1jjhutv
+l.zone/=B52 L6.1q6vgi1
+c.distance L6.hf1ovn
+c.distance/centtrente L6.8s75r6
+c.distance/cinquante L6.esn6mo
+c.distance/pluie L6.1ayqzpp
+c.distance/caravane L6.1v97jo9
+c.exces L6.998mk7
+c.adapter L6.1t120l1
+c.depasser L7.1gt1sf1
+c.depasser/face L7.9doyjk
+c.depasser/velo L7.1rbuczk
+c.depasser/veloVille L7.j4bapc
+c.depasser/cote L7.1mqj83p
+c.depasser/droite L7.1l1ngck
+c.depasser/retour L7.9i2f3r
+c.depasser/autoroute L7.ehs0lt
+c.depasser/trois L7.e2tt2g
+c.depasser/pieton L7.ydwgfw
+c.onMeDepasse L7.xziom1
+i.interdit/=B3 L7.jt2zwv
+i.interdit/=B3a L7.14t9r4u
+c.croiser L7.1x78917
+c.croiser/obstacle L7.1gqndz8
+l.etroit/=B15 L7.xpeqq1
+l.etroit/=C18 L7.1xgsr6d
+i.statPanneau/arret L8.1e9fza2
+i.statPanneau/=B6a1 L8.1fp9rf
+i.statPanneau/=B6d L8.6d0b9k
+c.gener L8.18rdeoj
+c.gener/passage L8.oqpku5
+c.gener/piste L8.1proh2o
+c.gener/cote L8.1y5i65f
+c.gener/double L8.a0cwg2
+c.garer L8.1cg933o
+c.garer/route L8.1bq17l3
+c.garer/pente L8.sd9y2b
+c.garer/duree L8.14si25b
+c.garer/recharge L8.1c7vnxt
+l.plaque/=M6h L8.1qagn6i
+l.zone/=B6b3 L8.1iy2evc
+r.sortir L2.1jly3pf
+r.clignotant L4.1u6ik6f
+k.alcool/seuils C1.10h9zgv C1.ru2qyw
+k.alcool/sanctions C1.173n32k C1.1nubc54 C1.17gzza9
+k.alcool C1.1qau3rn
+k.alcool/temps C1.rnthd6 C1.1gkvhcq C1.goqbyb
+k.alcool/effets C1.1n3sakl
+k.alcool/ami C1.171rjhd
+k.alcool/accompagne C1.jvvq30
+k.drogue C2.br332u C2.dt21we
+k.drogue/melange C2.85rhtn C2.7l8pu1
+k.drogue/test C2.1f1ddtp
+k.drogue/effets C2.x73i9g
+k.medicament C2.1jnmhwc C2.1go4pml C2.17su0sn
+k.medicament/sirop C2.122qlyn
+k.fatigue C3.12bzdqh
+k.fatigue/signes C3.1y1yhk5 C3.1vm1byd
+k.fatigue/heures C3.189qdui
+k.fatigue/alcool C3.b31350
+k.fatigue/vigilance C3.4wgcxb
+k.telephone C3.rix09i
+k.telephone/oreilles C3.16x5o0a C3.lsvrpq
+k.telephone/message C3.l5e35b
+k.telephone/gps C3.pjg192
+k.telephone/ecran C3.gatz84
+k.telephone/manger C3.1bo2seh
+k.telephone/emotion C3.q4kk9a
+a.courtoisie/colere C3.idxnfb
+k.arret C4.16lzd0m C4.jeh2yt C4.k2igb3
+k.arret/vitesses C4.ltck1b C4.op2173
+k.arret/double C4.17xp9i5
+k.arret/quoi C4.1p6ftyq C4.1e1fygv
+k.regard/champ C4.19rqttv
+k.regard C4.ee77ca
+k.regard/mort C4.17cqh2
+k.regard/vue C4.1sbv2jz C4.1vlwfau
+r.virage/regard C4.18spy5w
+r.pluie/debut R1.1yshuj7
+r.pluie/feux R1.ueu62r R1.w8ktd8
+r.pluie/aqua R1.1lecmm0 R1.1jy5mcq
+r.pluie/risque R1.139bzop
+r.pluie/inonde R1.1vhf4wt
+r.pluie/freins R1.b85mgk
+r.feux/brouillard R1.1lxalaq R1.1s4y6pg M3.zahe5h
+r.brouillard/feux R1.5kugwl
+r.brouillard R1.1dg2j42
+r.neige R1.1dgnlc1
+r.neige/gestes R1.1to4gsi
+r.neige/ou R1.njiuep
+r.neige/vent R1.1shxf3o
+r.nuit/portees R2.1t18p0e R2.k4c8hw
+r.nuit R2.x3olee
+r.nuit/face R2.17bnvlh
+r.nuit/suivre R2.dsmmjo
+r.nuit/ville R2.n3zcez
+r.nuit/pieton R2.28qi5e R2.1f5b0tn
+r.nuit/ebloui R2.15ftiai
+r.nuit/pourquoi R2.13fsgnb
+r.nuit/derriere R2.1hl7ty2
+r.nuit/eteint R2.161qsq4
+r.feux/jour R2.1v5t6qt
+r.feux/charge R2.1j7ra1s
+r.inserer R3.1673w9s
+r.inserer/autre R3.1e0nbrv
+r.sortir/rate R3.l880t7
+r.sortir/vitesse R3.x5k6wp
+r.panne/bande R3.i4sk7c
+r.panne R3.167miax R3.ekg780
+r.panne/corridor R3.pokkxs
+r.autoroute R3.2dqvun
+r.autoroute/bouchon R3.jcm8ru
+r.autoroute/contresens R3.espyyl
+r.autoroute/flux R3.tzen30
+r.autoroute/radio R3.iz65y6
+l.info/=C207 R3.qodvjz
+l.service/=C64d R3.1ey0z6m
+r.niveau R4.1ttnddw
+r.niveau/bouchon R4.19sdn6e
+r.niveau/bloque R4.7s5vrq
+r.niveau/apres R4.1y3ge5c
+d.danger/=A7 R4.dsc5ec
+d.danger/=A8 R4.bafq5l
+r.tunnel R4.aj7k92
+r.tunnel/feu R4.29s4oz
+l.info/=C111 R4.1ykkk88
+d.danger/=A16 R4.uok6vw
+i.obligation/=B26 R4.1fr4yy9
+l.zone/=B58 R4.4i7non
+l.chantier R4.daa3z3
+d.danger/=A2b R4.b3jbad
+r.virage R4.g1gyez
+r.animaux R4.131ycs4
+r.animaux/vaches R4.85lurx
+r.animaux/cheval U4.kozfja
+a.pieton U1.1jnpmkq
+a.pieton/attend U1.2vd3zo
+a.pieton/hors U1.32g5x3
+a.pieton/aveugle U1.a571yk
+a.pieton/telephone U1.1hsbzm3
+a.pieton/cote U1.fjv0xi U1.14bn7qi
+a.enfant U1.1iupyqx
+a.enfant/ecole U1.1hc4vzf
+a.enfant/monde U1.ecligb
+a.bus/descendre U1.1e1rcbt
+a.bus U4.17gk516
+a.bus/route U4.1he2on3
+l.zone/=B54 U1.1wbg1n6
+l.zone/=B52 U1.f8tfeh
+l.info/=C24a1 U2.t2bqik
+a.velo U2.1txiqt9
+a.velo/groupe U2.k7xbtb
+a.velo/bras U2.16l522s
+a.velo/milieu U2.1bw7ogk
+a.velo/portiere U2.10c6tn0 P2.17gyq7n
+a.velo/droite U2.1t2ujm
+a.velo/bande U2.jhle4h
+a.velo/casque U2.oc4cju
+a.velo/gilet U2.1swgqto
+c.depasser/veloVille U2.janmft
+a.trottinette U2.107nkzz U2.1vrelb9
+a.trottinette/ou U2.1i8bojt
+a.moto U3.1uhh61
+a.moto/pluie U3.1fk14sz
+a.moto/files U3.13l7aat U3.awqtlc U3.1b3jrvc
+a.moto/nuit U3.13rwic8
+a.moto/equipement U3.3at6eo
+a.moto/zigzag U3.1dp9i84
+c.depasser/velo U3.pnnoru
+a.camion U4.1yu3vuv
+a.camion/zones U4.ef22cz U4.o7kkgn
+a.camion/tourne U4.1on7ehn
+a.camion/tracteur U4.1a01c1a U4.1had9d7
+a.camion/benne U4.jsk988
+a.camion/probatoire U4.1n3prro
+r.pluie/camion U4.q0bsws
+a.secours U5.1q26kvq U5.3e1g4s
+a.secours/derriere U5.1uxj9eo
+a.secours/rouge U5.i4n7pu
+a.secours/qui U5.d6rrar
+a.klaxon U5.17rkz02
+r.feux/appel U5.1j1ka94
+a.courtoisie U5.1iyihkx
+a.courtoisie/colle U5.2cbs0m
+e.probatoire D1.nnvt5k
+e.probatoire/trois D1.ehvbr2
+e.probatoire/deux D1.7thusi
+e.probatoire/disque D1.17fv964
+e.probatoire/stage D1.10d0505
+e.points/stage D1.rd8w6g
+e.points/zero D1.vglauv
+e.points/probatoire D1.r0a1n1
+e.points D1.1xgein
+e.points/solde D1.13ectby
+e.points/six D3.1gm09bs
+e.points/huit D3.1pp3xfv
+e.permis D1.13dzow3
+e.permis/code D1.ra7ixu
+e.permis/accompagnee D1.10sqgkv
+e.permis/accompagnateur D1.19of4dh
+e.permis/vehicules D4.1ik5gdm
+e.papiers D2.14dncw2 D2.1i1jzax D2.56cso3
+e.papiers/oubli D2.gz806a
+e.papiers/achat D2.1uoglab
+e.papiers/adresse D2.57fyrd
+e.assurance D2.vcstky
+e.assurance/sans D2.4ie73k
+e.constat D2.1fypuby
+e.constat/envoyer D2.1hdiahz
+e.constat/refus D2.78xd26
+e.constat/garee D2.1lsf38p
+e.sanctions/ligne D3.19khoyh
+e.sanctions/distance D3.16gg6cr
+e.sanctions/clignotant D3.5ny3nm
+e.sanctions/vitesse D3.1xaze3j
+e.sanctions/petit D3.1oq4aj5
+c.exces D3.d5lmvb
+e.sanctions/radar D3.1yc1su6
+e.controle D3.1eoqert
+e.controle/fuir D3.lturrm
+e.technique D4.vt3n6i
+e.technique/defauts D4.1e3txax D4.kio8ml
+e.charger D4.9lsmeb
+e.charger/signaler D4.1njae0b
+e.charger/coffre D4.14uwa42
+e.charger/toit D4.xueqtd
+e.remorque D4.uqsa5v
+e.remorque/ptac D4.nxoer0
+e.remorque/plaque D4.qzz3hh
+s.accident A1.17vqfer
+s.accident/proteger A1.nphid6
+s.accident/triangle A1.1311fn9
+s.accident/passe A1.w9r4fh
+s.accident/feu A1.epfqes
+s.alerter A1.1wrho0y A1.1mml3ii A1.1tt3ja8
+s.alerter/dire A1.h4iqos
+s.alerter/devoir A1.1o75qn8
+s.saigner A2.bo1rq9
+s.saigner/garrot A2.azsuj5
+s.inconscient/verifier A2.liwgzj
+s.inconscient/cote A2.1d9seiy
+s.inconscient/masser A2.18lyuq4 A2.1oa6ac5
+s.inconscient/choc A2.eqq3kj
+s.victime A2.gmt6pp
+s.victime/boire A2.16owtum
+s.victime/deplacer A2.1uv3qyg
+s.victime/choc A2.husgco
+v.tour P1.bxzvs4
+v.tour/verifier P1.zjm9u2
+v.installer P1.1ozewug
+v.installer/tete P1.h5gn17
+v.installer/ordre P1.11v0bef
+v.installer/retros P1.ft0cvj
+v.installer/volant P1.18euw63
+v.installer/chaussures P1.1ujatsl
+v.installer/commandes M3.3g8cz2
+r.neige/givre P1.zwfh6
+v.manoeuvre/cote P1.wwmmpi
+v.manoeuvre P2.bbb0yu
+v.manoeuvre/reculer P2.13a09db P2.o5jpwb
+v.manoeuvre/creneau P2.cmymjw
+v.manoeuvre/demitour P2.1o9cy80
+v.manoeuvre/radar P2.1kgybxj
+v.quitter P2.1t2cchq
+v.quitter/chaud P2.1arcfkd
+v.quitter/auto P2.1iuu3ae
+v.quitter/enfant P2.17jgwfd
+r.feux/garer P2.1nvds8v
+v.voyants M1.1wn4lvo
+v.voyants/huile M1.135qvy2
+v.voyants/temp M1.u4tnnj
+v.voyants/batterie M1.1sj54c9
+v.voyants/frein M1.d2pthx
+v.voyants/abs M1.o0c89l
+v.voyants/moteur M1.j22x4n
+v.voyants/pneu M1.ktlt0t
+v.voyants/brouAR M1.13irt2j
+v.voyants/route M1.or5avv
+v.voyants/croisement M1.18mz798 M3.1900hg7
+v.voyants/ceinture M1.1hzx8cs
+v.voyants/prechauffage M1.1wunsh3
+v.voyants/airbag M1.1wz9zfy
+v.voyants/esp M1.6qdjtd
+v.voyants/clignotant M3.aqaq2l
+v.voyants/carburant M3.dzdumz
+v.pneus M2.hy589e M2.8a1mk7
+v.pneus/pression M2.968wxe M2.j6fey8
+v.pneus/sous M2.vuybd E1.vuybd
+v.capot M2.e83ogq
+v.capot/frein M2.1odja2r
+v.capot/refroid M2.1syp0bz
+v.capot/amortisseurs M2.gst067
+v.capot/tire M2.1594pkk
+v.capot/descente M2.s4ig55
+v.capot/cable M2.beqca7
+v.capot/vidange E2.1j3wm5a
+r.pluie/essuie M2.20tv5z
+r.pluie/buee M3.5nae7k
+r.feux/verifier M2.cma5p1 M3.17p1bw1
+r.feux/position M3.116zv9s
+r.feux/detresse M3.j3xxkr
+r.feux/stop M3.15nmspi
+v.ceinture S1.mhvmzz
+v.ceinture/amende S1.iwgmw0 S1.1apex7x
+v.ceinture/mettre S1.1eo9gv6
+v.ceinture/airbag S1.1iafrb5
+v.ceinture/choc S1.6jgum5
+v.enfants S1.1fcyznx
+v.enfants/avant S1.1gcuh2m
+v.enfants/bebe S1.n61xzm S1.1ovfzef
+v.gilet S1.1592h3k
+v.gilet/ou S1.d8kdap
+v.aides S2.v1owo9 S2.1r3ksfy
+v.aides/esp S2.gf5l2t
+v.aides/limiteur S2.1hv7wde
+v.aides/regulateur S2.w0xe5
+v.aides/adaptatif S2.clcdwj
+v.aides/urgence S2.1h03d43
+v.aides/ligne S2.oncuje
+v.aides/ecall S2.56bhlb
+v.aides/responsable S2.m3zmv5
+v.aides/auto S2.1856y02
+v.aides/angle S2.6ma6a1
+v.eco/gestes E1.o2a7pk E1.kh4svn
+v.eco E1.1pr2023
+v.eco/arret E1.1dd3ier
+v.eco/vitesse E1.1f45yhd
+v.eco/coffre E1.3jdzrh
+v.eco/clim E1.1by6vm3
+v.eco/electrique E1.1hc3dpt
+v.eco/court E1.1vpaacd
+v.air E2.1n0fxz3
+v.air/coller E2.1u3nh16
+l.zone/=B56 E2.1kfzjs
+v.air/pic E2.sket0e
+v.air/covoiturage E2.7bb6zb E2.192xspr
+v.air/megot E2.b3jvwc
+v.air/silence E2.1r2lvym
+l.info/=C1a E2.13ss7ic`;
 const PANNEAUX = `
 i.interdit B0 B1 B2a B2b B2c B3 B3a B4 B5a B5b B5c B7a B7b B8 B9a B9b B9c B9d B9e B9f B9g B9h B9i B10a B11 B12 B13 B13a B14 B16 B17 B18a B18b B18c
 i.statPanneau B6a1 B6a2 B6a3 B6d

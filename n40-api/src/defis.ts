@@ -1,5 +1,5 @@
-import { correction, publique, THEMES, tirer, type QDefi } from './banque.ts'; import { issue, type Rep, type Role } from './jeu.ts'; import type { Servi } from './jeu.ts'; import type { User } from './compte.ts';
-import { aleatoire, Refus, type Env, type Resultat } from './outils.ts';
+import { correction, publique, THEMES, tirer, type QDefi } from './banque.ts'; import { issue, type Rep, type Role } from './jeu.ts'; import type { Servi, Vue } from './jeu.ts'; import type { User } from './compte.ts';
+import { aleatoire, phrase, Refus, type Code, type Env, type Resultat } from './outils.ts';
 
 const H = 36e5, INVITATION = { direct: 24 * H, differe: 7 * 24 * H }, PARTIE = INVITATION, MAX_ATTENTE = 10, MAX_JOUR = 30;
 interface Ligne {
@@ -71,6 +71,10 @@ export async function ticket(env: Env, id: string, u: User, origine: string) {
   const { l } = await trouver(env, id, u); if (l.mode !== 'direct') throw new Refus('mauvais_mode'); if (FINIS.includes(l.statut)) throw new Refus('deja_fini');
   return { url: `${origine.replace(/^http/, 'ws')}/direct/${id}?ticket=${ouvrir(await partie(env, id).ticket(id, u.id))}` };
 }
+export async function sonder(env: Env, id: string, u: User, message: unknown) {
+  const { l } = await trouver(env, id, u); if (l.mode !== 'direct') throw new Refus('mauvais_mode');
+  const r = ouvrir(await partie(env, id).sonder(id, u.id, message) as Resultat<{ etat: Vue; erreur?: Code }>); return { etat: r.etat, ...(r.erreur ? { erreur: { code: r.erreur, message: phrase(r.erreur) } } : {}) };
+}
 export async function direct(env: Env, id: string, req: Request) { return /^[\w-]{22}$/.test(id) ? partie(env, id).fetch(req) : new Response(null, { status: 403 }); }
 
 export async function detail(env: Env, id: string, u: User) {
@@ -92,13 +96,13 @@ export async function effacerDe(env: Env, u: User) {
   return [
     env.DB.prepare('UPDATE defis SET hote_id = NULL, a_choix = NULL WHERE hote_id = ?').bind(u.id), env.DB.prepare('UPDATE defis SET invite_id = NULL, b_choix = NULL WHERE invite_id = ?').bind(u.id),
     env.DB.prepare('DELETE FROM defis WHERE hote_id IS NULL AND invite_id IS NULL'),
-    env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id), env.DB.prepare('DELETE FROM progressions WHERE user_id = ?').bind(u.id), env.DB.prepare('DELETE FROM users WHERE id = ?').bind(u.id),
+    env.DB.prepare('DELETE FROM liaisons WHERE user_id = ?').bind(u.id), env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id), env.DB.prepare('DELETE FROM progressions WHERE user_id = ?').bind(u.id), env.DB.prepare('DELETE FROM users WHERE id = ?').bind(u.id),
   ];
 }
 export async function menage(env: Env) {                   // une fois par jour
   const t = Date.now();
   await env.DB.batch([
-    env.DB.prepare('DELETE FROM sessions WHERE expire < ?').bind(t),
+    env.DB.prepare('DELETE FROM sessions WHERE expire < ?').bind(t), env.DB.prepare('DELETE FROM liaisons WHERE expire < ?').bind(t),
     env.DB.prepare(`DELETE FROM defis WHERE statut IN ('refuse', 'annule') AND cree < ?`).bind(t - 15 * 24 * H), env.DB.prepare(`DELETE FROM defis WHERE statut = 'attente' AND expire < ?`).bind(t - 7 * 24 * H),
     env.DB.prepare(`DELETE FROM defis WHERE statut IN ('termine', 'expire') AND cree < ?`).bind(t - 90 * 24 * H),
   ]);
