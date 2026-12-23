@@ -5,7 +5,7 @@ Déjà fait : la base D1 `n40` existe, avec ses tables. Rien n'est payant.
 ## Avant (agents)
 1. Fait : l'adresse du site, `https://n40-code.vercel.app`, est dans `wrangler.jsonc` (`SITE`).
 2. Fait : `n40-api` est dans le dépôt, branche `main`, sans `node_modules`, `.wrangler` ni `.dev.vars` (déjà dans `.gitignore`).
-3. Fait : le site a une page de confidentialité (Google demande son lien). Contenu exact : identifiant Google, pseudo, adresse de la photo, appareils connectés, progression et défis ; aucun e-mail ni nom ; hébergé chez Cloudflare et Vercel ; suppression immédiate depuis le compte ; défis effacés après 90 jours.
+3. Fait : le site a une page de confidentialité (Google demande son lien). Contenu exact : identifiant Google, pseudo, adresse de la photo, appareils connectés, progression et défis ; aucun e-mail ni nom ; hébergé chez Cloudflare et Vercel ; suppression immédiate depuis le compte ; questions et réponses des défis effacées après 90 jours, résultats gardés jusqu'à la suppression des comptes.
 
 ## Benny, une seule fois
 ### A. Google (console.cloud.google.com)

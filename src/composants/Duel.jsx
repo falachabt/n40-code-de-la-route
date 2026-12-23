@@ -13,6 +13,7 @@ import Connexion from './Connexion.jsx';
 import Visuel from './Visuel.jsx';
 import PlusDeDetails from '../details/PlusDeDetails.jsx';
 import Ico from './Ico.jsx';
+import Insigne from './Insigne.jsx';
 
 const FINIS = ['termine', 'refuse', 'annule', 'expire'];
 export default function Duel({ id }) {
@@ -135,7 +136,7 @@ function Bilan({ d }) {
   const titre = { gagne: 'Tu as gagné', perdu: `${x} a gagné`, egalite: 'Égalité', sans_vainqueur: 'Pas de vainqueur' }[d.issue];
   const dit = d.motif === 'abandon' ? d.issue === 'gagne' ? `${x} a abandonné.` : 'La partie s’est arrêtée avant la fin.' : d.motif === 'delai' ? d.issue === 'gagne' ? `${x} n’a pas joué à temps.` : 'Le délai est passé.' : d.issue === 'gagne' ? 'Belle conduite.' : d.issue === 'perdu' ? 'Regarde tes erreurs, puis demande la revanche.' : 'Il faut une revanche.';
   const revanche = async () => { setOccupe(true); try { await creer(r, { mode: d.mode, nb: d.nb, theme: d.theme }); } catch (e) { setNon(e.message); setOccupe(false); } };
-  return <><Barre /><div className="page"><div className="titre"><h1>{titre}</h1></div><div className="resultat">
+  return <><Barre /><div className="page"><div className="titre avec-insigne"><Insigne n="duel" /><h1>{titre}</h1></div><div className="resultat">
     <div><div className={'note' + (d.issue === 'perdu' ? ' rate' : '')}><ul className="scores"><li><span>Toi</span><b>{d.moi.score ?? 0}</b></li><li><b>{d.autre.score ?? 0}</b><span>{x}</span></li></ul><p>{dit}</p></div>
       <div className="actions"><button type="button" className="pan large" disabled={occupe} onClick={revanche}>Demander la revanche <Ico n="fleche" /></button><Link className="pan blanc large" href="/defis">Retour aux défis</Link></div><p role="alert" className="petit">{non}</p></div>
     <div><h2>Question par question</h2>{!L ? <p className="charge">On sort les réponses…</p> : !L.length ? <p className="intro">Le détail n’est plus disponible.</p> : <div className="plis">{L.map((o, i) => <Pli key={i} o={o} x={x} />)}</div>}</div></div></div></>;

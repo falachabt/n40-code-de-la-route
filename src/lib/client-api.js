@@ -29,8 +29,15 @@ export function clientN40({ base = '', fetch: f = (...a) => fetch(...a), WebSock
     lireProgression:    () => appel                                     ('GET', 'progression'),
     /** `quitte` : quand la page se ferme. Le navigateur limite alors l'envoi à 64 Ko, au-delà il part normalement. */
     envoyerProgression:    (etat   , quitte = false) => appel                              ('POST', 'progression', { etat }, quitte && JSON.stringify(etat).length < 60_000 ? { keepalive: true } : {}),
-    creerDefi: (d                                                  ) => appel                              ('POST', 'defis', d),
+    creerDefi: (d                                                                ) => appel                                                        ('POST', 'defis', d),
     defis: async () => (await appel                   ('GET', 'defis')).defis,
+    /** La pastille : `nombre`. À l'ouverture et au retour au premier plan, pas plus d'une fois toutes les 30 s. */
+    recus: () => appel                                                    ('GET', 'defis/recus'),
+    accepterDefi: async (id        ) => (await appel                ('POST', `defis/${e(id)}/accepter`)).defi,
+    refuserDefi: (id        ) => appel              ('POST', `defis/${e(id)}/refuser`),
+    historique: ({ avant, ami }                                   = {}) => appel                                         ('GET', 'historique' + (avant || ami ? '?' + new URLSearchParams({ ...(avant ? { avant: String(avant) } : {}), ...(ami ? { ami } : {}) }) : '')),
+    amis: () => appel                                                            ('GET', 'amis'),
+    changerAmi: (id        , action                                     ) => appel              ('POST', `amis/${e(id)}`, { action }),
     defi: async (id        ) => (await appel                ('GET', `defis/${e(id)}`)).defi,
     detail: async (id        ) => (await appel                                                                                                                                                                     ('GET', `defis/${e(id)}/detail`)).questions,
     annuler: async (id        ) => (await appel                ('POST', `defis/${e(id)}/annuler`)).defi,

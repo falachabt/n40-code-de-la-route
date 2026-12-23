@@ -28,7 +28,7 @@ export default function Chrono() {
   const ordre = q ? B.ordreReponses(q, i) : [];
   useEffect(() => { const t = e => { const n = '1234'.indexOf(e.key); if (e.key.length === 1 && n >= 0 && ordre[n] != null) jouer(ordre[n]); }; addEventListener('keydown', t); return () => removeEventListener('keydown', t); });
   const sortir = () => r.push(d ? '/route' : '/defis');
-  if (d && !parti) return <Annonce titre={d.titre} texte={regle(d)} bouton="Partir" sortir={sortir} partir={() => setParti(true)} />;
+  if (d && !parti) return <Annonce insigne="chrono" titre={d.titre} texte={regle(d)} bouton="Partir" sortir={sortir} partir={() => setParti(true)} />;
   if (!q) return <p className="charge">Prêt ?</p>;
   return <><div className="barre"><button type="button" onClick={sortir} aria-label="Quitter"><Ico n="fermer" /></button><h1 className="num">Contre la montre</h1><span className="num fin">{pl(jeu.current.bons, 'trouvé')}</span></div>
     <p className="temps" role="timer">{reste}</p><div className="eclair-jeu">{image ? <div className="panneaux n1 eclair"><i><Panneau key={q.id} code={q.id.slice(1)} presse /></i></div> : <p className="enonce eclair-question">{typo(q.q)}</p>}
