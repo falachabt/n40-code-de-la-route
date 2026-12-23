@@ -1,0 +1,66 @@
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ETAPES, LECONS } from '../moteur/data/cours.js';
+import * as E from '../lib/etat.js';
+import { useBanque, useEtat } from '../lib/usage.js';
+import { conclure } from '../lib/series.js';
+import { dire, taire, peutParler } from '../lib/voix.js';
+import { annoncer } from '../lib/textes.js';
+import Ico from './Ico.jsx';
+import Visuel from './Visuel.jsx';
+
+const SEC = 20;                                          // secondes par question à l'examen
+export default function Lecteur() {
+  const { pret } = useEtat(), B = useBanque(), r = useRouter(), [serie, setSerie] = useState(null), fini = useRef(false);
+  useEffect(() => {
+    if (!pret || !B || serie) return; const s = E.serieGardee();
+    if (!s || s.i >= s.ids.length || s.ids.some(id => !B.question(id))) { r.replace('/'); return; }
+    s.rep ??= {}; setRang(s.i); setSerie(s);
+  }, [pret, B, r, serie]);
+  const [rang, setRang] = useState(0);              // fixe pendant la correction, alors que serie.i est déjà sur la suivante
+  const terminer = useCallback(() => { if (fini.current) return; fini.current = true; taire(); conclure(B, { ...serie, duree: Date.now() - serie.t0 }); r.replace('/resultat'); }, [B, serie, r]);
+  const avancer = useCallback(() => { if (serie.i >= serie.ids.length) terminer(); else { setRang(serie.i); scrollTo(0, 0); } }, [serie, terminer]);
+  if (!serie || !B) return <p className="charge">La route se prépare…</p>;
+  return <Question key={serie.ids[rang]} B={B} serie={serie} rang={rang} avancer={avancer} terminer={terminer} sortir={() => { taire(); E.garderSerie(serie); r.push(serie.retour ?? '/'); }} />;
+}
+
+function Question({ B, serie, rang, avancer, terminer, sortir }) {
+  const N = serie.ids.length, exam = serie.mode === 'examen', q = useMemo(() => B.question(serie.ids[rang]), [B, serie, rang]), ordre = useMemo(() => B.ordreReponses(q, serie.graine), [B, q, serie]);
+  const [choix, setChoix] = useState([]), [rendu, setRendu] = useState(null), [voix, setVoix] = useState(false), jauge = useRef(null), enonce = useRef(null), correction = useRef(null), suite = useRef(null), clos = useRef(false), choisi = useRef([]);
+  choisi.current = choix;
+  const texte = [q.q, q.ok.length > 1 ? `${q.ok.length} réponses attendues.` : '', ...ordre.map((x, k) => `Réponse ${'ABCD'[k]} : ${q.a[x]}.`)].join(' ');
+  const valider = useCallback(() => {
+    if (clos.current) return; clos.current = true; const c = choisi.current, juste = c.length === q.ok.length && q.ok.every(x => c.includes(x));
+    serie.rep[q.id] = [[...c], juste ? 1 : 0]; serie.i = rang + 1; E.garderSerie(serie); E.noter(q.id, juste); taire();
+    if (exam) return avancer(); setRendu({ juste }); annoncer((juste ? 'Bonne réponse. ' : 'Mauvaise réponse. ') + q.x);
+  }, [q, serie, rang, exam, avancer]);
+  useEffect(() => { setVoix(peutParler()); enonce.current.focus({ preventScroll: true }); if (E.etat.reg.son) dire(texte); return taire; /* une fois par question */ }, []); // eslint-disable-line
+  useEffect(() => {
+    if (!exam) return; const depart = performance.now();
+    const h = setInterval(() => { const reste = SEC - (performance.now() - depart) / 1000, j = jauge.current; if (j) { j.firstChild.style.transform = `scaleX(${Math.max(0, reste / SEC)})`; j.classList.toggle('court', reste < 5); } if (reste <= 0) { clearInterval(h); valider(); } }, 100);
+    return () => clearInterval(h);
+  }, [exam, valider]);
+  useEffect(() => {
+    if (!rendu) return; suite.current?.focus({ preventScroll: true });
+    const c = correction.current.getBoundingClientRect(), pied = suite.current.getBoundingClientRect(); if (c.bottom > pied.top) scrollBy({ top: Math.min(c.bottom - pied.top + 14, c.top - 76), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [rendu]);
+  const cocher = x => { if (rendu || clos.current) return; setChoix(c => c.includes(x) ? c.filter(y => y !== x) : q.ok.length === 1 ? [x] : [...c, x]); };
+  const stop = serie.mode === 'mort' && rendu && !rendu.juste, apres = () => stop ? terminer() : avancer();
+  useEffect(() => {
+    const touche = e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input')) return; const n = e.key.length === 1 ? Math.max('abcd'.indexOf(e.key.toLowerCase()), '1234'.indexOf(e.key)) : -1; if (n >= 0 && n < ordre.length) cocher(ordre[n]); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { if (rendu) apres(); else if (choisi.current.length) valider(); } };
+    addEventListener('keydown', touche); return () => removeEventListener('keydown', touche);
+  });
+  const le = LECONS.find(l => l.id === q.le) ?? ETAPES[0].lecons[0];
+  return <>
+    <div className="barre"><button type="button" onClick={sortir} aria-label="Quitter et garder ma place"><Ico n="fermer" /></button><div className="avance" role="progressbar" aria-label="Avancement" aria-valuemin={0} aria-valuemax={N} aria-valuenow={rang}><i style={{ width: `${100 * (rang + (rendu ? 1 : 0)) / N}%` }} /></div><span className="num">{N > 90 ? rang + 1 : `${rang + 1} / ${N}`}</span>{voix && <button type="button" onClick={() => dire(texte)} aria-label="Écouter la question"><Ico n="son" /></button>}</div>
+    <h1 className="sr">{serie.titre}</h1>
+    {exam && <div className="chrono" ref={jauge}><i /></div>}
+    <div className="question"><Visuel v={q.v} revele={!!rendu} />
+      <div><p className="enonce" id="s-q" ref={enonce} tabIndex={-1}>{q.q}{q.ok.length > 1 && <small>{q.ok.length} réponses attendues</small>}</p>
+        <div className="reponses" role="group" aria-labelledby="s-q">{ordre.map((x, k) => { const bon = q.ok.includes(x), mis = choix.includes(x); return <button key={x} type="button" aria-pressed={mis} disabled={!!rendu} className={!rendu ? '' : bon ? 'ok' : mis ? 'ko' : ''} onClick={() => cocher(x)}><b>{'ABCD'[k]}</b><span>{q.a[x]}</span>{rendu && (bon || mis) && <em>{bon ? 'Bonne' : 'Fausse'}</em>}</button>; })}</div>
+        {rendu && <div className={'correction' + (rendu.juste ? '' : ' faux')} ref={correction}><h2>{rendu.juste ? 'Bonne réponse' : 'Ce n’est pas ça'}</h2><p>{q.x}</p><small>{q.ref}. Leçon : {le.titre}.</small></div>}
+        <div className="action-fixe">{rendu ? <button className="pan large" type="button" ref={suite} onClick={apres}>{stop || rang + 1 >= N ? 'Voir mon résultat' : 'Question suivante'} <Ico n="fleche" /></button> : <button className="pan large" type="button" disabled={!choix.length} onClick={valider}>Valider</button>}</div>
+      </div></div>
+  </>;
+}

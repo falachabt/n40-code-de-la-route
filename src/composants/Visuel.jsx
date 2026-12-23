@@ -1,0 +1,50 @@
+'use client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import SCENES from '../moteur/data/scenes.js';
+import { voyant, schema } from '../moteur/js/figures.js';
+import version from '../moteur/version.json';
+import Ico from './Ico.jsx';
+import Panneau from './Panneau.jsx';
+
+/* La 3D (three.js, scènes, textures de panneaux) n'arrive que dans le navigateur, à la première scène affichée. */
+let moteur;
+const charger3d = () => moteur ??= Promise.all([import('../moteur/js/vue3d.js'), fetch(`/panneaux.json?v=${version.panneaux}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })])
+  .then(([m, p]) => { m.donnerPanneaux(p); return m; }, e => { moteur = null; throw e; });
+export const prechauffer = () => { charger3d().catch(() => { }); };
+
+/* Image d'une question ou d'une carte : 's:' scène 3D, 'p:' panneaux, 'v:' voyant, 'f:' schéma, ou une scène déjà décrite. */
+export default function Visuel({ v, revele = false, decrire = false, complet = false }) {
+  const type = typeof v === 'object' ? 's' : v[0], code = typeof v === 'object' ? v : v.slice(2);
+  if (type === 's') return <Scene spec={typeof code === 'object' ? code : SCENES[code]} revele={revele} />;
+  if (type === 'p') { const L = code.split(' '); return <div className="visuel"><div className={`panneaux n${L.length}`}>{L.map(c => <i key={c}><Panneau code={c} decrire={decrire || revele} presse /></i>)}</div></div>; }
+  return <div className="visuel"><div className={'schema' + (type === 'v' ? ' voyant' : '')} dangerouslySetInnerHTML={{ __html: type === 'v' ? voyant(code) : schema(code, complet || revele) }} /></div>;
+}
+
+function Scene({ spec, revele }) {
+  const boite = useRef(null), pilote = useRef(null), cadre = useRef(null), [etat, setEtat] = useState('charge'), [grand, setGrand] = useState(false), [vue, setVue] = useState(spec.cam ?? 'pov'), [essai, setEssai] = useState(0);
+  useEffect(() => {
+    let la = true, p; setEtat('charge'); setVue(spec.cam ?? 'pov');
+    charger3d().then(m => { if (!la) return; p = pilote.current = m.monter(boite.current, spec); p.pret.then(() => la && setEtat('prete')); }).catch(() => la && setEtat('panne'));
+    return () => { la = false; p?.detruire(); pilote.current = null; };
+  }, [spec, essai]);
+  useEffect(() => {                                      // après la réponse : l'ordre de passage se joue
+    if (!revele || etat !== 'prete' || !spec.ordre) return; pilote.current.rejouer(); setVue('drone');
+  }, [revele, etat, spec]);
+  const fermer = useCallback(() => setGrand(false), []);
+  useEffect(() => {
+    if (!grand) return; const touche = e => { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } };
+    document.documentElement.classList.add('fige'); addEventListener('keydown', touche, true); cadre.current.querySelector('.outils button')?.focus();
+    return () => { document.documentElement.classList.remove('fige'); removeEventListener('keydown', touche, true); };
+  }, [grand, fermer]);
+  return <div className={'visuel' + (grand ? ' grand' : '')} ref={cadre}>
+    <div className="scene" ref={boite} />
+    {etat === 'charge' && <div className="attente3d" aria-hidden="true"><i /></div>}
+    {etat === 'panne' && <div className="attente3d"><p>La scène 3D n’a pas pu se charger.</p><button type="button" className="pan blanc" onClick={() => setEssai(n => n + 1)}>Réessayer</button></div>}
+    <div className="outils">
+      <Outil nom={grand ? 'Réduire' : 'Agrandir'} n={grand ? 'fermer' : 'grand'} clic={() => setGrand(g => !g)} />
+      {revele && etat === 'prete' && spec.r && (spec.cam ?? 'pov') === 'pov' && <Outil nom={vue === 'pov' ? 'Voir d’en haut' : 'Revenir au volant'} n="haut" tourne={vue !== 'pov'} clic={() => setVue(pilote.current.vue())} />}
+      {revele && etat === 'prete' && spec.ordre && <Outil nom="Revoir le passage" n="rejouer" clic={() => { pilote.current.rejouer(); setVue('drone'); }} />}
+    </div>
+  </div>;
+}
+const Outil = ({ nom, n, clic, tourne }) => <button type="button" title={nom} aria-label={nom} onClick={clic} className={tourne ? 'tourne' : undefined}><Ico n={n} /></button>;

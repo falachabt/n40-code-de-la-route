@@ -1,0 +1,46 @@
+'use client';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { ETAPES, ARRIVEE } from '../moteur/data/cours.js';
+import { pas, suivant } from '../moteur/js/parcours.js';
+import { useEtat } from '../lib/usage.js';
+import { useLancer } from './Lancer.jsx';
+
+/* La route dessinée : les bornes suivent le texte, et le ruban d'asphalte est tracé d'après leur position réelle.
+   Le texte peut donc grandir ou passer à la ligne sans rien chevaucher. */
+const L_ROUTE = 44;
+export default function Route() {
+  const { pret, etat } = useEtat(), S = suivant(etat), zone = useRef(null), [trace, setTrace] = useState(null), L = useLancer();
+  const rangs = useMemo(() => { let k = 0; return ETAPES.map(e => ({ e, ville: k++, P: pas({ lecons: {}, peages: {} }, e).map(p => ({ ...p, k: k++ })) })); }, []);
+  const fin = rangs.at(-1).P.at(-1).k + 1;
+  useEffect(() => {
+    const z = zone.current, mesurer = () => {
+      const Z = z.getBoundingClientRect(), pts = [...z.querySelectorAll('[data-k]')].map(el => { const r = el.getBoundingClientRect(); return { x: r.left - Z.left - L_ROUTE / 2 - 12, y: r.top - Z.top + r.height / 2, ici: el.dataset.ici }; });
+      let av = { x: pts[0].x, y: 0 }, d = `M${av.x} 0`; const la = pts.find(p => p.ici);
+      for (const p of pts) { const m = (av.y + p.y) / 2; d += `C${av.x} ${m} ${p.x} ${m} ${p.x} ${p.y}`; av = p; }
+      setTrace({ d, l: Z.width, h: Z.height, la });
+    };
+    const o = new ResizeObserver(mesurer); o.observe(z); mesurer(); return () => o.disconnect();
+  }, [pret, S?.id]);
+  const biais = k => ({ '--s': Math.sin(k * 1.05).toFixed(3) });
+  return <div className="ruban" ref={zone}>
+    {trace && <svg className="asphalte" width={trace.l} height={trace.h} aria-hidden="true">
+      {[['#3c4149', L_ROUTE], ['#fff', 37], ['#3c4149', 33]].map(([c, w]) => <path key={w} d={trace.d} fill="none" stroke={c} strokeWidth={w} />)}
+      <path d={trace.d} fill="none" stroke="#fff" strokeWidth="2.6" strokeDasharray="13 11" />
+      {trace.la && <g transform={`translate(${trace.la.x} ${trace.la.y})`}><rect x="-11" y="-20" width="22" height="42" rx="8" fill="#0b4ea2" stroke="#fff" strokeWidth="2" /><path d="M-7 9q7 4 14 0l-1-8q-6-2-12 0zM-6 -8h12l1-5q-7-2-14 0z" fill="#d9e6f7" /></g>}
+    </svg>}
+    {rangs.map(({ e, ville, P }) => {
+      const fait = pas(etat, e), n = fait.filter(p => p.type === 'lecon' && p.fait).length, complet = n === e.lecons.length && fait.at(-1).fait;
+      return <section key={e.id} aria-labelledby={'ville-' + e.id}>
+        <div className="ville" data-k={ville} style={biais(ville)}><span className="eb">{e.ville}</span><div><h3 id={'ville-' + e.id}>{e.titre}</h3><span className={complet ? 'fait' : 'doux'}>{complet ? 'Étape finie' : `${n} / ${e.lecons.length} leçons`}</span></div></div>
+        <ul>{P.map((p, i) => {
+          const ok = fait[i].fait, ici = pret && S?.id === p.id, note = etat.peages[p.id], c = `borne ${p.type} ${ok ? 'ok' : ''} ${ici ? 'ici' : ''}`;
+          const suite = p.type === 'lecon' ? (ok ? 'Validée' : ici ? 'Prochaine leçon' : `${p.lecon.cartes.length} cartes et un quiz`) : note != null ? `Meilleur : ${note} %` : p.type === 'halte' ? 'Halte : 10 panneaux' : '15 questions, 80 % pour passer';
+          const dedans = <><i aria-hidden="true">{p.type === 'lecon' ? p.id : p.type === 'halte' ? '!' : 't'}</i><span><b>{p.titre}</b><small>{suite}</small></span></>;
+          return <li key={p.id} data-k={p.k} data-ici={ici || undefined} style={biais(p.k)}>{p.type === 'lecon' ? <Link className={c} href={`/cours/${p.id}`}>{dedans}</Link> : <button type="button" className={c} onClick={() => L.lancer(p.type, { id: p.id })}>{dedans}</button>}</li>;
+        })}</ul>
+      </section>;
+    })}
+    <div className="ville arrivee" data-k={fin} style={biais(fin)}><span className="eb mer">{ARRIVEE}</span><div><h3>La mer</h3><span className="doux">La N40 est finie, le permis est au bout.</span></div></div>
+  </div>;
+}

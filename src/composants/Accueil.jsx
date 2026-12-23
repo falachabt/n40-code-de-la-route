@@ -1,0 +1,37 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ETAPES, KM_TOTAL, ARRIVEE } from '../moteur/data/cours.js';
+import { suivant, km } from '../moteur/js/parcours.js';
+import * as E from '../lib/etat.js';
+import { useBanque, useEtat } from '../lib/usage.js';
+import { aRevoir } from '../lib/series.js';
+import { pl } from '../lib/textes.js';
+import { useLancer } from './Lancer.jsx';
+import Ico from './Ico.jsx';
+import Panneau from './Panneau.jsx';
+import Route from './Route.jsx';
+import SituationDuJour from './SituationDuJour.jsx';
+
+export default function Accueil() {
+  const { pret, etat } = useEtat(), B = useBanque(), L = useLancer(), r = useRouter(), S = suivant(etat), fait = km(etat), debut = !fait;
+  const gardee = pret ? E.serieGardee() : null, jour = pret ? etat.jour[E.jourDe()] : null, n = pret && B ? aRevoir(B).length : 0, auj = pret ? E.faitLe(E.jourDe()) : 0, suite = pret ? E.serieJours() : 0;
+  const quoi = !S ? 'Il reste les examens blancs.' : S.type === 'lecon' ? (debut ? 'Première leçon' : 'Prochaine leçon') : S.type === 'halte' ? 'Halte panneaux' : 'Prochain arrêt';
+  const continuer = () => !S ? r.push('/examens') : S.type === 'lecon' ? r.push('/cours/' + S.id) : L.lancer(S.type, { id: S.id });
+  return <>
+    {gardee && gardee.i < gardee.ids.length && <div className="reprise"><p>{gardee.titre} : question {gardee.i + 1}{gardee.ids.length <= 90 && ` sur ${gardee.ids.length}`}</p><Link className="pan blanc" href="/serie">Reprendre <Ico n="fleche" /></Link></div>}
+    <div className="une">
+      <div className="selon-etat"><h1>{debut ? 'Ton permis commence ici' : S ? 'Reprends la route' : 'Tu as fini la N40'}</h1>
+        <div className="direction"><p>{quoi}</p><dl><div><dt>{S?.titre ?? 'Tu es à la mer'}</dt></div>{S && <div className="secondaire"><dt>{S.e.ville}</dt><dd>étape {ETAPES.indexOf(S.e) + 1}</dd></div>}<div><dt>{ARRIVEE}</dt><dd>{KM_TOTAL - fait} km</dd></div></dl>
+          <button className="pan" type="button" onClick={continuer}>{debut ? 'Commencer' : S ? 'Continuer' : 'Passer un examen'} <Ico n="fleche" /></button></div></div>
+      <SituationDuJour />
+    </div>
+    <div className="raccourcis selon-etat">
+      <button className="tuile" type="button" onClick={() => jour ? r.push('/defis') : L.lancer('jour')}><Panneau code="AB2" deco presse /><b>Défi du jour</b><span>{jour ? `Fait : ${jour.score} sur ${jour.n}` : '10 questions, les mêmes pour tous'}</span></button>
+      <button className="tuile" type="button" onClick={() => n ? L.lancer('revoir') : r.push('/series')}><Panneau code="B2c" deco presse /><b>Mes erreurs</b><span>{n ? `${pl(n, 'question')} à revoir` : 'Rien à revoir pour l’instant'}</span></button>
+      <Link className="tuile" href="/examens"><Panneau code="AB4" deco presse /><b>Examen blanc</b><span>40 questions, 20 s chacune</span></Link>
+      <Link className="tuile" href="/progres"><Panneau code="C207" deco presse /><b>{pl(auj, 'réponse')} aujourd’hui</b><span>Objectif : {etat.reg.but}{suite > 1 ? `. ${suite} jours de suite` : ''}</span></Link>
+    </div>
+    <section className="parcours"><h2>De Strasbourg à {ARRIVEE}</h2><p className="intro">Chaque borne est une leçon. Tu peux les ouvrir dans l’ordre que tu veux.</p><Route /></section>
+  </>;
+}
