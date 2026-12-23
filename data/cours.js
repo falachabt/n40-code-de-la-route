@@ -1,0 +1,275 @@
+// Cours : 10 étapes de la N40 (les 10 thèmes officiels), 35 leçons.
+// Carte : [titre, texte (**gras**), image]. Image : 's:' scène 3D, 'p:' panneau (séparés par des espaces), 'v:' voyant, 'f:' schéma.
+export const ETAPES = [
+{ id:'L', ville:'Strasbourg', km:0, titre:'La circulation routière', lecons:[
+ { id:'L1', titre:'Lire les panneaux', cartes:[
+  ['La forme parle en premier','**Triangle** : danger. **Rond rouge** : interdiction. **Rond bleu** : obligation. **Carré bleu** : indication. Avant même de lire le dessin, la forme te dit quoi faire.','p:A14 B3 B21b C1a'],
+  ['Où commence la règle ?','Un panneau de danger est placé environ **150 m avant** hors agglomération, **50 m avant** en ville. Une interdiction ou une obligation commence **au panneau**.','s:campVirD'],
+  ['Où s’arrête-t-elle ?','Une interdiction s’arrête au panneau de fin, ou **à la prochaine intersection**. Un panneau de **zone** vaut dans toutes les rues, jusqu’à la sortie de zone.','p:B14 B33 B30 B51'],
+  ['Les couleurs des directions','**Bleu** : autoroute. **Vert** : grands itinéraires. **Blanc** : destinations proches. **Jaune** : temporaire, et il l’emporte sur tous les autres panneaux.','s:autoSortie'],
+  ['Entrer et sortir d’une ville','Le nom bordé de rouge : tu entres, **50 km/h**. Le nom barré : tu sors, les limitations de la route reviennent.','p:EB10 EB20'],
+  ['Qui commande ?','Dans l’ordre : **agent, feux, panneaux, règles générales**. Si un agent te dit de passer au rouge, tu passes.','s:feuRouge']],
+  retenir:['La forme donne le type de règle.','Zone : jusqu’à la sortie de zone. Panneau seul : jusqu’à l’intersection.','Agent > feux > panneaux > règles générales.'] },
+ { id:'L2', titre:'Comprendre le marquage au sol', cartes:[
+  ['Ligne continue','Je ne la franchis pas, je ne la chevauche pas. Franchir coûte **3 points**, chevaucher **1 point**.','s:campC'],
+  ['L’exception du cycliste','Je peux **chevaucher** la ligne continue pour dépasser un cycliste ou une trottinette électrique, si je vois assez loin et sans danger.','s:campVelo'],
+  ['Deux lignes côte à côte','Seule compte **la ligne la plus proche de moi**. Discontinue de mon côté : je peux franchir.','s:campMD'],
+  ['Les flèches de rabattement','Elles annoncent une ligne continue. Je ne commence plus de dépassement et je me rabats.','s:campA'],
+  ['Les deux traits de l’autoroute','Je laisse au moins **2 traits** de bande d’arrêt d’urgence avec le véhicule devant.','s:autoDist'],
+  ['En ville','Sas vélo, voie de bus, bande cyclable, passage piéton : chaque marquage réserve un espace. **Jaune continu** au bord : ni arrêt ni stationnement.','s:sasDrone']],
+  retenir:['La ligne de mon côté décide.','Un trait danger, deux traits sécurité.','Le sas vélo reste vide au rouge.'] },
+ { id:'L3', titre:'Savoir qui passe', cartes:[
+  ['La règle de base','Sans panneau, sans feu, sans agent : **je cède le passage à droite**. À tous : voitures, vélos, trottinettes.','s:droite1'],
+  ['Stop','Arrêt **complet** à la ligne, roues immobiles, puis je cède à droite et à gauche. Oublier l’arrêt : **4 points**.','s:stopVide'],
+  ['Cédez-le-passage','Je ralentis, je regarde des deux côtés et je m’arrête **seulement si** quelqu’un arrive.','s:cedeVoit'],
+  ['Quand je suis prioritaire','La flèche noire : priorité à la **prochaine** intersection. Le losange jaune : à **toutes** les intersections, jusqu’au losange barré.','p:AB2 AB6 AB7'],
+  ['Tourner à gauche','Je coupe la route de ceux d’en face : **je les laisse passer**. Puis je pense aux piétons de la rue où j’entre.','s:gaucheFace'],
+  ['Les sorties de parking et de chemin','Qui sort d’un parking, d’un garage ou d’un chemin de terre cède le passage à tout le monde.','s:chemin']],
+  retenir:['Rien n’est indiqué : priorité à droite.','À gauche, je cède à ceux d’en face.','La priorité ne protège pas : je vérifie toujours.'] },
+ { id:'L4', titre:'Respecter les feux', cartes:[
+  ['Rouge, jaune, vert','**Rouge** : j’attends avant la ligne. **Jaune fixe** : je m’arrête, sauf si je ne peux plus le faire en sécurité. **Vert** : je passe si l’intersection est dégagée.','s:feuOrange'],
+  ['Le vert ne donne pas tout','En tournant, je cède aux **piétons** qui traversent. À gauche, je cède aussi à ceux d’en face.','s:feuDroitePieton'],
+  ['Jaune clignotant ou feu éteint','Je suis les **panneaux**. S’il n’y en a pas : priorité à droite.','s:feuOrangeC'],
+  ['La flèche jaune clignotante','Malgré le rouge, je peux aller dans le sens de la flèche, en cédant le passage à tous.','s:feuFleche'],
+  ['Le sas vélo','Au rouge, je m’arrête **avant la première ligne**, même si le sas est vide.','s:sas'],
+  ['Le rouge clignotant','Passage à niveau, pont mobile, caserne : arrêt absolu.','s:pnRouge']],
+  retenir:['Jaune fixe : je m’arrête si je peux.','Vert : seulement si je peux dégager.','Feu éteint : panneaux, sinon priorité à droite.'] },
+ { id:'L5', titre:'Prendre un giratoire', cartes:[
+  ['Le reconnaître','Triangle avec trois flèches et cédez-le-passage à l’entrée : c’est un carrefour à **sens giratoire**.','p:AB25'],
+  ['Entrer','Je cède le passage à **ceux qui sont sur l’anneau**, donc à ma gauche. Vélos compris.','s:gir'],
+  ['Me placer','Sortie à droite ou en face : voie de droite. Sortie à gauche ou demi-tour : je peux prendre la voie de gauche et mettre mon clignotant à gauche.','s:girVide'],
+  ['Sortir','Clignotant **à droite** dès que j’ai passé la sortie d’avant, puis angle mort à droite.','s:girSortie'],
+  ['Le vrai rond-point','Sans panneau de giratoire, les entrants de droite sont **prioritaires** sur l’anneau. C’est rare, mais ça existe.','s:girSans']],
+  retenir:['Je cède à l’anneau en entrant.','Clignotant à droite avant de sortir.','Sortie ratée : je refais un tour.'] },
+ { id:'L6', titre:'Choisir sa vitesse et ses distances', cartes:[
+  ['Les quatre limites à connaître','**50** en ville, **80** sur route, **110** sur chaussées séparées, **130** sur autoroute.','p:B14 B14_80 B14_110 B14_130'],
+  ['Quand il pleut','**110** sur autoroute, **100** sur chaussées séparées, 80 et 50 ne changent pas.','s:autoPluie'],
+  ['En permis probatoire','**110** sur autoroute, **100** sur chaussées séparées, **80** au maximum ailleurs, même par temps sec.','s:probatoire'],
+  ['Moins de 50 m de visibilité','**50 km/h partout**, même sur autoroute.','s:campBrouil'],
+  ['Deux secondes d’écart','Le véhicule devant passe un repère. Je compte deux secondes : si je passe avant la fin, je suis trop près. Sous la pluie, j’en laisse trois.','s:campDist'],
+  ['Calcul express','Dizaine de la vitesse × 3 = mètres parcourus en **une seconde**. À 50 : environ 15 m. À 130 : environ 39 m.','f:regul']],
+  retenir:['50, 80, 110, 130. Pluie : 110 et 100.','2 secondes au minimum.','La limite est un maximum, pas un objectif.'] },
+ { id:'L7', titre:'Dépasser et croiser', cartes:[
+  ['Avant de déboîter','J’en ai le droit, je vois assez loin, personne ne me dépasse, j’ai la place pour me rabattre. **Un seul doute : je reste derrière.**','s:campDepasse'],
+  ['Laisser de la place','Piéton, vélo, moto : **1 m** en ville, **1,5 m** hors agglomération.','s:campVelo'],
+  ['Où c’est interdit','Sommet de côte, virage sans visibilité, passage à niveau sans barrière, ligne continue, passage piéton occupé.','s:campCote'],
+  ['Me rabattre','Quand je vois tout le véhicule dépassé dans mon rétroviseur **intérieur**.','s:autoMilieu'],
+  ['Être dépassé','Je serre à droite et **je n’accélère pas**.','s:campDepasseMoi'],
+  ['Croiser dans un passage étroit','Flèche rouge de mon côté : j’attends. Flèche blanche : je passe. Sans panneau : celui qui a l’obstacle de son côté attend.','p:B15 C18']],
+  retenir:['Un doute : je ne dépasse pas.','1 m en ville, 1,5 m ailleurs.','Dépassé : je n’accélère pas.'] },
+ { id:'L8', titre:'S’arrêter et stationner', cartes:[
+  ['Arrêt ou stationnement ?','**Arrêt** : je reste au volant ou tout près, le temps de déposer quelqu’un. Sinon, c’est un **stationnement**.','s:rueDouble'],
+  ['Une barre, deux barres','Une barre : stationnement interdit. **Une croix** : même l’arrêt est interdit.','p:B6a1 B6d'],
+  ['Très gênant : 135 €','Trottoir, passage piéton et 5 m avant, piste cyclable, place handicapé, voie de bus.','s:rueTrottoir'],
+  ['Dangereux : 135 € et 3 points','Virage, sommet de côte, intersection, passage à niveau, quand je cache la vue.','s:statCote'],
+  ['En pente','Frein à main, vitesse engagée, roues braquées vers le trottoir.','s:rueParkee'],
+  ['Trop longtemps','Plus de **7 jours** au même endroit sur la voie publique : stationnement abusif.','s:rueStat']],
+  retenir:['Les feux de détresse n’autorisent rien.','5 m libres avant un passage piéton.','7 jours au maximum.'] }]},
+{ id:'C', ville:'Colmar', km:75, titre:'Le conducteur', lecons:[
+ { id:'C1', titre:'Alcool : zéro calcul', cartes:[
+  ['Les limites','**0,5 g/l** de sang en général, **0,2 g/l** en permis probatoire. À 0,2, un seul verre suffit : en probatoire, c’est zéro.','f:alcoolP'],
+  ['Un verre reste un verre','Bière, vin ou alcool fort : une dose de bar contient la même quantité d’alcool, environ **0,20 à 0,25 g/l**.','f:verres'],
+  ['Le temps, rien d’autre','L’organisme élimine **0,10 à 0,15 g/l par heure**. Ni café, ni douche, ni repas après coup n’accélèrent.','f:alcool'],
+  ['Les sanctions','Dès 0,5 g/l : 135 € et **6 points**. Dès 0,8 g/l : **délit**, jusqu’à 3 ans de prison et 9 000 €.','f:permis'],
+  ['Avant de sortir','Un conducteur sobre désigné, un taxi, une nuit sur place. On décide **avant** le premier verre.','s:rueNuit']],
+  retenir:['Probatoire : aucun verre.','Seul le temps fait baisser le taux.','6 points dès 0,5 g/l.'] },
+ { id:'C2', titre:'Stupéfiants et médicaments', cartes:[
+  ['Drogue : aucun seuil','Conduire après en avoir consommé est un **délit**, quelle que soit la quantité : 6 points, jusqu’à 3 ans de prison et 9 000 €.','f:stup'],
+  ['Avec de l’alcool','**9 points** d’un coup, jusqu’à 5 ans et 15 000 €. Cannabis et alcool : risque mortel multiplié par 29.','f:alcool'],
+  ['Trois couleurs sur les boîtes','**Jaune** : je lis la notice. **Orange** : je demande l’avis d’un professionnel de santé. **Rouge** : je ne conduis pas.','f:medoc3'],
+  ['Sans ordonnance ne veut pas dire sans danger','Un sirop ou un antiallergique peut endormir.','f:medoc2']],
+  retenir:['Drogue : toujours interdit.','Rouge sur la boîte : je ne conduis pas.','Cumul alcool et drogue : 9 points.'] },
+ { id:'C3', titre:'Fatigue, téléphone, attention', cartes:[
+  ['Une pause toutes les 2 heures','10 à 20 minutes, même si je me sens bien.','s:auto'],
+  ['La somnolence prévient','Bâillements, yeux qui piquent, nuque raide, écarts. Un seul remède : **m’arrêter et dormir** une vingtaine de minutes.','s:autoNuit'],
+  ['Le téléphone','En main : **135 €, 3 points**, même au feu rouge. Oreillettes, casque et écouteurs sont interdits aussi.','f:tel'],
+  ['Un message = 70 mètres','5 secondes sans regarder à 50 km/h, c’est près de 70 m à l’aveugle. Risque multiplié par **23**.','s:rueTel'],
+  ['Garder son calme','Quelqu’un me colle ? Je garde ma vitesse, je laisse plus d’espace devant et je le laisse passer.','s:campRetroColle']],
+  retenir:['Pause toutes les 2 h.','Somnolence : je m’arrête.','Téléphone rangé, trajet réglé avant.'] },
+ { id:'C4', titre:'Regarder loin, s’arrêter à temps', cartes:[
+  ['Une seconde pour réagir','Pendant cette seconde, je roule encore. À 50 km/h : **14 m**.','f:arret'],
+  ['Distance d’arrêt','Réaction + freinage. 50 km/h : **28 m**. 80 : **57 m**. 130 : **129 m**, sur route sèche.','f:arret130'],
+  ['Deux fois plus vite, quatre fois plus long','La distance de freinage augmente avec le **carré** de la vitesse.','f:arret80'],
+  ['Balayer','Loin devant, côtés, rétroviseurs, compteur, et on recommence. Plus je vais vite, plus mon champ de vision se rétrécit.','s:auto'],
+  ['L’angle mort','Ce que mes rétroviseurs ne montrent pas. Je **tourne la tête** avant chaque changement de voie.','s:angleMoto']],
+  retenir:['50 km/h : 28 m pour s’arrêter.','Vitesse × 2, freinage × 4.','Rétroviseur puis épaule.'] }]},
+{ id:'R', ville:'Besançon', km:240, titre:'La route', lecons:[
+ { id:'R1', titre:'Pluie, brouillard, neige, vent', cartes:[
+  ['Les premières gouttes','Pluie, poussière et gras font un film **très glissant**. Je ralentis, feux de croisement allumés.','s:campPluie'],
+  ['L’aquaplanage','Le pneu flotte sur l’eau. Je **lâche l’accélérateur**, volant droit, sans freiner fort.','s:campFlaque'],
+  ['Le brouillard','Feux de croisement et de brouillard, **pas de feux de route**. Moins de 50 m de visibilité : 50 km/h.','s:campBrouil'],
+  ['Neige et verglas','Tout en douceur. Distance de freinage jusqu’à **10 fois** plus longue. Attention aux ponts et aux zones d’ombre.','s:campNeige'],
+  ['Le vent de côté','Il surprend en sortie de forêt ou de tunnel, et en dépassant un camion.','s:campVent'],
+  ['Route inondée','30 cm d’eau peuvent emporter une voiture. **Je fais demi-tour.**','p:A14']],
+  retenir:['Brouillard arrière : jamais sous la pluie.','Aquaplanage : je lève le pied.','Moins de 50 m : 50 km/h.'] },
+ { id:'R2', titre:'Conduire la nuit', cartes:[
+  ['Trois portées','Croisement : **30 m**. Route : **100 m**. Position : visibles à **150 m**.','v:croisement'],
+  ['Feux de route','Sur route non éclairée, quand je suis seul. Je les coupe dès qu’un véhicule arrive **ou que j’en suis un**.','s:campNuit'],
+  ['Ne pas dépasser ses phares','En croisement, je dois pouvoir m’arrêter en 30 m : au-delà de **50 km/h** environ, ce n’est plus possible.','s:campNuitPieton'],
+  ['Ébloui','Je ralentis et je regarde **le bord droit** de la route.','s:campNuitFace'],
+  ['En ville','Feux de croisement, même quand la rue est éclairée.','s:rueNuit']],
+  retenir:['Croisement 30 m, route 100 m.','Je baisse les feux quand je croise ou je suis.','Ébloui : je regarde à droite.'] },
+ { id:'R3', titre:'Rouler sur autoroute', cartes:[
+  ['Entrer','Sur la voie d’insertion, j’accélère pour prendre l’allure des autres et **je cède le passage**.','s:autoInsereMoi'],
+  ['Rouler','Voie de **droite** dès qu’elle est libre. Les autres servent à dépasser.','s:autoDroiteLibre'],
+  ['Bouchon soudain','Feux de détresse pour prévenir derrière. Je les coupe quand un autre a pris la dernière place.','s:autoBouchon'],
+  ['Corridor de sécurité','Un véhicule sur la bande d’arrêt d’urgence ? Je **ralentis et je change de voie** si je peux.','s:autoPanneSecours'],
+  ['En panne','Détresse, gilet, tout le monde **derrière la glissière**, borne orange ou 112. **Pas de triangle.**','s:autoBAU'],
+  ['Sortir','Clignotant, je quitte d’abord la voie, puis je ralentis. Sortie ratée : je vais à la suivante.','s:autoSortie']],
+  retenir:['Je m’insère en cédant le passage.','Voie de droite par défaut.','En panne : derrière la glissière.'] },
+ { id:'R4', titre:'Tunnel, train, montagne, travaux', cartes:[
+  ['Passage à niveau','Feu rouge clignotant : **j’attends**. File arrêtée après les voies : j’attends **avant** les voies.','s:pnBouchon'],
+  ['Bloqué sur les voies','J’enfonce la barrière, elle est faite pour casser. Sinon j’évacue tout le monde et j’alerte.','s:pnFerme'],
+  ['Tunnel','Feux de croisement, radio allumée, distances plus grandes. En cas de feu : moteur coupé, clé laissée, issue de secours.','s:tunnel'],
+  ['Montagne','En descente : **frein moteur**. Passage étroit : c’est le véhicule **descendant** qui s’arrête le premier.','s:montCroise'],
+  ['Hiver en montagne','Du **1er novembre au 31 mars** dans les zones signalées : 4 pneus 3PMSF, ou des chaînes dans le coffre.','p:B58 B26'],
+  ['Travaux','Le jaune l’emporte. Je ralentis même quand personne ne travaille.','s:travaux']],
+  retenir:['Jamais arrêté sur les voies.','En descente, frein moteur.','Le véhicule descendant s’arrête le premier.'] }]},
+{ id:'U', ville:'Dijon', km:330, titre:'Les autres usagers', lecons:[
+ { id:'U1', titre:'Les piétons', cartes:[
+  ['Engagé ou décidé','Je laisse passer le piéton qui traverse **et** celui qui montre qu’il va traverser. Sinon : 135 € et **6 points**.','s:rueZebraAttend'],
+  ['Ce que je ne vois pas','Une voiture arrêtée au passage cache peut-être quelqu’un. **Je ne la dépasse pas.**','s:rueZebraCache'],
+  ['Les enfants','Ils voient mal sur les côtés et jugent mal les distances. Un ballon roule : un enfant suit.','s:rueBallon'],
+  ['Les plus fragiles','Canne blanche, fauteuil, personne âgée : je m’arrête et **je prends mon temps**.','s:rueCanne'],
+  ['Ils sont chez eux','Zone de rencontre : **20 km/h**, piétons prioritaires. Aire piétonne : **au pas**.','s:rueRencontre']],
+  retenir:['Intention de traverser : je m’arrête.','6 points pour un refus.','Ballon = enfant.'] },
+ { id:'U2', titre:'Vélos et trottinettes', cartes:[
+  ['L’écart','**1 m** en ville, **1,5 m** ailleurs. Pas la place ? J’attends derrière.','s:rueVelo'],
+  ['Le sens interdit… sauf eux','Dans les rues à 30 km/h ou moins, les cyclistes peuvent rouler **à contresens**.','p:C24a1 M9v'],
+  ['En tournant à droite','Rétroviseur, angle mort : un vélo remonte peut-être ma droite. Il passe avant moi.','s:rueBandeRetro'],
+  ['La portière','Je l’ouvre avec **la main la plus éloignée**. Mon corps pivote, je vois derrière.','s:ruePortiere'],
+  ['La trottinette électrique','**14 ans** minimum, **25 km/h**, une seule personne, jamais sur le trottoir.','s:rueTrot']],
+  retenir:['1 m en ville, 1,5 m ailleurs.','Contresens cyclable en zone 30.','Portière : main opposée.'] },
+ { id:'U3', titre:'Motos et scooters', cartes:[
+  ['Petite et rapide','Une moto tient dans mon angle mort et accélère vite. **Je contrôle deux fois.**','s:angleMoto'],
+  ['Entre les files','Autorisé sur autoroute et chaussées séparées en trafic dense : **50 km/h** au maximum, **30** si une file est arrêtée.','s:autoMotoFile'],
+  ['À gauche, méfiance','Elle paraît loin, elle arrive vite. Je la laisse passer.','s:gaucheFace'],
+  ['Le motard bouge dans sa voie','Il évite un trou, une plaque, du gravier. Je lui laisse toute la largeur.','s:campVirG']],
+  retenir:['Angle mort avant chaque écart.','Inter-files : 50 au maximum.','Je lui laisse sa voie entière.'] },
+ { id:'U4', titre:'Camions, bus, tracteurs', cartes:[
+  ['Les angles morts','Devant, derrière, sur les côtés. **Je ne vois pas ses rétroviseurs : il ne me voit pas.**','s:angleCamion'],
+  ['Le camion qui tourne','Il s’écarte à gauche pour tourner à droite. Je ne me glisse jamais dans l’espace.','s:angleVelo'],
+  ['Le bus qui repart','**En agglomération**, je le laisse quitter son arrêt.','s:rueBus'],
+  ['Le tracteur','Gyrophare orange : lent et large, **pas prioritaire**. Ligne continue : je patiente.','s:campTracteur'],
+  ['Les chevaux','Je ralentis, je passe large, sans klaxon.','s:campCheval']],
+  retenir:['Pas de rétroviseur visible : invisible.','En ville, je laisse partir le bus.','Orange n’est pas prioritaire.'] },
+ { id:'U5', titre:'Urgences et partage', cartes:[
+  ['Sirène et feu bleu','Police, pompiers, SAMU : je les laisse passer, **même au vert**.','s:ambulance'],
+  ['Comment me ranger','Clignotant, je ralentis, je serre à droite. Je ne freine pas d’un coup et je ne me mets pas en danger.','s:ruePompiers'],
+  ['Un peut en cacher un autre','Avant de repartir, je vérifie qu’un deuxième véhicule ne suit pas.','s:ambulance'],
+  ['Klaxon','En ville : seulement en cas de **danger immédiat**. La nuit, j’utilise plutôt les appels de phares.','p:B16'],
+  ['Courtoisie','Laisser entrer une voiture à la fois, c’est moins de stress et une file qui avance.','s:rueBouchon']],
+  retenir:['Sirène : je facilite le passage.','Klaxon en ville : danger immédiat.','Avoir raison ne suffit pas.'] }]},
+{ id:'D', ville:'Lyon', km:520, titre:'La réglementation générale et divers', lecons:[
+ { id:'D1', titre:'Le permis à points', cartes:[
+  ['Départ à 6 points','Le permis probatoire commence à **6 points** et monte à **12** en 3 ans, ou 2 ans après une conduite accompagnée.','f:permis'],
+  ['Trois points perdus en probatoire','Dès une infraction de **3 points**, un stage est **obligatoire**.','s:probatoire'],
+  ['Regagner des points','Un point isolé : **6 mois**. Tout le reste : 2 ou 3 ans sans infraction. Un stage : jusqu’à **4 points**, une fois par an.','f:permis'],
+  ['Zéro point','Permis invalidé, 6 mois d’attente. En probatoire, je repasse **le code et la conduite**.','f:permis'],
+  ['Conduite accompagnée','Dès **15 ans**, 1 an et **3 000 km** au minimum, avec un accompagnateur qui a le permis depuis 5 ans.','s:probatoire']],
+  retenir:['6 points au départ.','Stage : 4 points au maximum par an.','Permis dès 17 ans.'] },
+ { id:'D2', titre:'Papiers, assurance, constat', cartes:[
+  ['Dans la voiture','Permis, carte ou application France Identité, et **certificat d’immatriculation**. Plus de carte verte ni de vignette pour une voiture depuis avril 2024.','f:permis'],
+  ['L’assurance reste obligatoire','Au minimum la **responsabilité civile** : ce que je cause aux autres. Rouler sans, c’est un délit.','f:constat'],
+  ['Remplir un constat','Sur place, à deux, croquis clair, cases cochées et comptées, **deux signatures**. Un désaccord s’écrit dans les observations.','f:constat'],
+  ['Les délais','Constat : **5 jours ouvrés**. Vol : 2 jours ouvrés. Carte grise après achat ou déménagement : 1 mois.','f:constat'],
+  ['Partir n’est pas une option','Quitter un accident sans laisser ses coordonnées : **délit de fuite**, 6 points.','s:campAccident']],
+  retenir:['Assurance au tiers au minimum.','Constat : 5 jours ouvrés.','Blessé : j’appelle les secours d’abord.'] },
+ { id:'D3', titre:'Ce que coûtent les infractions', cartes:[
+  ['1 point','Chevaucher une ligne continue. Dépasser la vitesse de **5 à moins de 20 km/h**.','s:campC'],
+  ['3 points','Téléphone, ceinture, distance, clignotant oublié, ligne franchie, bande d’arrêt d’urgence.','f:tel'],
+  ['4 points','Stop, feu rouge, cédez-le-passage, sens interdit, excès de 40 à moins de 50 km/h.','s:stopVide'],
+  ['6 points','Alcool, drogue, piéton, délit de fuite, excès de **50 km/h et plus**.','s:rueZebraPieton'],
+  ['Au contrôle','Un agent me fait signe : je m’arrête, moteur coupé, calme. Refuser est un délit.','p:B5a B5b']],
+  retenir:['Stop et rouge : 4 points.','Téléphone : 3 points.','50 km/h de trop : délit.'] },
+ { id:'D4', titre:'Contrôle technique, charge, remorque', cartes:[
+  ['Contrôle technique','Avant les **4 ans** de la voiture, puis tous les **2 ans**. Défaut majeur : 2 mois pour réparer.','f:ct'],
+  ['Le chargement','Rien devant. À l’arrière **3 m** au maximum, signalé dès **1 m**. Lourd en bas, rien sur la plage arrière.','s:coffre'],
+  ['La remorque avec le permis B','Jusqu’à **750 kg** : toujours. Au-delà : ensemble de **3 500 kg** au maximum. Jusqu’à 4 250 kg : formation B96.','s:remorque'],
+  ['Conduire chargé','Freinage plus long, plus de prise au vent. Je gonfle les pneus et je baisse les phares.','s:caravane']],
+  retenir:['4 ans puis 2 ans.','3 m derrière, 0 devant.','B : 3,5 t et 9 places.'] }]},
+{ id:'A', ville:'Valence', km:620, titre:'Les premiers secours', lecons:[
+ { id:'A1', titre:'Protéger et alerter', cartes:[
+  ['Trois gestes, dans l’ordre','**Protéger, alerter, secourir.** Un deuxième accident ferait plus de blessés.','s:campAccident'],
+  ['Protéger','Détresse, gilet avant de sortir, tout le monde à l’abri, contact coupé. Triangle à **30 m** au moins, jamais sur autoroute.','s:campPanne'],
+  ['Alerter','**112** partout en Europe. 15 SAMU, 17 police, 18 pompiers, 114 par SMS.','f:num'],
+  ['Quoi dire','Le lieu exact, le nombre et l’état des blessés, les dangers. **Je raccroche le dernier.**','f:num']],
+  retenir:['Protéger, alerter, secourir.','112, et 114 par SMS.','Triangle : 30 m, pas sur autoroute.'] },
+ { id:'A2', titre:'Secourir', cartes:[
+  ['Elle saigne beaucoup','J’**appuie** sur la plaie, sans relâcher. Garrot seulement si ça ne suffit pas, sur un bras ou une jambe.','f:hemo'],
+  ['Elle ne répond pas mais respire','Je la mets **sur le côté** et je surveille sa respiration.','f:pls'],
+  ['Elle ne répond pas et ne respire pas','Je fais alerter, puis **30 compressions, 2 insufflations**, 100 à 120 par minute. Défibrillateur dès que possible.','f:rcp'],
+  ['Ce que je ne fais pas','Pas de casque retiré, pas de boisson, pas de déplacement, sauf **danger vital** immédiat.','s:campAccident']],
+  retenir:['Saigne : j’appuie.','Respire : sur le côté.','Ne respire pas : je masse.'] }]},
+{ id:'P', ville:'Avignon', km:750, titre:'Prendre et quitter son véhicule', lecons:[
+ { id:'P1', titre:'S’installer', cartes:[
+  ['Un tour de voiture','Obstacle, enfant, pneu, feux, vitres propres et **sans givre**.','s:rueRecul'],
+  ['Le siège d’abord','Jambe gauche **légèrement fléchie**, embrayage au fond. Dossier droit, mains à 9 h 15.','f:siege'],
+  ['L’appuie-tête','Son haut arrive **au niveau du haut de ma tête**.','f:appui'],
+  ['Les rétroviseurs ensuite','Intérieur : toute la lunette arrière. Extérieurs : un peu de ma voiture, l’horizon au milieu.','s:campRetroColle'],
+  ['Tout le monde attaché','Ceintures, portes fermées, rien sous les pédales. Je peux partir.','f:ceinture']],
+  retenir:['Siège, puis rétroviseurs.','Appuie-tête au sommet de la tête.','Pare-brise dégagé en entier.'] },
+ { id:'P2', titre:'Partir, manœuvrer, quitter', cartes:[
+  ['Quitter une place','Rétroviseurs, épaule, clignotant. **Je cède à tout le monde.**','s:rueParkee'],
+  ['Reculer','Lentement, en regardant tout autour. La caméra aide, elle ne remplace pas mes yeux.','s:rueRecul'],
+  ['Le créneau','Clignotant avant de m’arrêter à hauteur de la voiture de devant, puis je recule doucement.','s:rueCreneau'],
+  ['Descendre','Portière ouverte de la **main opposée**. Les enfants descendent côté trottoir.','s:ruePortiere'],
+  ['Laisser la voiture','Moteur coupé, frein serré, clé retirée. **Jamais** un enfant ou un animal à l’intérieur.','s:rueStat']],
+  retenir:['En manœuvre, je ne suis jamais prioritaire.','Main opposée pour la portière.','Personne ne reste dans la voiture.'] }]},
+{ id:'M', ville:'Montpellier', km:850, titre:'La mécanique et les équipements', lecons:[
+ { id:'M1', titre:'Comprendre les voyants', cartes:[
+  ['La couleur d’abord','**Rouge** : je m’arrête. **Orange** : je fais vérifier vite. **Vert ou bleu** : c’est une information.','v:huile'],
+  ['Huile','Arrêt immédiat, moteur coupé. Quelques instants de trop et il casse.','v:huile'],
+  ['Température','Je m’arrête et je laisse refroidir. **Je n’ouvre jamais** le circuit à chaud.','v:temp'],
+  ['Freins et batterie','Freins : je ne reprends pas la route. Batterie : elle ne se recharge plus.','v:frein'],
+  ['Les orange','ABS, moteur, pneus, ESP, préchauffage : ils ne disent pas tous la même urgence, je lis la notice.','v:moteur'],
+  ['Les feux','Traits inclinés verts : croisement. Traits droits bleus : route. Brouillard arrière : orange.','v:route']],
+  retenir:['Rouge : stop.','Huile : moteur coupé tout de suite.','Bleu : feux de route.'] },
+ { id:'M2', titre:'Pneus, freins, niveaux', cartes:[
+  ['1,6 mm','C’est la profondeur minimale. Le **témoin d’usure** au fond des rainures me la montre.','f:pneu'],
+  ['La pression','Tous les **mois** et avant un long trajet, **à froid**. Un pneu sous-gonflé chauffe et peut éclater.','f:pneu'],
+  ['Les niveaux','Moteur **froid**, sol plat. Huile, refroidissement, freins, lave-glace.','f:capot'],
+  ['Les signes d’alerte','Elle tire d’un côté, elle vibre, elle grince : je fais contrôler.','f:ct'],
+  ['Hybride ou électrique','Câbles **orange** : haute tension. Je n’y touche pas.','f:capot']],
+  retenir:['1,6 mm au minimum.','Pression à froid, chaque mois.','Niveaux moteur froid.'] },
+ { id:'M3', titre:'Éclairage et commandes', cartes:[
+  ['Mes feux','Position, croisement, route, brouillard, détresse, clignotants, stop : je sais les allumer **sans regarder**.','v:croisement'],
+  ['Brouillard avant','Brouillard, neige **et forte pluie**.','v:brouAV'],
+  ['Brouillard arrière','Brouillard et neige **seulement**. Jamais sous la pluie.','v:brouAR'],
+  ['Position','Ils me rendent visible à l’arrêt ou en stationnement. Ils ne suffisent pas pour rouler la nuit.','v:position'],
+  ['Détresse','Panne, accident, dernier d’une file qui ralentit fort. Jamais pour se garer.','v:detresse']],
+  retenir:['Pluie : croisement.','Neige ou brouillard : AV et AR.','Détresse : danger ou panne.'] }]},
+{ id:'S', ville:'Toulouse', km:1090, titre:'La sécurité du passager et du véhicule', lecons:[
+ { id:'S1', titre:'Attacher tout le monde', cartes:[
+  ['Partout, toujours','Avant, arrière, ville, 100 mètres. Conducteur sans ceinture : **135 € et 3 points**.','f:ceinture'],
+  ['Bien la mettre','Sur l’épaule, à plat sur le bassin, sans vrille ni gros manteau.','f:ceinture'],
+  ['Les enfants','Moins de **10 ans** : siège adapté et place arrière. Je suis responsable de tous les mineurs.','f:enfant'],
+  ['Le bébé','Dos à la route **au moins jusqu’à 15 mois**. À l’avant : airbag passager **désactivé**.','f:bebe'],
+  ['L’équipement obligatoire','**Gilet** à portée de main et **triangle**. L’éthylotest est conseillé.','f:gilet']],
+  retenir:['Mineur mal attaché : j’ai l’amende.','Airbag coupé avec un siège dos à la route.','Gilet dans l’habitacle.'] },
+ { id:'S2', titre:'Les aides à la conduite', cartes:[
+  ['ABS','Je freine **à fond** et je garde la direction. La pédale vibre : c’est normal.','v:abs'],
+  ['ESP','Il rattrape un début de dérapage. Il ne rend pas la voiture magique.','v:esp'],
+  ['Limiteur ou régulateur ?','**Limiteur** : je ne dépasse pas la vitesse choisie. **Régulateur** : la voiture la maintient seule.','f:regul'],
+  ['Freinage d’urgence, alerte de ligne, angle mort','Ils aident. Pluie, boue ou ligne effacée peuvent les tromper.','s:campSerre'],
+  ['Je reste responsable','Mains sur le volant, yeux sur la route, quelle que soit l’aide.','s:auto']],
+  retenir:['ABS : j’appuie fort et je dirige.','Régulateur : pas sous la pluie.','L’aide n’a pas le permis, moi oui.'] }]},
+{ id:'E', ville:'Bordeaux', km:1330, titre:'Les notions diverses et l’environnement', lecons:[
+ { id:'E1', titre:'Conduire en souplesse', cartes:[
+  ['Anticiper','Lever le pied tôt, rapport engagé : la voiture ne consomme presque rien. Une conduite agressive : jusqu’à **20 %** de plus en ville.','s:feuRouge'],
+  ['Couper le moteur','Dès un arrêt de plus de **10 secondes**.','s:rueBouchon'],
+  ['Alléger','Coffre de toit vide : **10 à 20 %** de plus. Pneus sous-gonflés : plus aussi.','s:coffre'],
+  ['Dix kilomètres-heure','120 au lieu de 130 : **1 à 3 litres** gagnés sur 500 km.','s:auto'],
+  ['Électrique','Elle recharge en ralentissant. Silencieuse : attention aux piétons.','s:recharge']],
+  retenir:['J’anticipe, je consomme moins.','Moteur coupé à l’arrêt.','Coffre de toit démonté.'] },
+ { id:'E2', titre:'Crit’Air, ZFE et autres trajets', cartes:[
+  ['La vignette Crit’Air','De **0** à **5** selon les polluants. Sur le pare-brise, en bas à droite.','f:crit'],
+  ['Zone à faibles émissions','Chaque ville choisit les vignettes admises. Sans y avoir droit : **68 €**.','p:B56'],
+  ['Pic de pollution','Vitesses abaissées et circulation limitée : je suis les panneaux lumineux.','p:B14_70'],
+  ['Partager la route et la voiture','Covoiturage, parking relais, vélo. Un losange blanc signale une voie réservée.','p:C1a'],
+  ['Jeter, vidanger','Mégot par la fenêtre : amende et incendie. Huile usagée : déchèterie.','p:C3']],
+  retenir:['Crit’Air : moins le chiffre est haut, mieux c’est.','ZFE : je vérifie avant d’entrer.','Court trajet : à pied ou à vélo.'] }]}
+];
+export const ARRIVEE = 'Arcachon';                      // la route finit à la mer
+export const KM_TOTAL = 1395;
+export const LECONS = ETAPES.flatMap(e => e.lecons.map(l => ({ ...l, theme: e.id })));
