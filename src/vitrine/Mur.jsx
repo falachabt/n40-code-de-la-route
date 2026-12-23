@@ -9,7 +9,7 @@ export default function Mur({ panneaux, total }) {
   const [p, setP] = useState(null);
   return <div className="v-mur">
     <div className="v-panneaux">{panneaux.map(x => <button key={x.code} type="button" aria-label={x.nom} aria-pressed={p === x} onClick={() => setP(x)}><Panneau code={x.code} deco /></button>)}</div>
-    <div className="v-legende" aria-live="polite">{p ? <p><b>{typo(p.nom)}.</b> {typo(p.quoi)} <Link href={p.lien}>Voir la fiche</Link></p> : <p>Tu en vois {panneaux.length}. Touche celui que tu ne connais pas.</p>}
+    <div className="v-legende" aria-live="polite">{p ? <p><b>{typo(p.nom)}.</b> {typo(p.quoi)} <Link href={p.lien}>Voir la fiche</Link></p> : <p>En voici {panneaux.length}. Le nom s’affiche ici.</p>}
       <Link className="pan blanc" href="/test-panneaux-code-de-la-route">Tester mes panneaux <Ico n="fleche" /></Link></div>
   </div>;
 }

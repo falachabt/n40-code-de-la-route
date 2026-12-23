@@ -1,0 +1,2 @@
+/* Un vrai écran de l'application, tel quel : coins arrondis, ombre légère, rien de dessiné autour. Décodage immédiat : jamais de cadre vide pendant le défilement. */
+export default function Ecran({ nom, h = 780, alt, vite }) { return <img className="v-ecran" src={`/vitrine/ecran-${nom}.webp`} width="390" height={h} alt={alt} loading="eager" fetchPriority={vite ? 'high' : 'low'} decoding="sync" />; }
