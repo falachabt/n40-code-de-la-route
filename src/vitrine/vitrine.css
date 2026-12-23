@@ -117,4 +117,9 @@ li.v-mer { display: flex !important; }
   .v-fin .rang { display: grid; } .v-exam .rang { display: grid; } .v-lien { justify-content: center; }
   .v-pied-in { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 }
-@media (prefers-reduced-motion: reduce) { .v-portique, .v-photo, .v-etapes::after, .v-panneaux button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .v-portique, .v-photo, .v-etapes::after, .v-panneaux button { transition: none; } }/* Téléphone couché et très petits écrans */
+@media (max-height: 520px) and (min-width: 560px) {
+  .v-vitre, .v-large .v-vitre { height: clamp(230px, calc(100svh - 64px - 90px), 60vw); }
+  .v-portique { inset-inline: 20px; } .v-panneau { width: max-content; margin: 18px 0 0; padding: 14px 22px 12px; border-radius: 12px; text-align: left; } .v-panneau::before { height: 18px; } .v-panneau h1 { font-size: 1.5rem; } .v-panneau p { margin: 4px 0 0; font-size: 1rem; } .v-panneau .pan { display: none; }
+}
+@media (max-width: 359px) { .v-tete-in { gap: 6px; } .v-menu { font-size: 0; gap: 0; width: 44px; justify-content: center; } .v-partir { padding-inline: 14px; } }
