@@ -62,6 +62,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px var(--bord) 40px; }
 .cadran { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; background: #16181dee; color: #fff; border-radius: 9px; padding: 6px 13px; font-size: .9375rem; line-height: 1.1; white-space: nowrap; } .cadran b { font-size: 1.5rem; line-height: 1; } .cg { width: 26px; height: 26px; fill: #35d06a; } .eteint .cg { fill: #2b4a38; }
 .visuel > .outils { position: absolute; z-index: 2; right: 8px; top: 8px; display: flex; flex-direction: row-reverse; gap: 6px; }
 .outils button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: #fffffff0; padding: 0; box-shadow: 0 1px 4px #0003; } .outils svg { width: 22px; height: 22px; transition: transform .2s; } .outils .tourne svg { transform: rotate(180deg); }
+/* Installer l'application */
+.installer { display: grid; gap: 14px; } .installer > p { margin: 0; } .installer .qui p { margin: 0; } .installer .lien { justify-self: center; min-height: 44px; } .icone-app { flex: none; border-radius: 13px; }
+.gestes { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--trait); border-block: 1px solid var(--trait); } .gestes li { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 2px; background: #fff; line-height: 1.35; } .gestes svg { flex: none; width: 26px; height: 26px; } .note-installer { padding: 12px 14px; border-radius: 12px; background: var(--voile); }
 /* Images Blender : le rétroviseur est en haut à droite, les boutons vont en bas, sur le tableau de bord. */
 .visuel.bas:not(.grand) > .outils { top: auto; bottom: 8px; }
 .panneaux { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 5% 6%; aspect-ratio: 16/10; padding: 4.5% 6%; background: var(--voile); border-radius: 12px; overflow: hidden; }

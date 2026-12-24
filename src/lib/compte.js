@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { clientN40 } from './client-api.js';
 import * as E from './etat.js';
+import { enApplication } from './installer.js';
 
 export const COMPTES = process.env.COMPTES === '1';
 // Un serveur muet ne bloque jamais l'écran : au bout de 12 s, on abandonne et le mode invité continue.
@@ -41,7 +42,9 @@ export async function demarrerCompte() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sale) synchroniser(true); });
   const u = new URL(location.href), c = u.searchParams.get('connexion'); if (c) { u.searchParams.delete('connexion'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
   const avis = c === 'refusee' ? 'Connexion annulée. Tu peux continuer sans compte.' : c === 'erreur' ? 'La connexion n’a pas marché. Réessaie dans un instant.' : '';
-  if (c !== 'ok' && !lire(DRAPEAU)) return poser({ etat: 'invite', avis });
+  // Première ouverture de l'application installée sur iPhone : sa mémoire est vide, mais la connexion a pu suivre. On demande une fois au serveur.
+  const neuve = enApplication() && !lire('n40-etat') && !lire('n40-installer')?.ok;
+  if (c !== 'ok' && !lire(DRAPEAU) && !neuve) return poser({ etat: 'invite', avis });
   await entrer(avis, c === 'ok');
 }
 /* Ouvre le compte de la session en cours. Sert au retour de Google, à chaque visite, et après une connexion par code. */

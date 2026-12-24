@@ -11,8 +11,8 @@ const securite = [
 const anciennes = [...Object.keys(SLUG_LECON).map(id => ({ source: '/cours/' + id, destination: lienLecon(id), permanent: true })), ...Object.keys(SLUG_PANNEAU).map(c => ({ source: '/panneaux/' + c, destination: lienPanneau(c), permanent: true }))];
 export default {
   poweredByHeader: false, reactStrictMode: true,
-  env: { COMPTES: API ? '1' : '' },                       // allume les écrans de compte et de défi à deux
-  async headers() { return [{ source: '/:p*', headers: securite }, { source: '/panneaux/:f*.svg', headers: fixe }, { source: '/panneaux.json', headers: fixe }, { source: '/polices/:f*', headers: fixe }, { source: '/voix/:f*', headers: fixe }, { source: '/blender/:f*', headers: fixe }]; },
+  env: { COMPTES: API ? '1' : '', VERSION: process.env.VERCEL_GIT_COMMIT_SHA ?? 'local' },                       // allume les écrans de compte et de défi à deux
+  async headers() { return [{ source: '/:p*', headers: securite }, { source: '/panneaux/:f*.svg', headers: fixe }, { source: '/panneaux.json', headers: fixe }, { source: '/polices/:f*', headers: fixe }, { source: '/voix/:f*', headers: fixe }, { source: '/blender/:f*', headers: fixe }, { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }]; },
   async redirects() { return anciennes; },
   async rewrites() { return API ? [{ source: '/api/:p*', destination: `${API}/api/:p*` }] : []; }
 };
