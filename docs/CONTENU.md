@@ -67,3 +67,6 @@ Fichiers changés : `data/scenes.js`, `data/q1.js` (image de deux questions), `d
 - `campDanger` et `rueDanger` (nouvelles) : le danger est à 150 m du panneau hors agglomération, à 50 m en ville. Avant, l'image le montrait à quelques mètres.
 - `campDist`, `autoPluie` : écart d'au moins deux secondes. `campDepasseMoi` : clignotant gauche. `montCroise` : la route descend vraiment. `campCroise` : route étroite, sans ligne au milieu.
 - Contrôle : `node outils/export-scenes.mjs DOSSIER` puis `node outils/sens.mjs DOSSIER` (sens et côté de chaque véhicule et piéton).
+
+## 24 décembre, 6 h : le compteur donnait la réponse
+`rue`, `camp` et `auto` n'affichent plus 50, 80 et 130 km/h : ces images illustrent les questions qui demandent justement ces limites. `rue60`, `rue54` et `autoVide` gardent leur vitesse, l'énoncé la donne ou ne la demande pas. Seul `data/scenes.js` change.

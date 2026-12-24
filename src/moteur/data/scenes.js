@@ -43,7 +43,7 @@ export default {
   ambulance: { r: 'x', fx: { S: 'vert' }, lg: { S: 'feu' }, v: [['ambulance', 'blanc', 'W', 'T', 9.5]], reg: -9 },
   tramCross: { r: 'x', cam: 'drone', tramv: 1, v: [['tram', 'vert', 'W', 'T', 16]] },
   // rues
-  rue: { r: 'r', sp: 50 }, rue60: { r: 'r', sp: 60 }, rue54: { r: 'r', sp: 54 },
+  rue: { r: 'r' }, rue60: { r: 'r', sp: 60 }, rue54: { r: 'r', sp: 54 },
   rueJauneC: { r: 'r', bj: 'c', reg: 12, dev: 0 }, rueJauneD: { r: 'r', bj: 'd', reg: 12, dev: 0 },
   rueSortie: { r: 't', no: 'N', garage: 1, z: 13.4, cg: 'D', o: [['pieton', 'orange', 3.1, 6.1, 90, { n: 3, sac: false }]], v: [['voiture', 'rouge', 'W', 'T', 14]], seul: 1 },
   rueControle: { r: 'r', v: [['police', 'blanc', 1, 24, { lat: 2.4 }]], o: [['agent', '', 2.6, -11, 180, { agent: 0, main: 1 }]] },
@@ -85,7 +85,7 @@ export default {
   rueCamionVelo: { r: 'x', cg: 'D', z: 24, v: [['camion', 'vert', 'P', 1.0, 11.5, { cl: 'D', rot: 5 }], ['velo', 'jaune', 'P', 3.0, 15.2]] },
   recharge: { r: 'r', cam: 'drone', pk: 1, sansmoi: 1, nu: 1, v: [['voiture', 'vert', 0, 6, { cable: 1 }]], o: [['eq', '', 6.6, -4.9, -90, { t: 'borne', cable: [.3, .8, .55] }]], dr: [-6, 5, 1, 3, -6] },
   // routes
-  camp: { r: 'r', env: 'camp', sp: 80 }, campC: { r: 'r', env: 'camp', axe: 'c' }, campMD: { r: 'r', env: 'camp', axe: 'md', face: 0, dev: 0, v: [['camion', 'gris', 1, 20]] }, campMC: { r: 'r', env: 'camp', axe: 'mc', v: [['camion', 'gris', 1, 20]] },
+  camp: { r: 'r', env: 'camp' }, campC: { r: 'r', env: 'camp', axe: 'c' }, campMD: { r: 'r', env: 'camp', axe: 'md', face: 0, dev: 0, v: [['camion', 'gris', 1, 20]] }, campMC: { r: 'r', env: 'camp', axe: 'mc', v: [['camion', 'gris', 1, 20]] },
   campA: { r: 'r', env: 'camp', axe: 'a', v: [['camion', 'gris', 1, 24]] },
   campDepasse: { r: 'r', env: 'camp', v: [['camion', 'gris', 1, 18]] }, campDepasseFace: { r: 'r', env: 'camp', dec: -.9, v: [['camion', 'gris', 1, 24, { lat: 2.1 }], ['voiture', 'rouge', -1, 42]] },
   campVelo: { r: 'r', env: 'camp', axe: 'c', face: 0, dev: 0, v: [['velo', 'vert', 1, 11, { lat: 2.8 }]] },
@@ -121,7 +121,7 @@ travaux: { r: 'r', env: 'camp', face: 0, dev: 0, o: [['cone', '', 3.2, -14, 0], 
   carton: { r: 'r', env: 'camp', o: [['carton', '', 1.8, -17, 12]] },
   
   // autoroute
-  auto: { r: 'r', env: 'auto', sp: 130, bauD: -34 }, auto110: { r: 'r', env: 'auto', sp: 110, bauD: -34 }, autoVide: { r: 'r', env: 'auto', sp: 130, dev: 0 }, autoFlux: { r: 'r', env: 'auto', portique: 24 }, autoLosange: { r: 'r', env: 'auto', el: 2, losange: 1 }, autoDroiteLibre: { r: 'r', env: 'auto', el: 2, libre: [1], v: [['voiture', 'rouge', 2, 45]] }, autoMilieu: { r: 'r', env: 'auto', el: 1, v: [['camion', 'gris', 1, 26], ['voiture', 'rouge', 2, 60]] },
+  auto: { r: 'r', env: 'auto', bauD: -34 }, auto110: { r: 'r', env: 'auto', sp: 110, bauD: -34 }, autoVide: { r: 'r', env: 'auto', sp: 130, dev: 0 }, autoFlux: { r: 'r', env: 'auto', portique: 24 }, autoLosange: { r: 'r', env: 'auto', el: 2, losange: 1 }, autoDroiteLibre: { r: 'r', env: 'auto', el: 2, libre: [1], v: [['voiture', 'rouge', 2, 45]] }, autoMilieu: { r: 'r', env: 'auto', el: 1, v: [['camion', 'gris', 1, 26], ['voiture', 'rouge', 2, 60]] },
   autoSerre: { r: 'r', env: 'auto', v: [['voiture', 'rouge', 1, 14]] }, autoDist: { r: 'r', env: 'auto', cam: 'drone', bauD: -98, v: [['voiture', 'rouge', 1, 101]], dr: [15, 27, 30, 2.5, -52] },
   autoPluie: { r: 'r', env: 'auto', w: 'pluie', v: [['voiture', 'rouge', 1, 66]] }, autoInsere: { r: 'r', env: 'auto', ins: 1, v: [['voiture', 'rouge', 'I', 16, { cl: 'G' }]] },
   autoInsereMoi: { r: 'r', env: 'auto', ins: 1, el: 0, cg: 'G', v: [['camion', 'gris', 1, 6], ['voiture', 'rouge', 1, -14]] },
