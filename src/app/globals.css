@@ -69,6 +69,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px var(--bord) 40px; }
 .visuel.bas:not(.grand) > .outils { top: auto; bottom: 8px; }
 .panneaux { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 5% 6%; aspect-ratio: 16/10; padding: 4.5% 6%; background: var(--voile); border-radius: 12px; overflow: hidden; }
 .panneaux > i { position: relative; } .panneaux .pn { position: absolute; inset: 0; width: 100%; height: 100%; } .panneaux.n2, .panneaux.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .panneaux.n3, .panneaux.n5, .panneaux.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .panneaux.n2, .panneaux.n3 { padding-block: 11%; }
+.visuel .dessin { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; background: #fff; border: 1.5px solid var(--trait); border-radius: 12px; }
 .schema { aspect-ratio: 16/10; display: grid; place-items: center; background: #fff; border: 1.5px solid var(--trait); border-radius: 12px; padding: 12px; overflow: hidden; } .schema svg { width: 100%; height: 100%; min-height: 0; } .schema.voyant { background: #171a20; border: 0; }
 .visuel.grand { position: fixed; inset: 0; z-index: 60; background: #fff; } .visuel.grand .scene { aspect-ratio: auto; width: 100%; height: 100dvh; max-height: none; border-radius: 0; } .visuel.grand > .outils { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
 

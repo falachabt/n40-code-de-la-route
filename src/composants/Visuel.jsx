@@ -48,7 +48,15 @@ export default function Visuel({ v, revele = false, decrire = false, complet = f
   const type = typeof v === 'object' ? 's' : v[0], code = typeof v === 'object' ? v : v.slice(2);
   if (type === 's') return typeof code !== 'object' && IMAGES[code] ? <Photo key={code} x={IMAGES[code]} spec={SCENES[code]} revele={revele} /> : <Scene spec={typeof code === 'object' ? code : SCENES[code]} revele={revele} />;
   if (type === 'p') { const L = code.split(' '); return <div className="visuel"><div className={`panneaux n${L.length}`}>{L.map(c => <i key={c}><Panneau code={c} decrire={decrire || revele} presse /></i>)}</div></div>; }
+  if (type === 'f' && BLENDER.dessins?.[code]) return <Dessin key={code} x={BLENDER.dessins[code]} code={code} complet={complet || revele} />;
   return <div className="visuel"><div className={'schema' + (type === 'v' ? ' voyant' : '')} dangerouslySetInnerHTML={{ __html: type === 'v' ? voyant(code) : schema(code, complet || revele) }} /></div>;
+}
+
+/* Un objet montré seul. Après la réponse, l'image juste remplace l'autre si elle existe. */
+function Dessin({ x, code, complet }) {
+  const [panne, setPanne] = useState(false), f = (complet && x.apres) || x.i;
+  if (panne) return <div className="visuel"><div className="schema" dangerouslySetInnerHTML={{ __html: schema(code, complet) }} /></div>;
+  return <div className="visuel"><img className="dessin" src={`/blender/dessins/${f}?v=${x.v}`} width="1152" height="720" alt={complet && x.apres ? 'Appuie-tête à la bonne hauteur' : x.alt} decoding="async" onError={() => setPanne(true)} /></div>;
 }
 
 /* Plein écran, commun à l'image et à la 3D. */
