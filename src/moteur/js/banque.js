@@ -1,6 +1,6 @@
 // Réunit toutes les questions : banque écrite, reconnaissance de panneaux et carrefours calculés.
 import q1 from '../data/q1.js'; import q2 from '../data/q2.js'; import q3 from '../data/q3.js';
-import RESSEMBLE, { JAMAIS, PARTOUT } from '../data/ressemble.js'; import EXAMENS, { HORS_EXAMEN } from '../data/examens.js';
+import RESSEMBLE, { JAMAIS, PARTOUT, TEXTES } from '../data/ressemble.js'; import EXAMENS, { HORS_EXAMEN } from '../data/examens.js';
 import SCENES from '../data/scenes.js'; import CATALOGUE, { FAMILLES } from '../data/catalogue.js';
 import { question as carrefour } from './priorite.js'; import { alea } from './geometrie.js';
 export { CATALOGUE, FAMILLES, SCENES };
@@ -17,7 +17,7 @@ export const parCode = new Map(CATALOGUE.map(c => [c[0], c]));
 function panneauQ([code, fam, nom, quoi, groupe]) {
   const al = alea(graineDe(code)), autres = CATALOGUE.filter(c => c[1] === fam && c[0] !== code && !(groupe && c[4] === groupe) && c[2] !== nom && !PARTOUT.includes(c[0]) && !JAMAIS[code]?.includes(c[0]));
   if (autres.length < 3) autres.push(...CATALOGUE.filter(c => c[1] === (fam === 'fin' ? 'interdiction' : 'danger')).slice(0, 6));
-  const proches = (RESSEMBLE[code] ?? []).slice(0, 2).map(c => parCode.get(c)[2]), faux = [...new Set([...proches, ...autres.map(c => [al(), c[2]]).sort((a, b) => a[0] - b[0]).map(c => c[1])])].slice(0, 3);
+  const proches = [...(TEXTES[code] ?? []), ...(RESSEMBLE[code] ?? []).map(c => parCode.get(c)[2])].filter(n => n !== nom).slice(0, 3), faux = [...new Set([...proches, ...autres.map(c => [al(), c[2]]).sort((a, b) => a[0] - b[0]).map(c => c[1])])].slice(0, 3);
   return { id: 'P' + code, t: 'L', le: fam === 'temporaire' ? 'L9' : 'L1', fam, q: fam === 'panonceau' || /^KM/.test(code) ? 'Ce panonceau signifie :' : /^K\d/.test(code) ? 'Sur un chantier, je vois ceci :' : 'Ce panneau signifie :', a: [nom, ...faux], ok: [0], x: nom + '. ' + (quoi || FAMILLES[fam][1]), v: 'p:' + code, ref: 'Arrêté du 24/11/1967', pan: 1 };
 }
 CATALOGUE.forEach(c => poser(panneauQ(c)));

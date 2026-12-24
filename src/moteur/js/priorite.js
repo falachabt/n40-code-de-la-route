@@ -55,6 +55,18 @@ export function carrefour(graine) {
     return { regime: R, moi, L, vagues: V, dus, graine };
   }
 }
+// Un seul véhicule : deux « Oui » et deux « Non », chacun avec sa raison. Une seule raison est juste, les autres contredisent la règle ou l'image.
+function ouiNon(R, moi, v, oui, al) {
+  const il = nom(v)[2] === 'f' ? 'elle' : 'il', r = cede(moi, v, R.st), S = R.st.S, V = R.st[v.bras], e = il === 'elle' ? 'e' : '';
+  const juste = oui ? { droite: `Oui, ${il} arrive de ma droite`, gauche: 'Oui, je tourne à gauche devant ' + (e ? 'elle' : 'lui'), stop: "Oui, j'ai un stop", cede: "Oui, j'ai un cédez-le-passage" }[r]
+    : !conflit(moi, v) ? 'Non, nos trajectoires ne se croisent pas' : V === 'rouge' ? `Non, ${il} est arrêté${e} au feu rouge` : V === 'cede' && S !== 'cede' ? `Non, ${il} a un cédez-le-passage` : v.mv === 'G' && v.bras === 'N' ? `Non, ${il} tourne à gauche devant moi` : `Non, ${il} arrive de ma gauche`;
+  const oF = [v.bras === 'E' && `Oui, ${il} arrive de ma droite`, v.bras === 'N' && moi.mv === 'G' && !oui && 'Oui, je tourne à gauche', v.bras === 'N' && moi.mv !== 'G' && `Oui, ${il} arrive en face`, v.bras === 'W' && `Oui, ${il} arrive de ma gauche`, oui && `Oui, mais seulement ${e ? 'si elle' : "s'il"} arrive avant moi`, ['bus', 'camion', 'utilitaire'].includes(v.k) ? "Oui, le plus gros véhicule passe d'abord" : "Oui, le plus rapide passe d'abord"];
+  const nF = [oui && moi.mv === 'T' && 'Non, je vais tout droit', oui && moi.mv === 'D' && 'Non, je tourne à droite', oui && moi.mv === 'G' && 'Non, mon clignotant est mis', oui && v.bras === 'W' && `Non, ${il} arrive de ma gauche`, oui && v.bras === 'N' && `Non, ${il} arrive en face`, "Non, le premier arrivé passe d'abord"];
+  // Une raison qui suffirait à elle seule n'est jamais proposée comme fausse réponse.
+  const vraie = t => t === juste || (r === 'stop' || r === 'cede') && /ma droite|ma gauche|en face/.test(t) && /^Oui/.test(t);
+  const deux = L => L.filter(t => t && !vraie(t)), a = [juste, ...(oui ? [...deux(oF).slice(0, 1), ...deux(nF).slice(0, 2)] : [...deux(oF).slice(0, 2), ...deux(nF).slice(0, 1)])];
+  const T = a.map(t => [al(), t]).sort((x, y) => x[0] - y[0]).map(x => x[1]); return { a: T, ok: [T.indexOf(juste)] };
+}
 export function question(graine) {
   const Q = carrefour(graine), { regime: R, moi, L, vagues, dus } = Q;
   const phrases = L.slice().sort((a, b) => 'ENW'.indexOf(a.bras) - 'ENW'.indexOf(b.bras)).map(v => `${nom(v)[0]} ${MV[v.mv]}`);
@@ -80,6 +92,6 @@ export function question(graine) {
     return { ...base, q: `${debut} Dans quel ordre passons-nous ?`, a: rep, ok: [0], x: `Ordre de passage : ${txt(juste).toLowerCase()}. ` + L.map(raison).join(' ') };
   }
   const T = L.map(v => Maj(nom(v)[1])), a = [...T, 'À aucun de ces véhicules'], ok = dus.length ? L.map((v, i) => dus.includes(v) ? i : -1).filter(i => i >= 0) : [L.length];
-  if (L.length === 1) return { ...base, q: `${debut} Je cède le passage ${nom(L[0])[1]} :`, a: ['Oui', 'Non'], ok: [dus.length ? 0 : 1], x: raison(L[0]) };
+  if (L.length === 1) return { ...base, q: `${debut} Je cède le passage ${nom(L[0])[1]} :`, ...ouiNon(R, moi, L[0], dus.length > 0, alea(graine + 11)), x: raison(L[0]) };
   return { ...base, q: `${debut} Je dois céder le passage :`, a, ok, x: L.map(raison).join(' ') };
 }

@@ -2,7 +2,7 @@
 // Les meilleurs scores vont dans etat.rec (clé `cle` de la borne), que E.record(cle, n) garde au maximum et que la fusion entre appareils connaît déjà.
 import { ETAPES } from '../data/cours.js'; import { FAUTES, CHRONOS } from '../data/defis.js'; import { pas, HALTES } from './parcours.js';
 export { FAUTES, CHRONOS };
-export const OBJECTIF = 10, DUREE_CHRONO = 60, COURT = 140, MAX_CHRONO = 90;   // OBJECTIF : à partir de ce score, la borne est dessinée comme faite
+export const OBJECTIF = 10, DUREE_CHRONO = 60, COURT = 170, MAX_CHRONO = 90;   // OBJECTIF : à partir de ce score, la borne est dessinée comme faite
 const pl = (n, un, des) => `${n} ${n > 1 ? des : un}`, etapeDe = id => ETAPES.find(e => e.id === id);
 export const defi = id => FAUTES.find(d => d.id === id) ?? CHRONOS.find(d => d.id === id) ?? null, estFaute = d => 'taille' in d;
 export const meilleur = (etat, d) => etat.rec?.[d.cle] ?? 0, boucle = (etat, d) => estFaute(d) && meilleur(etat, d) >= d.taille;

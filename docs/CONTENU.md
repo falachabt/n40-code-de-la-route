@@ -81,3 +81,10 @@ Fichiers changés : `data/scenes.js`, `data/q1.js` (image de deux questions), `d
 - `js/figures.js` : `stup` et `arret` masquent les mots qui donnaient la réponse. `js/scene.js` : traits d'autoroute de 39 m, vides de 13 m.
 - `data/cours.js` : 8 cartes de plus (P1, P2, M2, C4, S2). `data/defis.js` : nouvelles tailles. `js/defis.js` : questions éclair jusqu'à 140 caractères.
 - Contrôles : `verif.mjs`, `haltes.mjs`, `defis.mjs`, `examens.mjs --controle`, `modes.mjs` (chaque mode pioche dans toute la banque).
+
+## Lot du 24 décembre, 15 h 45 : les textes de Benny, puis le reste
+- `data/q1.js` à `q3.js` : les 563 questions modifiées par Benny (commits 7144d6d, efd4c75, 999fa31) sont la version de référence. 11 erreurs corrigées, une réponse raccourcie dans 229 questions, 13 autres questions durcies. Énoncés, bonnes réponses, explications et identifiants intacts.
+- **Règle de longueur** : la bonne réponse ne doit être ni la plus longue ni nettement la plus courte. Une fausse réponse sur deux garde sa raison (« car… », « même si… »), l'autre reste brève.
+- `data/ressemble.js` : trois sosies par panneau, et `TEXTES` pour les fausses réponses écrites à la main.
+- `js/priorite.js` : avec un seul véhicule, le carrefour propose deux « Oui » et deux « Non », chacun avec sa raison (`ouiNon`).
+- `js/defis.js` : questions éclair jusqu'à 170 caractères.
