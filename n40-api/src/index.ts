@@ -7,10 +7,10 @@ const adresse = (req: Request) => req.headers.get('x-real-ip') ?? req.headers.ge
 
 async function api(req: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   const S = url.pathname.slice(5).split('/'), M = req.method, [a, b, c] = S, chemin = `${M} ${a}`, seul = S.length === 1, duo = S.length === 2, trio = S.length === 3;
-  if (M === 'GET' && a === 'auth' && b === 'google' && (duo || (trio && c === 'retour'))) { await limiter(env.LIMITE_ANONYME, 'g:' + adresse(req)); return c ? C.revenir(req, url, env) : C.partir(url, env); }
+  if (M === 'GET' && a === 'auth' && b === 'google' && (duo || (trio && c === 'retour'))) { await limiter(env.LIMITE_ANONYME, 'g:' + adresse(req)); return c ? C.revenir(req, url, env) : C.partir(req, url, env); }
   if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(M)) throw new Refus('introuvable');
   // Écriture : seulement depuis une page du site. Avec le cookie SameSite, un autre site ne peut rien faire au nom de la personne.
-  if (M !== 'GET') { if (req.headers.get('Origin') !== env.SITE) throw new Refus('origine_refusee'); if (!/^application\/json\b/i.test(req.headers.get('Content-Type') ?? '')) throw new Refus('requete_invalide'); }
+  if (M !== 'GET') { if (![env.SITE, 'https://n40-code.vercel.app'].includes(req.headers.get('Origin') ?? '')) throw new Refus('origine_refusee'); if (!/^application\/json\b/i.test(req.headers.get('Content-Type') ?? '')) throw new Refus('requete_invalide'); }
   if (chemin === 'POST appareil' && seul) {
     await limiter(env.LIMITE_CODE, 'n:' + adresse(req)); await limiter(env.LIMITE_ANONYME, 'N:' + (req.headers.get('CF-Connecting-IP') ?? '?'));    // la seconde ne se contourne pas avec un faux en-tête
     const r = await A.commencer(env, nomAppareil(req)); return json(r.corps, 201, { 'Set-Cookie': r.cookie });
@@ -70,7 +70,7 @@ export default {
     const url = new URL(req.url);
     try {
       if (url.pathname.startsWith('/direct/')) {
-        if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket' || req.headers.get('Origin') !== env.SITE) throw new Refus('origine_refusee');
+        if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket' || ![env.SITE, 'https://n40-code.vercel.app'].includes(req.headers.get('Origin') ?? '')) throw new Refus('origine_refusee');
         await limiter(env.LIMITE_ANONYME, 'd:' + (req.headers.get('CF-Connecting-IP') ?? '?')); return await D.direct(env, url.pathname.slice(8), req);
       }
       if (!url.pathname.startsWith('/api/')) throw new Refus('introuvable');
