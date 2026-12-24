@@ -16,7 +16,12 @@ const REFUSEES = {
   auto: ['3ae8f35a', 'le compteur à 130 donne la réponse'],
   rue: ['291de827', 'le compteur à 50 donne la réponse'],
   autoMotoFile: ['3b312749', 'la moto entre les files doit se voir dans le rétroviseur'],
-  pnRouge: ['e28caf3e', 'le poteau passe devant le feu rouge et le cache']
+  pnRouge: ['e28caf3e', 'le poteau passe devant le feu rouge et le cache'],
+  camp: ['1c92a279', 'le compteur à 80 donne la réponse'],
+  campNuit: ['8afe8aa5', 'les feux de route doivent éclairer loin'],
+  rueBus: ['57328e84', 'le clignotant gauche du bus doit se voir allumé, lui seul'],
+  rueBusDesc: ['cf67966d', 'les passagers qui descendent sont cachés'],
+  rueVoieBus: ['aa00b8e9', 'l’inscription BUS manque sur la voie']
 };
 
 if (QUOI !== 'moteur') images(); if (QUOI !== 'images') moteur();
