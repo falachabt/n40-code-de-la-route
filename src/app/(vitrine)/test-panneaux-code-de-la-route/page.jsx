@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { meta, Donnees, fil, SITE } from '../../../lib/seo.jsx';
 import { lienPanneau } from '../../../lib/adresses.js';
-import Ico from '../../../composants/Ico.jsx';
 import Lancer from '../../../composants/Lancer.jsx';
 import Panneau from '../../../composants/Panneau.jsx';
 import QuizPanneaux from '../../../vitrine/QuizPanneaux.jsx';
@@ -23,6 +22,6 @@ export default function Page() {
       <ul className="v-formes">{FORMES.map(([C, t, x]) => <li key={t}><span>{C.map(c => <Panneau key={c} code={c} decrire />)}</span><h3>{t}</h3><p>{typo(x)}</p></li>)}</ul></section>
     <section className="v-bloc"><div className="v-titre seul"><h2>Cinq paires à ne pas mélanger</h2></div>
       <ul className="v-paires">{PAIRES.map(([a, b, x]) => <li key={a}>{[a, b].map(c => <Link key={c} href={lienPanneau(c)}><Panneau code={c} deco /><span>{typo(P.get(c)[2])}</span></Link>)}<p>{typo(x)}</p></li>)}</ul></section>
-    <section className="v-bloc v-fin"><h2>Et maintenant, 60 secondes chrono</h2><div className="rang"><Lancer type="chrono">Contre la montre <Ico n="fleche" /></Lancer><Link className="pan blanc" href="/panneaux">Voir les {COMPTE.panneaux} panneaux</Link></div></section>
+    <section className="v-bloc v-fin"><h2>Et maintenant, 60 secondes chrono</h2><div className="rang"><Lancer type="chrono">Contre la montre</Lancer><Link className="v-lien" href="/panneaux">Voir les {COMPTE.panneaux} panneaux</Link></div></section>
   </>;
 }
