@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { COMPTES, useCompte } from '../lib/compte.js';
-import { aProposer, appareil, auRetour, garderHorsLigne, installer, noterFait, refuser, suivreInstallation, useInstaller } from '../lib/installer.js';
+import { aProposer, appareil, auRetour, enApplication, garderHorsLigne, installer, noterFait, refuser, suivreInstallation, useInstaller } from '../lib/installer.js';
 import { libre, panneauMontre, remis, useRecus } from '../lib/recus.js';
 import { useEtat } from '../lib/usage.js';
 import Ico from './Ico.jsx';
@@ -53,8 +53,9 @@ export default function Installer() {
 }
 
 /* Dans le profil : toujours là, tant que l'application n'est pas installée. */
+/* Dans le profil, toujours là hors de l'application : une icône retirée doit pouvoir être remise, même si le navigateur ne le dit pas. */
 export function LigneInstaller() {
   const I = useInstaller(), [app, setApp] = useState(null), [ouvert, setOuvert] = useState(false); useEffect(() => setApp(appareil()), []);
-  if (!ouvert && (!app || !I.pret || I.installee || (app.sys === 'ordi' && !I.demande))) return null;
+  if (!ouvert && (!app || !I.pret || enApplication() || (app.sys === 'ordi' && !I.demande))) return null;
   return <Liste titre="Application"><Rangee ico="telephone" titre="Installer N40" note={app.sys === 'ordi' ? 'Une fenêtre à part, sans barre d’adresse' : 'Une icône sur ton écran d’accueil'} onClick={() => setOuvert(true)} />{ouvert && <li className="hors"><PanneauInstaller fermer={() => setOuvert(false)} /></li>}</Liste>;
 }
