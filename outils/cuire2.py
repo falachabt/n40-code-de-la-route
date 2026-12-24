@@ -134,13 +134,12 @@ for a_ in np.arange(0, 360, 1.9):
 for s in np.arange(30, longueur(ED['K']['P']) - 20, 14): [planter(*decale(coupe(ED['K']['P'], s, s + 1), c_ * rs.uniform(12, 15))[0], int(rs.integers(0, 3)), rs.uniform(1., 1.4)) for c_ in (-1, 1) if rs.random() < .75]
 TC = [t for t in TC if not CADRE.buffer(8).contains(Point(t[0], t[1]))]; dit('arbres campagne', len(TC))
 # --- panneaux : un seul dessin d'ensemble
-import cairosvg, io; SVG = json.load(open(os.environ['PANNEAUX'])); codes = sorted({c for p in PAN for c in p['c']}); AT = Image.new('RGBA', (2048, 2048), (0, 0, 0, 0)); x = y = 0; UVP = {}; MAN = [c for c in codes if c not in SVG]; print('panneaux absents', MAN)
+import cairosvg, io; SVG = json.load(open(os.environ['PANNEAUX'])); codes = sorted({c for p in PAN for c in p['c']}); AT = Image.new('RGBA', (2048, 2048), (0, 0, 0, 0)); x = y = 0; hl = 510; UVP = {}; MAN = [c for c in codes if c not in SVG]; print('panneaux absents', MAN)
 for c in sorted(codes, key=lambda c: -1 if c.startswith('D_') else 0):
     im = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=SVG[c].encode(), output_height=500 if c.startswith('D_') else 246))).convert('RGBA'); 
     if im.width > 1000: im = im.resize((1000, int(im.height * 1000 / im.width)))
     H_ = 510 if c.startswith('D_') else 256
-    if x + im.width + 10 > 2048: x = 0; y += H_ if H_ == 256 else 510
-    if H_ == 256 and y == 0: y = 510; x = 0
+    if x + im.width + 10 > 2048 or H_ != hl: x = 0; y += hl; hl = H_
     AT.paste(im, (x + 5, y + 5)); UVP[c] = [(x + 5) / 2048, (y + 5) / 2048, (x + 5 + im.width) / 2048, (y + 5 + im.height) / 2048, im.width / im.height]; x += im.width + 10
 AT = AT.crop((0, 0, 2048, y + 256)); h_ = AT.height; UVP = {c: [u[0], u[1] * 2048 / h_, u[2], u[3] * 2048 / h_, u[4]] for c, u in UVP.items()}; AT.save(f'{S_}/panneaux.webp', quality=88, method=6, exact=False); dit('panneaux', AT.size, len(codes))
 j = lambda o: o.tolist() if hasattr(o, 'tolist') else o; r2 = lambda P: [[round(float(x), 3), round(float(-y), 3)] for x, y in P]
