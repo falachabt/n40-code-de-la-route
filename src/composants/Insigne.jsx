@@ -1,8 +1,5 @@
 import Ico from './Ico.jsx';
-/* L'insigne d'un jeu : la même forme, la même couleur et le même dessin partout (route, défis, résultats, panneaux du bas). */
-const F = {
-  faute: ['jaune', 'defis'], chrono: ['noir rond', 'examens'], question: ['bleu rond', 'question'], jour: ['rouge', 'calendrier'], duel: ['bleu', 'duel'],
-  croix: ['danger', 'croisement'], ami: ['vert', 'envoyer'], code: ['gris', 'code'], revoir: ['rouge rond', 'rejouer'], serie: ['gris', 'series'], theme: ['gris', 'series'], examen: ['noir', 'series'], examens: ['noir', 'series']
-};
-export const aInsigne = n => n in F;
-export default function Insigne({ n, petit }) { const f = F[n]; return f ? <i className={`insigne ${f[0]}${petit ? ' petit' : ''}`} aria-hidden="true"><Ico n={f[1]} /></i> : null; }
+/* L'icône d'un jeu : le même dessin partout (liste, résultat, panneau du bas), d'une seule couleur. */
+const F = { faute: 'defis', chrono: 'examens', question: 'question', jour: 'calendrier', duel: 'duel', croix: 'croisement', ami: 'envoyer', code: 'code', revoir: 'rejouer', serie: 'series', theme: 'series', examen: 'series', examens: 'series' };
+export const icone = n => F[n];
+export default function Insigne({ n, petit }) { return F[n] ? <Ico n={F[n]} className={'insigne' + (petit ? ' petit' : '')} /> : null; }

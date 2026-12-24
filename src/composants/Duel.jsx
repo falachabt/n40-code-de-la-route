@@ -4,12 +4,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { noter } from '../lib/etat.js';
 import { api, useCompte } from '../lib/compte.js';
-import { creer, lienDefi, MODES, nomThemeDuel } from '../lib/duels.js';
+import { defier, lienDefi, MODES, nomThemeDuel } from '../lib/duels.js';
+import { relireRecus } from '../lib/recus.js';
 import { annoncer, typo } from '../lib/textes.js';
 import { lire, morceaux, taire } from '../lib/voix.js';
 import { useEtat } from '../lib/usage.js';
 import BoutonVoix from './BoutonVoix.jsx';
 import Connexion from './Connexion.jsx';
+import { Repondre } from './DefiRecu.jsx';
+import Portrait from './Portrait.jsx';
 import Visuel from './Visuel.jsx';
 import PlusDeDetails from '../details/PlusDeDetails.jsx';
 import Ico from './Ico.jsx';
@@ -19,11 +22,12 @@ const FINIS = ['termine', 'refuse', 'annule', 'expire'];
 export default function Duel({ id }) {
   const { etat, moi } = useCompte(), qui = moi?.id, [d, setD] = useState(null), [non, setNon] = useState('');
   const charger = useCallback(() => api.defi(id).then(x => { setD(x); setNon(''); return x; }, e => { setNon(e.message); }), [id]);
-  useEffect(() => { if (qui) charger(); }, [qui, charger]);
+  useEffect(() => { if (qui) charger(); }, [qui, charger]); const st = d?.statut; useEffect(() => { if (st && st !== 'en_cours') relireRecus(true); }, [st]);         // la pastille suit
   if (etat !== 'attente' && !moi) return <Cadre><h1>Un défi t’attend</h1><p className="intro">Connecte-toi pour jouer. Ton ami ne verra que ton pseudo.</p><Connexion className="large" /></Cadre>;
   if (!d) return non ? <Cadre><h1>Défi introuvable</h1><p className="intro">{non}</p><button type="button" className="pan" onClick={charger}>Réessayer</button></Cadre> : <Cadre><p className="charge">On prépare le défi…</p></Cadre>;
   if (d.statut === 'termine') return <Bilan d={d} />;
   if (FINIS.includes(d.statut)) return <Cadre><h1>{{ refuse: 'Invitation refusée', annule: 'Défi annulé', expire: 'Trop tard' }[d.statut]}</h1><p className="intro">{{ refuse: 'Ton ami n’est pas disponible. Propose un autre défi.', annule: 'Il n’y a plus rien à jouer ici.', expire: 'Le délai est passé sans que personne ne joue.' }[d.statut]}</p><Link className="pan" href="/defis">Lancer un autre défi</Link></Cadre>;
+  if (d.statut === 'attente' && d.role === 'invite') return <Cadre><div className="qui"><Portrait moi={d.adversaire} grand /><h1>{d.adversaire.pseudo} te défie</h1></div><p className="intro">{MODES[d.mode][0]} : {regle(d)}</p><Repondre d={d} apres={charger} /></Cadre>;
   if (d.mode === 'direct') return <Direct d={d} charger={charger} />;
   if (d.statut === 'attente') return <Partage d={d} charger={charger} />;
   if (d.moi.fini) return <Attente d={d} charger={charger} />;
@@ -38,7 +42,11 @@ const regle = d => `${d.nb} questions, ${nomThemeDuel(d.theme).toLowerCase()}, 2
 function useRelire(charger, ms) { useEffect(() => { const f = () => document.visibilityState === 'visible' && charger(), h = setInterval(f, ms); document.addEventListener('visibilitychange', f); return () => { clearInterval(h); document.removeEventListener('visibilitychange', f); }; }, [charger, ms]); }
 
 /* ---- L'invitation part, on attend l'accord de l'autre ---- */
-function Inviter({ d }) {
+/* Un ami invité sans lien : il verra le défi en ouvrant N40. On ne sait pas s'il est là, donc on propose de le faire en différé. */
+function EnDiffere({ d }) { const r = useRouter(), [non, setNon] = useState(''), [occupe, setOccupe] = useState(false); return d.mode === 'direct' && d.role === 'hote' && d.adversaire?.ami_id ? <><button type="button" className="pan blanc large" disabled={occupe} onClick={async () => { setOccupe(true); setNon(''); try { await api.annuler(d.id); await defier(r, { mode: 'differe', nb: d.nb, theme: d.theme, ami: d.adversaire.ami_id }); } catch (e) { setNon(e.message); setOccupe(false); } }}>Le faire chacun son tour</button><p role="alert" className="petit">{non}</p></> : null; }
+function Inviter({ d }) { return d.sans_lien ? <InviterAmi d={d} /> : <InviterLien d={d} />; }
+function InviterAmi({ d }) { const x = d.adversaire?.pseudo ?? 'Ton ami'; return <><div className="qui"><Portrait moi={d.adversaire ?? { pseudo: x }} grand /><h1>Défi envoyé à {x}</h1></div><p className="intro">{MODES[d.mode][0]} : {regle(d)} {x} le verra en ouvrant N40.</p><p className="attend" role="status"><i aria-hidden="true" />On attend sa réponse…</p><EnDiffere d={d} /></>; }
+function InviterLien({ d }) {
   const [dit, setDit] = useState(''), [url, setUrl] = useState(''); useEffect(() => setUrl(d.code ? lienDefi(d.code) : ''), [d.code]);
   const texte = d.mode === 'direct' ? 'Je te défie en direct au code de la route. Accepte ici :' : 'Je te défie au code de la route, tu as 7 jours. Accepte ici :';
   const envoyer = async () => { try { if (navigator.share) return await navigator.share({ text: texte, url }); } catch (e) { if (e?.name === 'AbortError') return; } try { await navigator.clipboard.writeText(`${texte} ${url}`); setDit('Lien copié. Colle-le dans ton message.'); } catch { setDit('Copie l’adresse ci-dessus.'); } };
@@ -115,7 +123,7 @@ function Direct({ d, charger }) {
   if (s.phase === 'invitation') return <Cadre>{panne}<Inviter d={d} /><Annuler d={d} charger={charger} /></Cadre>;
   if (s.phase === 'salle') return <Cadre>{panne}<h1>{x} a accepté</h1><p className="intro">{regle(d)} Le départ se fait quand vous êtes prêts tous les deux.</p>
     <ul className="salle">{[[s.moi, true], [s.autre, false]].map(([j, m]) => <li key={m} className={j?.pret ? 'pret' : ''}><b>{m ? 'Toi' : x}</b><span>{j?.pret ? 'Prêt' : j?.present ? 'Dans la salle' : 'Pas encore là'}</span></li>)}</ul>
-    <button type="button" className="pan large" disabled={s.moi.pret || !relie} onClick={() => partie.current.pret()}>{s.moi.pret ? `On attend ${x}…` : 'Je suis prêt'}</button><p role="alert">{non}</p></Cadre>;
+    <button type="button" className="pan large" disabled={s.moi.pret || !relie} onClick={() => partie.current.pret()}>{s.moi.pret ? `On attend ${x}…` : 'Je suis prêt'}</button>{!s.autre?.present && <EnDiffere d={d} />}<p role="alert">{non}</p></Cadre>;
   if (s.phase === 'decompte') return <Cadre quitter={() => setSort(true)}><p className="depart-compte" role="status"><Rebours fin={s.fin} nu /></p><p className="centre intro">Première question…</p></Cadre>;
   if (s.phase === 'fin') return <Cadre><p className="charge">On compte les points…</p></Cadre>;
   const corr = s.phase === 'correction' ? s.correction : null;
@@ -135,11 +143,11 @@ function Bilan({ d }) {
   useEffect(() => { let la = true; api.detail(d.id).then(q => la && setL(q), () => la && setL([])); return () => { la = false; }; }, [d.id]);
   const titre = { gagne: 'Tu as gagné', perdu: `${x} a gagné`, egalite: 'Égalité', sans_vainqueur: 'Pas de vainqueur' }[d.issue];
   const dit = d.motif === 'abandon' ? d.issue === 'gagne' ? `${x} a abandonné.` : 'La partie s’est arrêtée avant la fin.' : d.motif === 'delai' ? d.issue === 'gagne' ? `${x} n’a pas joué à temps.` : 'Le délai est passé.' : d.issue === 'gagne' ? 'Belle conduite.' : d.issue === 'perdu' ? 'Regarde tes erreurs, puis demande la revanche.' : 'Il faut une revanche.';
-  const revanche = async () => { setOccupe(true); try { await creer(r, { mode: d.mode, nb: d.nb, theme: d.theme }); } catch (e) { setNon(e.message); setOccupe(false); } };
+  const revanche = async () => { setOccupe(true); try { await defier(r, { mode: d.mode, nb: d.nb, theme: d.theme, ...(d.adversaire?.ami_id ? { ami: d.adversaire.ami_id } : {}) }); } catch (e) { setNon(e.message); setOccupe(false); } };
   return <><Barre /><div className="page"><div className="titre avec-insigne"><Insigne n="duel" /><h1>{titre}</h1></div><div className="resultat">
     <div><div className={'note' + (d.issue === 'perdu' ? ' rate' : '')}><ul className="scores"><li><span>Toi</span><b>{d.moi.score ?? 0}</b></li><li><b>{d.autre.score ?? 0}</b><span>{x}</span></li></ul><p>{dit}</p></div>
       <div className="actions"><button type="button" className="pan large" disabled={occupe} onClick={revanche}>Demander la revanche <Ico n="fleche" /></button><Link className="pan blanc large" href="/defis">Retour aux défis</Link></div><p role="alert" className="petit">{non}</p></div>
-    <div><h2>Question par question</h2>{!L ? <p className="charge">On sort les réponses…</p> : !L.length ? <p className="intro">Le détail n’est plus disponible.</p> : <div className="plis">{L.map((o, i) => <Pli key={i} o={o} x={x} />)}</div>}</div></div></div></>;
+    <div><h2>Question par question</h2>{!L ? <p className="charge">On sort les réponses…</p> : !L.length ? <p className="intro">Le détail des réponses est gardé 90 jours, il n’est plus disponible.</p> : <div className="plis">{L.map((o, i) => <Pli key={i} o={o} x={x} />)}</div>}</div></div></div></>;
 }
 const Point = ({ j }) => <i className={'pt ' + (!j?.choix?.length ? 'vide' : j.juste ? 'v' : 'f')} />;
 function Pli({ o: { question: q, correction: c, moi, autre }, x }) {

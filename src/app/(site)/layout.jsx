@@ -1,2 +1,3 @@
+import DefiRecu from '../../composants/DefiRecu.jsx';
 import Entete from '../../composants/Entete.jsx';
-export default function Site({ children }) { return <><a className="saut" href="#vue">Aller au contenu</a><Entete /><main id="vue" tabIndex={-1}>{children}</main></>; }
+export default function Site({ children }) { return <><a className="saut" href="#vue">Aller au contenu</a><Entete /><main id="vue" tabIndex={-1}>{children}</main><DefiRecu /></>; }
