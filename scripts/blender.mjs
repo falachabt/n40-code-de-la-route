@@ -21,7 +21,15 @@ const REFUSEES = {
   campNuit: ['8afe8aa5', 'les feux de route doivent éclairer loin'],
   rueBus: ['57328e84', 'le clignotant gauche du bus doit se voir allumé, lui seul'],
   rueBusDesc: ['cf67966d', 'les passagers qui descendent sont cachés'],
-  rueVoieBus: ['aa00b8e9', 'l’inscription BUS manque sur la voie']
+  rueVoieBus: ['aa00b8e9', 'l’inscription BUS manque sur la voie'],
+  agentPasse: ['1a89e877', 'l’agent doit faire signe de passer'],
+  campCote: ['d39895fe', 'la ligne continue manque dans la côte'],
+  campNuitPieton: ['cc901869', 'le piéton en sombre porte un jean clair'],
+  campBrouil: ['05c55b72', 'feux arrière de la voiture éteints dans le brouillard'],
+  campFlaque: ['8911a7a5', 'feux arrière de la voiture éteints sous la pluie'],
+  autoBAU: ['82739556', 'feux de détresse invisibles'],
+  recharge: ['ae44bdcc', 'le câble manque entre la borne et la voiture'],
+  statCote: ['00078e23', 'voitures de gauche mal inclinées']
 };
 
 if (QUOI !== 'moteur') images(); if (QUOI !== 'images') moteur();

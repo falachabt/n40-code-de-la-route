@@ -10,6 +10,7 @@ import { chargerBanque } from './usage.js';
 import { nomTheme, verifierBadges } from './avancement.js';
 import { codeAmi, GRAINES } from './code.js';
 import { tirer } from './mesure.js';
+import { composition, NB_EXAMENS } from './examens.js';
 
 /* serie = { type, titre, ids, mode: 'corrige' | 'examen' | 'mort', graine, i, rep, t0, plus, retour } */
 
@@ -28,7 +29,7 @@ const FABRIQUES = {
   serie: (B, { t = null, n = 10 }) => ({ titre: t ? nomTheme(t) : 'Série mélangée', ids: choisir(B, t ? B.deTheme(t) : B.TOUTES, n), plus: { t } }),
   panneaux: (B, { codes }) => ({ titre: 'Reconnaître les panneaux', ids: choisir(B, codes.map(c => B.question('P' + c)), 10), plus: { codes } }),
   revoir: B => { const L = aRevoir(B); return L.length ? { titre: 'Mes erreurs et révisions', ids: B.melange(L).sort((a, b) => E.rate(b.id) - E.rate(a.id)).slice(0, 15).map(q => q.id), plus: {} } : null; },
-  examen: (B, { n = 13 + hasard(1e6) }) => ({ titre: n <= 12 ? `Examen blanc ${n}` : 'Examen blanc surprise', ids: B.examen(n), mode: 'examen', plus: { n } }),
+  examen: (B, { n = NB_EXAMENS + 1 + hasard(1e6) }) => ({ titre: n <= NB_EXAMENS ? `Examen blanc ${n}` : 'Examen blanc surprise', ids: B.examen(n), mode: 'examen', plus: { n } }),
   mesure: (B, { id, ids }) => { const m = E.etat.mesure[id]; if (!m?.t) return null; return { titre: ids ? `Mes ratées, ${m.n}` : m.n, ids: ids ? B.melange(ids) : tirer(B, m.t, m.nb), mode: 'examen', plus: { id, chrono: m.c, ...(ids ? { rat: 1 } : {}) } }; },
   jour: B => ({ titre: 'Défi du jour', ids: dixDe(B, B.graineDe('jour' + E.jourDe())), graine: 1, plus: {} }),
   faute: (B, { id } = {}) => id ? { titre: `Sans faute à ${ETAPES.find(e => e.id === defi(id).etape).ville}`, mode: 'mort', ...(({ ids, paliers }) => ({ ids, plus: { id, paliers } }))(serieFaute(B, defi(id))) } : ({ titre: 'Sans faute', ids: B.melange(B.TOUTES).map(q => q.id), mode: 'mort', plus: {} }),
@@ -45,13 +46,13 @@ export async function lancer(routeur, type, args = {}) {
 }
 
 export const bonnes = s => Object.values(s.rep).filter(r => r[1]).length;
-export function parTheme(B, rep) { const T = {}; for (const id in rep) { const t = B.question(id).t; (T[t] ??= [0, 0])[1]++; T[t][0] += rep[id][1]; } return T; }
+export function parTheme(B, rep) { const T = {}; for (const id in rep) { const t = B.question(id)?.t; if (t) (T[t] ??= [0, 0])[1]++, T[t][0] += rep[id][1]; } return T; }
 
 /* Fin d'une série : enregistre, et décrit le résultat. L'action principale est { type, args } ou { lien }. */
 export function conclure(B, s) {
   const ok = s.type === 'chrono' ? s.bons : bonnes(s), n = Object.keys(s.rep).length, p = Math.round(100 * ok / Math.max(1, s.ids.length)), th = parTheme(B, s.rep);
   const R = { type: s.type, titre: s.titre, ok, n: s.ids.length, note: `${ok} / ${s.ids.length}`, bon: p >= 80, phrase: '', rep: s.rep, th, bouton: 'Refaire une série', action: { type: 'serie' } };
-  if (n) E.finSession({ type: s.type, titre: s.titre, ok, n: s.ids.length, th, duree: s.duree, ...(s.type === 'mesure' ? { mes: s.plus.id, ...(s.plus.rat ? { rat: 1 } : {}) } : {}) });
+  if (n) E.finSession({ type: s.type, titre: s.titre, ok, n: s.ids.length, th, duree: s.duree, ...(s.type === 'examen' && s.plus.n <= NB_EXAMENS ? { c: composition(s.ids) } : {}), ...(s.type === 'mesure' ? { mes: s.plus.id, ...(s.plus.rat ? { rat: 1 } : {}) } : {}) });
   const encore = (type, args) => ({ type, args }), record = cle => { const r = E.record(cle, ok); return r ? ' Nouveau record.' : ` Record : ${E.etat.rec[cle] ?? 0}.`; };
   const reprendre = () => { const S = suivant(E.etat); return !S ? ['Retour à la route', { lien: '/route' }] : S.type === 'lecon' ? ['Leçon suivante', { lien: lienLecon(S.id) }] : S.type === 'halte' ? ['Halte panneaux', encore('halte', { id: S.id })] : ['Passer le péage', encore('peage', { id: S.id })]; };
   // Un défi posé sur la route : son record à lui, et ses propres phrases.

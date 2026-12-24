@@ -205,7 +205,7 @@ export function pieton(c = 'orange', o = {}) {
   if (!outil.vide()) g.add(outil.maille(mv.mat));
   // Agent qui règle la circulation : A arrête (bras à l'horizontale), P fait signe de passer.
   if (o.agent === 'A') for (const [i, s] of [[0, -1], [1, 1]]) { B[i][0].rotation.set(0, 0, s * 1.52); B[i][1].rotation.set(0, 0, 0); }
-  if (o.agent === 'P') { B[0][0].rotation.set(.1, 0, -.12); B[1][0].rotation.set(0, 0, 1.5); B[1][1].rotation.set(0, 0, .95); }
+  if (o.agent === 'P') { B[0][0].rotation.set(.1, 0, -.12); B[1][0].rotation.set(1.15, 0, .5); B[1][1].rotation.set(1.35, 0, 0); }
   if (o.bras === 'G') { B[0][0].rotation.set(0, 0, -1.5); B[0][1].rotation.set(0, 0, 0); }
   if (o.main) { B[1][0].rotation.set(2.6, 0, .1); B[1][1].rotation.set(.2, 0, 0); }
   if (o.enfant) g.scale.setScalar(o.enfant === 2 ? .74 : .66);

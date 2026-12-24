@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { NB_EXAMENS } from '../../lib/examens.js';
 import { meta, Donnees, SITE } from '../../lib/seo.jsx';
 import { ARRIVEE, LECONS } from '../../moteur/data/cours.js';
 import { lienPanneau } from '../../lib/adresses.js';
@@ -44,7 +45,7 @@ export default function Page() {
     <section className="v-bloc"><div className="v-titre"><h2>Les 10 thèmes de l’examen</h2><p>{LECONS.length} leçons courtes, chacune suivie de 5 questions. Une ville par thème.</p></div>
       <ul className="v-villes">{etapes().map(e => <li key={e.id}><Link href={e.lien}><span><b>{e.titre}</b><small>{e.ville}, {e.n} leçons</small></span><Ico n="chevron" /></Link></li>)}</ul></section>
     <section className="v-bloc"><div className="v-titre"><h2>{COMPTE.panneaux} panneaux à reconnaître</h2><p>Touche celui que tu ne connais pas.</p></div><Mur panneaux={panneaux} total={COMPTE.panneaux} /></section>
-    <section className="v-bloc v-exam"><div><h2>12 examens blancs</h2><p>40 questions, 20 secondes chacune, la correction à la fin. Il faut 35 bonnes réponses, comme le jour J.</p><p className="v-petit"><Link href="/examen-blanc-code-de-la-route">Comment est fait un examen blanc</Link></p></div><Examens /></section>
+    <section className="v-bloc v-exam"><div><h2>{NB_EXAMENS} examens blancs</h2><p>40 questions, 20 secondes chacune, la correction à la fin. Il faut 35 bonnes réponses, comme le jour J.</p><p className="v-petit"><Link href="/examen-blanc-code-de-la-route">Comment est fait un examen blanc</Link></p></div><Examens /></section>
     <section className="v-bloc v-fin"><h2>Prends la route</h2><p>Première étape&nbsp;: Strasbourg, lire les panneaux.</p><div className="rang"><Partir /><Link className="v-lien" href="/passer-le-code-de-la-route">Comment passer le code</Link></div></section>
   </>;
 }

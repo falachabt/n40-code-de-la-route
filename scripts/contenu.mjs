@@ -65,6 +65,20 @@ const ecrans = Object.fromEntries(ECRANS.map(f => [f, court(lire('js/' + f))]));
 writeFileSync(join(DEST, 'version.json'), JSON.stringify({ panneaux: court(brut), ecrans }, null, 1) + '\n');
 if (existsSync(join(SRC, 'LISEZMOI.md'))) { mkdirSync(join(ICI, 'docs'), { recursive: true }); copyFileSync(join(SRC, 'LISEZMOI.md'), join(ICI, 'docs/CONTENU.md')); }
 
+/* Chiffres lus dans la banque, pour les écrans qui ne la chargent pas. */
+const B = await import(join(DEST, 'js/banque.js')), NB = B.NB_EXAMENS ?? 12;
+// Sans faute d'une ville : le nombre de questions du thème est écrit dans defis.js, il suit la banque.
+const DEFIS = join(DEST, 'data/defis.js'), defis = readFileSync(DEFIS, 'utf8').replace(/(FAUTES = )(\[\[.*?\]\])/, (_, d, L) => d + '[' + [...L.matchAll(/'(\w)', (\d+)/g)].map(([, t]) => `['${t}', ${B.ECRITES.filter(q => q.t === t).length}]`).join(', ') + ']'); writeFileSync(DEFIS, defis);
+for (let n = 1; n <= NB; n++) { const L = B.examen(n); if (L.length !== 40 || new Set(L).size !== 40 || L.some(id => !B.question(id))) throw new Error(`examen ${n} : ${L.length} questions, ${new Set(L).size} différentes`); }
+writeFileSync(join(ICI, 'src/lib/chiffres.json'), JSON.stringify({ examens: NB }) + '\n');
+
+/* Voix : une question dont l'énoncé ou une réponse a changé perd son enregistrement, la voix de l'appareil la lit en entier.
+   scripts/voix-textes.json garde l'empreinte de ce qui a été enregistré ; à compléter avec chaque nouvel enregistrement. */
+const VOIX = join(ICI, 'src/lib/voix.json'), voix = JSON.parse(readFileSync(VOIX)), DITS = join(ICI, 'scripts/voix-textes.json'), dit = q => court(JSON.stringify([q.q, q.a]));
+const dits = existsSync(DITS) ? JSON.parse(readFileSync(DITS)) : Object.fromEntries(voix.ids.map(id => [id, dit(B.question(id))])); if (!existsSync(DITS)) writeFileSync(DITS, JSON.stringify(dits, null, 0) + '\n');
+voix.ids = Object.keys(dits).filter(id => B.question(id) && dit(B.question(id)) === dits[id]); writeFileSync(VOIX, JSON.stringify(voix) + '\n');
+console.log(`${B.TOUTES.length} questions, ${NB} examens, ${voix.ids.length} lues par la voix enregistrée sur ${Object.keys(dits).length}.`);
+
 const change = Object.keys(ecrans).filter(f => ancien.ecrans && ancien.ecrans[f] !== ecrans[f]);
 console.log(`${Object.keys(P).length} panneaux, géométrie : ${[...pur].join(', ')}.`);
 if (change.length) console.warn(`À REPORTER dans les écrans React, modifiés à la source : ${change.join(', ')}`);
