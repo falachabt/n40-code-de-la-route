@@ -12,18 +12,14 @@ if (!SRC || !existsSync(SRC)) { console.error('Indique le dossier livré : node 
 const sortie = JSON.parse(readFileSync(LISTE, 'utf8')), poids = L => (L.reduce((n, f) => n + statSync(f).size, 0) / 1e6).toFixed(1) + ' Mo';
 
 // Images refusées après relecture : la scène garde sa 3D tant que l'image n'a pas changé d'empreinte.
-const REFUSEES = {
-  deviation: ['a19dddfe', 'le clignotant droit au tableau de bord donne la réponse']
-};
+const REFUSEES = {};
 
 // Vues d'en haut refusées : ce que la question demande n'y est pas. « Voir d'en haut » passe alors par la 3D.
-const SANS_HAUT = { autoMotoFile: ['a00cd53e', 'la moto entre les files n’y est pas'], campRetroColle: ['a2cbed62', 'la voiture qui colle est coupée'] };
+const SANS_HAUT = {};
 // Dessins refusés : le schéma reste.
 const DESSINS_REFUSES = {
-  'f:bebe': ['c7c1c9dd', 'le bébé a la tête plus basse que les pieds'],
-  'f:ceinture': ['6ab0f38f', 'la sangle basse passe sur le ventre, elle doit être sur le bassin'],
-  'f:siege': ['00c6f6bf', 'bras presque tendus, pieds loin des pédales, ceinture qui traverse le pull'],
-  'f:pneu': ['85a80a4d', 'les témoins d’usure ne se voient pas']
+  'f:siege': ['cf5e9b7f', 'la ceinture disparaît dans l’épaule'],
+  'f:pneu': ['69e97b07', 'les témoins d’usure ne se voient pas']
 };
 
 if (QUOI !== 'moteur') { images(); dessins(); } if (QUOI !== 'images') moteur();

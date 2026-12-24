@@ -6,7 +6,7 @@ const sortie = (b, mv) => { const h = neg(DIR[b]), s = mv === 'D' ? droite(h) : 
 const doux = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MODELE = { voiture: ['voiture', 'citadine'], utilitaire: ['voiture', 'fourgon'], camion: ['engin', 'camion'], bus: ['engin', 'bus'], moto: ['engin', 'moto'] };
-export const DECORS = ['decor-xville1']; const PANNEAUX = { AB2: 0, AB3a: 1, AB4: 2 };
+export const DECORS = ['decor-xville1', 'decor-xville2']; const PANNEAUX = { AB2: 0, AB3a: 1, AB4: 2 };
 
 // Une scène que ce moteur sait montrer ? Sinon, garder la 3D d'origine.
 export function gere(sp) { return !!sp && sp.r === 'x' && (sp.env ?? 'ville') === 'ville' && !sp.w && !sp.pp && !sp.no && !sp.fp && !sp.tramv && !sp.garage && !sp.o && (sp.v ?? []).every(v => MODELE[v[0]] && DIR[v[2]]) && (sp.sg ?? []).every(s => s[0] in PANNEAUX && DIR[s[1]]) && Object.values(sp.fx ?? {}).every(e => ['rouge', 'vert'].includes(e)); }
