@@ -3,7 +3,7 @@ export const TRAJETS = [
   { id: 'ville', t: 'Premier tour de ville', d: 'Priorité à droite, sens unique, feux, stop et giratoire.', m: '3 min', dep: ['W1+', 22], et: ['N1+', 'F+', 'A1-', 'C1S-', 'S1+', 'C2S+', 'A3+', 'N3-', 'N2-'], fin: 34, heure: 'jour', meteo: 'sec', ia: 13, gens: 10 },
   { id: 'ecole', t: 'La sortie de l’école', d: 'Zone 30, piétons partout, passages à surveiller.', m: '2 min', dep: ['A0+', 40], et: ['C1S-', 'S1+', 'C2S+', 'A2-', 'A1-', 'C1S-', 'S1+'], fin: 60, heure: 'jour', meteo: 'sec', ia: 9, gens: 16, ecole: 1 },
   { id: 'autoroute', t: 'L’autoroute', d: 'S’insérer, garder ses distances, dépasser, sortir.', m: '4 min', dep: ['A3+', 34], et: ['K+', 'AR', 'K-'], fin: 120, heure: 'jour', meteo: 'sec', ia: 10, gens: 6 },
-  { id: 'neige', t: 'Il neige', d: 'Tout en douceur : le freinage est trois fois plus long.', m: '3 min', dep: ['K-', 70], et: ['S2-', 'S1-', 'C1S+', 'A0-'], fin: 60, heure: 'jour', meteo: 'neige', ia: 9, gens: 7 },
+  { id: 'neige', t: 'Il neige', d: 'Tout en douceur : le freinage est trois fois plus long.', m: '3 min', dep: ['A3+', 8], et: ['S2-', 'S1-', 'C1S+', 'A0-'], fin: 60, heure: 'jour', meteo: 'neige', ia: 9, gens: 7 },
   { id: 'soiree', t: 'La soirée au bar', d: 'Tu y vas en voiture. Comment tu rentres, c’est toi qui vois.', m: '4 min', dep: ['S2-', 60], et: ['C2S+', 'C2N+', 'N2-', 'N1-', 'C1N-'], fin: 38, heure: 'nuit', meteo: 'sec', ia: 9, gens: 8, bar: 1 }
 ];
 export const RETOUR = { dep: ['C1N-', 38], et: ['C1S-', 'W0-'], fin: 90 };

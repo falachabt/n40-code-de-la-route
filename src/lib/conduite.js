@@ -3,7 +3,7 @@ import INDEX from '../conduite/index.json';
 import { SLUG_LECON } from './adresses.js';
 export const MODULES = INDEX.modules, MODULES_PRETS = MODULES.filter(m => m.situations.some(s => s.pret)), MODULES_BIENTOT = MODULES.filter(m => !MODULES_PRETS.includes(m));
 export const SITUATIONS = MODULES.flatMap(m => m.situations.map(s => ({ ...s, module: m.id }))), PRETES = SITUATIONS.filter(s => s.pret);
-export const FACONS = { code: ['Code', 'Boîte automatique. Tu t’occupes des règles.'], geste: ['Conduite', 'Boîte manuelle. Embrayage, vitesses, sans calcul de points.'], mixte: ['Les deux', 'Boîte manuelle, et les règles en plus.'] };
+export const FACONS = { code: ['Code', 'Boîte automatique. Tu t’occupes des règles.'], geste: ['Conduite', 'Boîte manuelle. Embrayage, vitesses, sans calcul de points.'], mixte: ['Mixte', 'Boîte manuelle, et les règles en plus.'] };
 export const trouver = id => SITUATIONS.find(s => s.id === id), module = id => MODULES.find(m => m.id === id);
 export const lienModule = id => '/conduire/' + id;
 /* La façon choisie si la situation l'accepte, sinon celle que le programme conseille. */

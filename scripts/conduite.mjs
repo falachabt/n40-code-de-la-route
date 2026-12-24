@@ -38,5 +38,6 @@ for (const f of tous(A)) { const n = relative(A, f); if (SANS.has(n)) continue; 
 // Les fichiers.
 const D = ['m', 'monde'].flatMap(d => tous(join(JEU, 'public', d))).concat(tous(join(JEU, 'public')).filter(f => f.endsWith('.woff2'))).sort(), e = createHash('sha256'); for (const f of D) e.update(relative(JEU, f)).update(readFileSync(f)); const v = e.digest('hex').slice(0, 10);
 rmSync(PUB, { recursive: true, force: true }); for (const f of D) { const vers = join(PUB, v, relative(join(JEU, 'public'), f)); mkdirSync(dirname(vers), { recursive: true }); cpSync(f, vers); }
+writeFileSync(join(PUB, v, 'programme.json'), '{"modules":[]}\n');          // l'accueil du jeu ne répète pas les modules : le site les montre déjà
 writeFileSync(join(SRC, 'version.json'), JSON.stringify({ base: `/conduite/${v}/` }) + '\n');
 console.log(`Jeu posé : ${D.length} fichiers, ${(D.reduce((n, f) => n + statSync(f).size, 0) / 1e6).toFixed(1)} Mo, /conduite/${v}/`);

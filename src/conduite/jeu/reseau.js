@@ -17,8 +17,8 @@ export class Reseau {
     const r = plan.ar; this.ar = { ...r, entree: new Fil(r.entree, { id: 'entree' }), sortie: new Fil(r.sortie, { id: 'sortie' }) };
   }
   // 0 rouge, 1 jaune, 2 vert ; cycle de 40 s
-  feu(n, e) { const t = this.t % 40, nord = e[0] === 'C'; const u = nord ? (t + 20) % 40 : t; return u < 15 ? 2 : u < 18 ? 1 : 0; }
-  regime(v) { const n = this.noeuds[v.vers]; if (n.reg === 'gir') return 'gir'; if (n.reg === 'feu') return 'feu'; if (n.reg === 'droite') return 'droite'; return n.cede.includes(v.e) ? n.reg === 'stop' ? 'stop' : 'cede' : 'prio'; }
+  feu(n, e) { const pa = this.panne?.[n]; if (pa) return pa === 'panne' ? this.t % 1 < .5 ? 1 : 3 : { rouge: 0, jaune: 1, vert: 2 }[pa] ?? 0; const t = this.t % 40, nord = e[0] === 'C'; const u = nord ? (t + 20) % 40 : t; return u < 15 ? 2 : u < 18 ? 1 : 0; }
+  regime(v) { const n = this.noeuds[v.vers]; if (n.reg === 'gir') return 'gir'; if (n.reg === 'feu') return this.panne?.[v.vers] === 'panne' ? 'droite' : 'feu'; if (n.reg === 'droite') return 'droite'; return n.cede.includes(v.e) ? n.reg === 'stop' ? 'stop' : 'cede' : 'prio'; }
   // a doit-il céder à b ? (deux trajets du même carrefour)
   cede(a, b) {
     if (a === b || a.de === b.de) return false; const c = a.conf.get(b); if (!c) return false; const ra = this.regime(a.entree), rb = this.regime(b.entree);
