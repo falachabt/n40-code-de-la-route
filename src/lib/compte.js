@@ -14,7 +14,7 @@ const lire = c => { try { return localStorage.getItem(c); } catch { return null;
 const DEPART = { etat: 'attente', moi: null, nuage: '', avis: '' };          // etat : attente | invite | connecte
 let S = DEPART; const ecoute = new Set(), poser = o => { S = { ...S, ...o }; ecoute.forEach(f => f()); };
 export const useCompte = () => useSyncExternalStore(f => { ecoute.add(f); return () => ecoute.delete(f); }, () => S, () => DEPART);
-export const oublierAvis = () => poser({ avis: '' });
+export const oublierAvis = () => poser({ avis: '' }), direAvis = avis => poser({ avis });
 
 /* ---- Progression : envoyée 10 s après le dernier changement, et quand la page se cache ---- */
 let attente, course = null, encore = false, interne = false, sale = false, relu = -Infinity;

@@ -1,5 +1,6 @@
 // Métadonnées et données structurées. Une page = un titre, une description et une adresse canonique à elle.
-export const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000');
+// L'adresse du site, écrite ici : les trois adresses du projet (n40code.fr, www et l'ancienne) désignent toutes n40code.fr aux moteurs de recherche.
+export const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL ? 'https://n40code.fr' : 'http://localhost:3000');
 const court = (s, n = 158) => { s = s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const c = s.slice(0, n - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,;:.]$/, '') + '…'; };
 const IMAGE = { url: '/partage.png', width: 1200, height: 630, alt: 'N40, le code de la route' };
 export function meta({ titre, absolu, description, chemin, index = true }) {
