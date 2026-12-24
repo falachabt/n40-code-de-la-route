@@ -12,7 +12,7 @@ if (!SRC || !existsSync(SRC)) { console.error('Indique le dossier livré : node 
 const sortie = JSON.parse(readFileSync(LISTE, 'utf8')), poids = L => (L.reduce((n, f) => n + statSync(f).size, 0) / 1e6).toFixed(1) + ' Mo';
 
 // Images qui ne montrent pas encore ce que la question demande : elles gardent la 3D. À vider quand l'image est refaite.
-const EN_3D = { autoMotoFile: 'la moto entre les files doit se voir dans le rétroviseur' };
+const EN_3D = { autoMotoFile: 'la moto entre les files doit se voir dans le rétroviseur', pnRouge: 'le poteau passe devant le feu rouge et le cache' };
 
 if (QUOI !== 'moteur') images(); if (QUOI !== 'images') moteur();
 writeFileSync(LISTE, JSON.stringify(sortie) + '\n');
