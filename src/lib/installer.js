@@ -1,6 +1,6 @@
 // Mettre N40 sur l'écran d'accueil. Android : le navigateur ouvre son installation sur notre bouton. iPhone : aucun site ne peut la lancer, on montre les gestes.
 import { useSyncExternalStore } from 'react';
-import { aLAncienne } from './demenagement.js';
+import { ailleurs } from './demenagement.js';
 const CLE = 'n40-installer', JOUR = 864e5;
 const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) ?? {}; } catch { return {}; } }, ecrire = o => { try { localStorage.setItem(CLE, JSON.stringify({ ...lire(), ...o })); } catch { /* sans stockage, on proposera peut-être deux fois */ } };
 
@@ -31,7 +31,7 @@ export async function suivreInstallation() {
 /* Quand proposer : trois séries finies, ou un deuxième jour. Refusé : on attend 14 jours, puis 60, puis plus jamais. Le profil garde l'accès. */
 const PATIENCE = [0, 14, 60];
 export function aProposer(etat, app = appareil()) {
-  if (aLAncienne() || !S.pret || S.installee || app.dans || app.sys === 'ordi') return false;
+  if (ailleurs() || !S.pret || S.installee || app.dans || app.sys === 'ordi') return false;
   if (!S.demande && app.sys === 'android' && ['chrome', 'edge'].includes(app.nav)) return false;        // ces navigateurs le disent quand c'est possible : sinon, elle y est sans doute déjà
   const { non = 0, t = 0, ok } = lire(); if (ok || non >= PATIENCE.length || Date.now() - t < PATIENCE[non] * JOUR) return false;
   return etat.sess.length >= 3 || (etat.sess.length >= 1 && Object.keys(etat.jours).length >= 2);

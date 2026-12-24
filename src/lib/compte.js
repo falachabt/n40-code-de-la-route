@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { clientN40 } from './client-api.js';
 import * as E from './etat.js';
+import { ailleurs } from './demenagement.js';
 import { enApplication } from './installer.js';
 
 export const COMPTES = process.env.COMPTES === '1';
@@ -37,6 +38,7 @@ function redevenirInvite(avis = '') { relu = -Infinity; ecrire(DRAPEAU, null); p
 let parti = false;
 export async function demarrerCompte() {
   if (!COMPTES || parti) return; parti = true;
+  if (ailleurs()) return poser({ etat: 'invite' });                  // le serveur refuserait : on joue en invité, et la connexion mène à n40code.fr
   E.abonner(() => { if (interne || !S.moi) return; sale = true; clearTimeout(attente); attente = setTimeout(() => synchroniser(), 10_000); });
   addEventListener('online', () => { if (sale) synchroniser(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sale) synchroniser(true); });

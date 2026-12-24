@@ -1,16 +1,17 @@
 // N40 a changé d'adresse. La progression d'un invité vit dans le navigateur, adresse par adresse : une simple redirection la laisserait derrière.
 // Ici, l'ancienne adresse la fait suivre, après le # (cette partie ne part jamais au serveur). La nouvelle l'ajoute à la sienne, sans rien effacer. L'ancienne garde sa copie.
 import * as E from './etat.js';
-export const ANCIENNE = 'https://n40-code.vercel.app', NOUVELLE = 'https://n40code.fr';
+export const ANCIENNE = 'https://n40-code.vercel.app', WWW = 'https://www.n40code.fr', NOUVELLE = 'https://n40code.fr';
 const MARQUE = '#n40=', MAX = 2e6;
-export const aLAncienne = () => typeof location !== 'undefined' && location.origin === ANCIENNE;
+// Le serveur n'accepte que n40code.fr : à toute autre adresse du site, la connexion et les défis à deux échoueraient.
+export const ailleurs = () => typeof location !== 'undefined' && (location.origin === WWW || /\.vercel\.app$/.test(location.hostname));
 
 const passer = async (octets, flux) => new Uint8Array(await new Response(new Blob([octets]).stream().pipeThrough(flux)).arrayBuffer());
 async function plier(o) { const u = await passer(new TextEncoder().encode(JSON.stringify(o)), new CompressionStream('deflate-raw')); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 async function deplier(t) { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return JSON.parse(new TextDecoder().decode(await passer(Uint8Array.from(s, c => c.charCodeAt(0)), new DecompressionStream('deflate-raw')))); }
 const nonVide = e => Object.keys(e.q).length > 0 || e.sess.length > 0 || Object.keys(e.lecons).length > 0;
 
-/* ---- À l'ancienne adresse ---- */
+/* ---- À une autre adresse ---- */
 // La nouvelle répond-elle, d'ici ? Sinon on ne propose rien : mieux vaut rester que tomber sur une page morte.
 export async function nouvelleOuverte() { try { return (await fetch(NOUVELLE + '/version', { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(6000) })).ok; } catch { return false; } }
 /* L'adresse de la même page là-bas, avec la progression. suit : elle part avec. reste : elle n'a pas pu être jointe (vieux navigateur). */
@@ -41,7 +42,7 @@ export async function lireArrivee() {
   if (t.length > MAX) return null;
   try { const o = await deplier(t), e = propre(o?.e); if (!e || !nonVide(e)) return null; arrivee = { e, s: serieLisible(o.s) ? o.s : null }; } catch { return null; }
   let d = ''; try { d = new URL(document.referrer).origin; } catch { /* rien : on demandera */ }
-  return { direct: d === ANCIENNE };
+  return { direct: d === ANCIENNE || d === WWW };
 }
 export function reprendre() {
   if (!arrivee) return false; const { e, s } = arrivee; arrivee = null;

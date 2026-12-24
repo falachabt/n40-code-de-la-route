@@ -14,7 +14,7 @@ const ERREURS = {
   requete_invalide: [400, 'Cette demande n’est pas valable.'],
   pseudo_invalide: [400, 'Choisis un pseudo de 2 à 20 caractères : lettres, chiffres, espace, tiret, apostrophe ou point.'],
   non_connecte: [401, 'Connecte-toi pour continuer.'],
-  origine_refusee: [403, 'Cette demande ne vient pas du site.'],
+  origine_refusee: [403, 'Ouvre n40code.fr pour te connecter et jouer à deux.'],
   pas_ami: [403, 'Vous n’êtes pas amis. Envoie-lui un lien.'],
   google_requis: [403, 'À faire depuis l’appareil connecté avec Google.'],
   ticket_refuse: [403, 'Ce lien de connexion au direct n’est plus valable.'],
