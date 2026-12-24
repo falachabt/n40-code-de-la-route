@@ -13,23 +13,7 @@ const sortie = JSON.parse(readFileSync(LISTE, 'utf8')), poids = L => (L.reduce((
 
 // Images refusées après relecture : la scène garde sa 3D tant que l'image n'a pas changé d'empreinte.
 const REFUSEES = {
-  auto: ['3ae8f35a', 'le compteur à 130 donne la réponse'],
-  rue: ['291de827', 'le compteur à 50 donne la réponse'],
-  autoMotoFile: ['3b312749', 'la moto entre les files doit se voir dans le rétroviseur'],
-  pnRouge: ['e28caf3e', 'le poteau passe devant le feu rouge et le cache'],
-  camp: ['1c92a279', 'le compteur à 80 donne la réponse'],
-  campNuit: ['8afe8aa5', 'les feux de route doivent éclairer loin'],
-  rueBus: ['57328e84', 'le clignotant gauche du bus doit se voir allumé, lui seul'],
-  rueBusDesc: ['cf67966d', 'les passagers qui descendent sont cachés'],
-  rueVoieBus: ['aa00b8e9', 'l’inscription BUS manque sur la voie'],
-  agentPasse: ['1a89e877', 'l’agent doit faire signe de passer'],
-  campCote: ['d39895fe', 'la ligne continue manque dans la côte'],
-  campNuitPieton: ['cc901869', 'le piéton en sombre porte un jean clair'],
-  campBrouil: ['05c55b72', 'feux arrière de la voiture éteints dans le brouillard'],
-  campFlaque: ['8911a7a5', 'feux arrière de la voiture éteints sous la pluie'],
-  autoBAU: ['82739556', 'feux de détresse invisibles'],
-  recharge: ['ae44bdcc', 'le câble manque entre la borne et la voiture'],
-  statCote: ['00078e23', 'voitures de gauche mal inclinées']
+  deviation: ['a19dddfe', 'le clignotant droit au tableau de bord donne la réponse']
 };
 
 // Vues d'en haut refusées : ce que la question demande n'y est pas. « Voir d'en haut » passe alors par la 3D.

@@ -84,7 +84,8 @@ export function voiture(c = 'bleu', o = {}) {
   if (o.A) plaque(g, 'A', .55, .8, D + .035);
   if (o.taxi) m(box(.5, .16, .2), lum(0xffffff), 0, F.toit + .08, 0, g, false);
   if (o.police) { for (const s of [-1, 1]) { m(box(.02, .16, 2.9), mat(0x1c49a8), s * (F.l / 2 + .008), .82 + e, 0, g, false); m(box(.022, .05, 2.9), mat(0xcf1a1f), s * (F.l / 2 + .009), .7 + e, 0, g, false); } m(box(1.2, .02, .5), mat(0x1c49a8), 0, 1.0 + e, -1.35, g, false); }
-  if (o.gyro) gyro(g, F.toit + .1, 0);
+  if (o.gyro) gyro(g, F.toit + .1, 0, 0x1b6bff, o.eteint);
+  if (o.pilote) { gyro(g, F.toit + .1, .35, 0xff9d00); convoi(g, 1.5, .4, F.toit + .36, 0); }
   if (o.coffre) { m(box(.9, .34, 1.9), mat(0x30343b, { roughness: .4 }), 0, F.toit + .3, .35, g); for (const z of [-.2, .9]) m(box(1.2, .05, .06), mat(0x9ea5ad), 0, F.toit + .1, z, g, false); }
   if (o.planche) { for (const z of [-.3, .9]) m(box(1.25, .05, .06), mat(0x9ea5ad), 0, F.toit + .08, z, g, false); for (let i = 0; i < 3; i++) m(box(.2, .06, 4.4), mat([0xc79a5e, 0xb98a4e, 0xd2a86f][i]), -.25 + i * .24, F.toit + .15, 1.55, g); m(box(.62, .28, .03), mat(0xffffff), -.02, F.toit + .1, 3.78, g, false); for (const x of [-.2, 0, .2]) m(box(.09, .28, .035), mat(0xd8161b), x - .02, F.toit + .1, 3.78, g, false).rotation.z = .6; }
   if (o.porte) { const p = new T.Group(); p.position.set(-F.l / 2, 0, -.9); p.rotation.y = -1.05; m(box(.07, .62, 1.12), col, 0, .7, .56, p); m(box(.04, .4, .85), vitre(), 0, 1.2, .6, p, false); g.add(p); }
@@ -95,9 +96,14 @@ function plaque(p, txt, x, y, z) {
   const c = toile(64, 64, k => { k.fillStyle = '#fff'; k.beginPath(); k.arc(32, 32, 31, 0, 7); k.fill(); k.fillStyle = '#d8161b'; k.font = '900 48px Overpass,sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(txt, 32, 35); });
   if (!c) return; const o = m(new T.CircleGeometry(.12, 20), new T.MeshBasicMaterial({ map: c, transparent: true }), x, y, z, p, false); return o;
 }
-function gyro(p, y, z) {
+function gyro(p, y, z, teinte = 0x1b6bff, eteint = 0) {
   m(box(1.15, .05, .26), mat(0x30343b), 0, y - .09, z, p, false);
-  for (const s of [-1, 1]) { const b = m(box(.42, .15, .24), lum(0x1b6bff), s * .34, y, z, p, false); blinks(p).push(b); if (s > 0) b.userData.phase = 1; }
+  for (const s of [-1, 1]) { const b = m(box(.42, .15, .24), eteint ? mat(0x27457f, { roughness: .3 }) : lum(teinte), s * .34, y, z, p, false); if (eteint) continue; blinks(p).push(b); if (s > 0) b.userData.phase = 1; }
+}
+// Panneau jaune des convois exceptionnels, visible de l'avant et de l'arrière
+function convoi(p, l, h, y, z) {
+  const t = toile(512, 128, k => { k.fillStyle = '#f5c518'; k.fillRect(0, 0, 512, 128); k.fillStyle = '#14161a'; k.font = '800 66px Overpass,sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('CONVOI EXCEPTIONNEL', 256, 68, 480); }), f = t ? new T.MeshBasicMaterial({ map: t }) : mat(0xf5c518);
+  m(box(l, h, .05), mat(0xf5c518), 0, y, z, p); for (const s of [-1, 1]) { const q = m(new T.PlaneGeometry(l * .98, h * .94), f, 0, y, z + s * .028, p, false); if (s < 0) q.rotation.y = Math.PI; }
 }
 export function utilitaire(c = 'blanc', o = {}) {
   const g = new T.Group(), col = mat(COULEURS[c] ?? c, { roughness: .36 }), r = .36;
@@ -125,6 +131,12 @@ export function camion(c = 'vert', o = {}) {
   cabine(g, col, -L / 2 - .05);
   if (o.benne) { // camion de collecte : benne grise, trémie et marchepied à l'arrière
     m(box(2.36, 2.3, L - 1.2), col, 0, 2.05, .35, g); m(G('ben')(() => profil([[-1, .9], [-1, 2.6], [-.3, 3.2], [.6, 3.2], [.6, .9]], 2.3, .05)), mat(0xe8ebee), 0, 0, .95 + L / 2 - .3, g); m(box(1.8, 1.1, .1), mat(0x1c1e21), 0, 1.6, .95 + L / 2 + .72, g, false); m(box(2.2, .08, .4), mat(0xf5bd0c), 0, .5, .95 + L / 2 + .9, g, false);
+  } else if (o.convoi) { // plateau surbaissé, pièce plus large que le camion
+    m(box(2.5, .22, L), mat(0x3a3f46), 0, 1.0, .95, g); const t = m(cyl(1.42, 1.42, L - .7, 28), mat(0xdfe3e8, { roughness: .45 }), 0, 2.55, 1.0, g); t.rotation.x = Math.PI / 2; for (const z of [-1.6, 1.8]) { m(box(3.5, .34, .4), mat(0x8a6a3e), 0, 1.28, 1 + z, g); const c = m(new T.TorusGeometry(1.46, .05, 6, 28), mat(0xd8161b), 0, 2.55, 1 + z, g, false); }
+    convoi(g, 2.3, .42, 3.2, -L / 2 - .3); for (const s of [-1, 1]) { const b = m(cyl(.09, .1, .2, 12), lum(0xff9d00), s * 1.0, 3.52, -L / 2 - .3, g, false); blinks(g).push(b); if (s > 0) b.userData.phase = 1; }
+  } else if (o.sel) { // engin de déneigement : trémie à sel, disque d'épandage, lame à l'avant
+    m(G('tremie')(() => profil([[-1, 1.05], [-1.2, 2.7], [1.2, 2.7], [1, 1.05]], 2.2, .05)), col, 0, 0, .95, g).scale.z = L / 2.6; m(box(2.3, .1, L - .3), mat(0x33383f), 0, 2.72, .95, g); m(box(2.3, .5, .05), mat(0xffffff), 0, 1.25, .95 + L / 2 + .05, g, false); for (let i = 0; i < 6; i++) { const b = m(box(.19, .5, .055), mat(0xd8161b), -.96 + i * .385, 1.25, .95 + L / 2 + .05, g, false); b.rotation.z = 0; }
+    m(cyl(.34, .34, .06, 18), mat(0x9ea5ad), 0, .48, .95 + L / 2 + .35, g); m(box(.3, .7, .3), mat(0x4a4f56), 0, .85, .95 + L / 2 + .3, g); const l = m(box(3.3, 1.05, .12), mat(0xf07a13), 0, .55, -L / 2 - 1.75, g); l.rotation.y = .3; for (const s of [-1, 1]) { const b = m(cyl(.11, .12, .24, 12), lum(0xff9d00), s * .95, 2.9, .95 + L / 2 - .25, g, false); blinks(g).push(b); if (s > 0) b.userData.phase = 1; }
   } else {
     m(box(2.46, 2.7, L), o.caisse ? mat(o.caisse, { roughness: .5 }) : col, 0, 2.28, .95, g); m(box(2.5, .1, L + .02), mat(0xd5d9de), 0, .96, .95, g, false); m(box(2.5, .1, L + .02), mat(0xd5d9de), 0, 3.6, .95, g, false);
     m(box(.03, 2.5, .03), mat(0x4a4f56), 0, 2.28, .95 + L / 2 + .01, g, false); for (const s of [-1, 1]) { m(box(.05, 2.4, .04), mat(0xaeb4bb), s * .55, 2.28, .95 + L / 2 + .02, g, false); for (let i = 0; i < 3; i++) m(box(.12, .05, .02), mat(0xd8161b), s * 1.12, 1.2 + i * .95, .95 + L / 2 + .015, g, false); }
@@ -133,6 +145,7 @@ export function camion(c = 'vert', o = {}) {
   for (const s of [-1, 1]) { roue(g, s * 1, -L / 2 + .1, .48, .3); roue(g, s * 1, L / 2 - .5, .48, .34); roue(g, s * 1, L / 2 - 1.45, .48, .34); m(box(.05, .5, L * .4), mat(0x9ea5ad), s * 1.15, .78, -.4, g, false); }
   if (o.disque !== 0) for (const [n, x] of [[0, -.85], [1, -.5]]) { m(cyl(.13, .13, .02, 20), mat(0xffffff), x, 1.18, .95 + L / 2 + .03, g, false).rotation.x = Math.PI / 2; m(cyl(.09, .09, .022, 6), mat(0x202226), x, 1.18, .95 + L / 2 + .032, g, false).rotation.x = Math.PI / 2; }
   const f = new T.Group(); g.add(f); feux(f, 2.4, 0, L + 2.05, o, 1.0); f.position.z = -.1; f.children.forEach(k => { if (k.position.z > 0) { k.position.z = (o.benne ? 1.7 : .95) + L / 2 + .12; if (k.position.y > 1.02) k.position.y -= .22; } });
+  if (o.recul) for (const s of [-1, 1]) m(box(.2, .15, .07), lum(0xffffff), s * .55, .8, .95 + L / 2 + .1, g, false);
   immat(g, .68, .95 + L / 2 + .02);
   g.userData.blinks = f.userData.blinks; g.userData.L = L + 2.2; g.userData.l = 2.5; return g;
 }
@@ -191,9 +204,9 @@ export function pieton(c = 'orange', o = {}) {
   const J = [], B = [], a = o.arret ? .04 : .5;
   for (const s of [-1, 1]) {
     const h = membre(g, s * .088, .9, 0, l => { l.mis(G('cuisse')(() => new T.CylinderGeometry(.086, .066, .43, 10)), robe ? peau : bas, 0, -.215, 0); }), t = membre(h, 0, -.43, 0, l => { l.mis(G('mollet')(() => new T.CylinderGeometry(.064, .046, .42, 10)), robe ? peau : bas, 0, -.2, 0); l.b(noir, 0, -.435, -.045, .085, .07, .25); });
-    h.rotation.x = s * a; t.rotation.x = o.arret ? 0 : s > 0 ? -.12 : -.5; if (!o.arret) h.rotation.x = s > 0 ? .5 : -.12; J.push([h, t]);
+    h.rotation.x = s * a; t.rotation.x = o.arret ? 0 : s > 0 ? -.12 : -.5; if (!o.arret) h.rotation.x = s > 0 ? .5 : -.12; if (o.vite) { h.rotation.x = s > 0 ? 1.05 : -.55; t.rotation.x = s > 0 ? -.75 : -.95; } J.push([h, t]);
     const e = membre(g, s * .235, 1.42, 0, l => { l.mis(G('bras')(() => new T.CylinderGeometry(.055, .045, .3, 10)), col, 0, -.14, 0); }), v = membre(e, 0, -.28, 0, l => { l.mis(G('av')(() => new T.CylinderGeometry(.044, .036, .26, 10)), o.court ? peau : col, 0, -.12, 0); l.s(o.gants ? 0xffffff : peau, 0, -.28, 0, o.gants ? .055 : .042, o.gants ? .07 : .055, .042, 8); });
-    e.rotation.x = -s * a * .7; e.rotation.z = s * .09; v.rotation.x = .3; B.push([e, v]);
+    e.rotation.x = -s * a * .7; e.rotation.z = s * .09; v.rotation.x = .3; if (o.vite) { e.rotation.x = -s * .95; v.rotation.x = 1.35; } B.push([e, v]);
   }
   const outil = new Lot();
   if (o.tel) { B[1][0].rotation.x = .75; B[1][1].rotation.x = 1.55; outil.b(0x111317, .19, 1.36, -.36, .075, .15, .015, 0, -.5); }
@@ -243,7 +256,19 @@ export function velo(c = 'vert', o = {}) {
   cavalier(g, o.tenue ?? c, .97, .2, o.casque ?? 0xf2f3f5, .42);
   if (o.gilet) { const k = m(cyl(.21, .18, .5, 12), mat(0xd9f03a), 0, 1.32, .17, g); k.rotation.x = -.42; k.scale.z = .8; }
   if (o.bras) { const s = o.bras === 'G' ? -1 : 1, b = m(cyl(.05, .045, .62, 10), mat(COULEURS[o.tenue ?? c] ?? c), s * .5, 1.55, .04, g); b.rotation.z = Math.PI / 2; m(sph(.055), mat(PEAUX[1]), s * .85, 1.55, .04, g); }
+  if (o.remorque) { // remorque d'enfant : toile, arceaux, fanion, deux roues
+    const r = new T.Group(); r.position.set(0, 0, 1.75); g.add(r); m(G('rev')(() => profil([[-.42, .28], [-.3, .92], [.2, 1.0], [.45, .62], [.45, .28]], .72, .05)), mat(0xf0a81c, { roughness: .75 }), 0, 0, 0, r); m(box(.6, .34, .03), mat(0x23262c, { roughness: .4 }), 0, .68, .42, r, false).rotation.x = -.45; m(box(.74, .05, .9), mat(0x23262c), 0, .28, 0, r, false);
+    for (const s of [-1, 1]) { const o2 = m(G('trev')(() => new T.TorusGeometry(.24, .022, 8, 26)), mat(0x191b1f), s * .44, .26, .06, r); o2.rotation.y = Math.PI / 2; m(box(.03, .07, .1), mat(0xd8161b), s * .3, .42, .47, r, false); }
+    m(cyl(.018, .018, 1.0, 6), mat(0x9ea5ad), .16, .42, -.75, r).rotation.x = Math.PI / 2 - .1; m(cyl(.01, .01, 1.0, 6), mat(0xf2f3f5), -.34, 1.15, .36, r); m(box(.02, .2, .28), mat(0xff5a1a), -.34, 1.55, .5, r, false);
+  }
   g.userData.L = 1.8; g.userData.l = .7; return g;
+}
+// Personne en fauteuil roulant, assise, regard vers -z
+export function fauteuil(c = 'orange', o = {}) {
+  const g = new T.Group(), N = mat(0x23262c), A = mat(0x9ea5ad, { roughness: .35 }), h = pieton(c, { arret: 1, sac: false, robe: false, long: false, n: 3, ...o }); h.position.set(0, -.36, .02); const [J, B] = [h.children.slice(1).filter((_, i) => i % 2 === 0), h.children.slice(1).filter((_, i) => i % 2)];
+  J.forEach(q => { q.rotation.x = 1.5; if (q.children[1]) q.children[1].rotation.x = -1.35; }); B.forEach((q, i) => { q.rotation.set(-.15, 0, (i ? 1 : -1) * .28); if (q.children[1]) q.children[1].rotation.x = .55; }); g.add(h);
+  m(box(.46, .06, .46), N, 0, .5, 0, g); m(box(.46, .5, .05), N, 0, .82, .25, g); for (const s of [-1, 1]) { const r = m(G('tfa')(() => new T.TorusGeometry(.3, .02, 8, 30)), mat(0x191b1f), s * .3, .32, .1, g); r.rotation.y = Math.PI / 2; const k = m(G('tfb')(() => new T.TorusGeometry(.26, .009, 6, 30)), A, s * .33, .32, .1, g, false); k.rotation.y = Math.PI / 2; for (let i = 0; i < 6; i++) m(box(.006, .56, .008), A, s * .3, .32, .1, g, false).rotation.x = i * Math.PI / 6; m(cyl(.075, .075, .04, 14), mat(0x191b1f), s * .22, .08, -.38, g).rotation.z = Math.PI / 2; m(box(.03, .03, .42), A, s * .24, .72, 0, g); m(box(.03, .03, .16), N, s * .22, 1.05, .32, g); m(box(.03, .42, .03), A, s * .23, .3, -.24, g); m(box(.13, .02, .18), N, s * .1, .14, -.46, g); }
+  g.userData.L = 1.1; g.userData.l = .7; return g;
 }
 export function trottinette(c = 'violet', o = {}) {
   const g = new T.Group(); m(box(.17, .06, .9), mat(0x23262c), 0, .16, 0, g);
@@ -335,7 +360,8 @@ export function equipement(k, o = {}) {
   if (k === 'secours') { m(box(.5, 1.7, .4), mat(0xee7412), 0, .85, 0, g); m(box(.34, .34, .02), mat(0xffffff), 0, 1.35, .205, g, false); m(box(.3, .3, .025), mat(0x1c1e21), 0, .95, .205, g, false); m(box(.06, .9, .06), mat(0xee7412), 0, 2.1, 0, g); }
   if (k === 'J1') { m(cyl(.09, .1, 1.0, 14), mat(0xf5f5f5), 0, .5, 0, g); m(cyl(.093, .093, .14, 14), mat(0xb9bec5, { roughness: .2, metalness: .4 }), 0, .82, 0, g, false); }
   if (k === 'portique') { // portique du flux libre : poteaux, poutre, caméras
-    const l = o.l ?? 16, B = mat(0x8d949c, { roughness: .4 }); for (const s of [-1, 1]) m(box(.35, 7, .35), B, s * l / 2, 3.5, 0, g); for (const y of [6.3, 7]) m(box(l, .16, .16), B, 0, y, 0, g); for (let i = 0; i < l; i++) { const q = m(box(.08, .95, .08), B, -l / 2 + i + .5, 6.65, 0, g, false); q.rotation.z = i % 2 ? .9 : -.9; } for (let i = 0; i < 4; i++) { m(box(.35, .3, .6), mat(0x2a2d32), -l / 2 + 2 + i * (l - 4) / 3, 6.05, .3, g); m(cyl(.09, .09, .05, 12), mat(0x5b86a8, { roughness: .1 }), -l / 2 + 2 + i * (l - 4) / 3, 6.0, .62, g, false).rotation.x = Math.PI / 2; } }
+    const l = o.l ?? 16, B = mat(0x8d949c, { roughness: .4 }); for (const s of [-1, 1]) m(box(.35, 7, .35), B, s * l / 2, 3.5, 0, g); for (const y of [6.3, 7]) m(box(l, .16, .16), B, 0, y, 0, g); for (let i = 0; i < l; i++) { const q = m(box(.08, .95, .08), B, -l / 2 + i + .5, 6.65, 0, g, false); q.rotation.z = i % 2 ? .9 : -.9; } for (let i = 0; i < 4; i++) { m(box(.35, .3, .6), mat(0x2a2d32), -l / 2 + 2 + i * (l - 4) / 3, 6.05, .3, g); m(cyl(.09, .09, .05, 12), mat(0x5b86a8, { roughness: .1 }), -l / 2 + 2 + i * (l - 4) / 3, 6.0, .62, g, false).rotation.x = Math.PI / 2; }
+    for (const [x, q] of o.signaux ?? []) { m(box(1.15, 1.15, .22), mat(0x0f1114), x, 5.55, .12, g); if (q === 'X') for (const a of [-1, 1]) m(box(.13, 1.15, .03), lum(0xff2a1c), x, 5.55, .25, g, false).rotation.z = a * Math.PI / 4; else { m(box(.13, .8, .03), lum(0x25d366), x, 5.62, .25, g, false); for (const a of [-1, 1]) m(box(.13, .52, .03), lum(0x25d366), x + a * .17, 5.32, .25, g, false).rotation.z = a * -Math.PI / 4; } } }
   return g;
 }
 export { T, box, cyl, sph, lum, G, compacter };

@@ -49,7 +49,7 @@ function brut(kind, c, o) {
     case 'tram': return M.tram(c);
     case 'tracteur': return M.tracteur(c, o);
     case 'moto': return M.moto(c, o);
-    case 'velo': return M.velo(c, o);
+    case 'velo': return M.velo(c, o); case 'fauteuil': return M.fauteuil(c, o);
     case 'trottinette': return M.trottinette(c, o);
     case 'pieton': return M.pieton(c, o);
     case 'agent': return M.pieton(0x4a74c4, { gants: 1, arret: 1, casquette: 1, gilet: 0xd9f03a, bas: 0x1c2740, robe: false, long: false, sac: false, n: 1, agent: 'A', ...o });
@@ -226,6 +226,7 @@ export async function construire(sp, { journal } = {}) {
     if (sp.ins) { ruban(xD, xD + V, -80, 85, 'route', .012); tirets(xD + .1, .35, 3, 3.5, 'blanc', -30, 85); biseau(xD, 85, 112); }
     if (sp.sortie) { const a = sp.sortie; biseau(xD, a, a - 26, 1); ruban(xD, xD + V, a, 130, 'route', .012); for (let s = 130; s < 230; s += 4) { const q = s - 130, u = q * q * .0045; ruban(xD + u, xD + V + u, s, s + 4.6, 'route', .014); } tirets(xD + .1, .35, 3, 3.5, 'blanc', a - 20, 104); for (let s = 106; s < 130; s += 3) ruban(xD, xD + .5 + (s - 106) * .06, s, s + 1.2, 'blanc', .022); }
     if (sp.bc) { const x1 = xD + .1, x2 = xD + cyc - .1; if (sp.bc === 'v') ruban(x1, x2, A, B, 'velo', .012); tirets(xD + .05, .16, 3, 1.33); velos(xD + cyc / 2 + .05, [9, 30, 55]); }
+    if (sp.rails) for (const q of [-.75, .7]) ruban(V / 2 + q, V / 2 + q + .07, A, B, 'rail', .016);
     if (sp.vr) { txt(sp.vr, V / 2, [13, 45]); }
     if (sp.losange) for (const d of [14, 40, 66]) { const [x, y, z] = P(V - V * nl + V / 2, d); const s = new T.Shape(); s.moveTo(0, -2.2); s.lineTo(.75, 0); s.lineTo(0, 2.2); s.lineTo(-.75, 0); s.closePath(); const h = new T.Path(); h.moveTo(0, -1.5); h.lineTo(-.5, 0); h.lineTo(0, 1.5); h.lineTo(.5, 0); h.closePath(); s.holes.push(h); const o = m(new T.ShapeGeometry(s), X('blanc'), x, .024, z, S, false); o.rotation.x = -Math.PI / 2; }
     if (pk) for (let s = -21; s < 110; s += 5.6) { if (zebs.some(z => s > z - 7.5 && s < z + 4)) continue; ruban(xD + .05, xD + pk - .1, s, s + .1, 'blanc', .021); ruban(xD, xD + .1, s - .5, s + .6, 'blanc', .021); }
@@ -235,7 +236,7 @@ export async function construire(sp, { journal } = {}) {
     if (ville) { const tr = (a, b) => { ruban(a, b, A, B, 'trottoir', .13); }; tr(bordD + .18, bordD + TR); tr(bordG - TR, bordG - .18); ruban(bordD, bordD + .18, A, B, 'bord', .135); ruban(bordG - .18, bordG, A, B, 'bord', .135); ruban(bordD - .001, bordD, A, B, 'bord', .0, .135); ruban(bordG, bordG + .001, A, B, 'bord', .135, 0);
       if (sp.bj) { const j = (a, b) => { ruban(bordD - .02, bordD + .3, a, b, 'jaune', .142); ruban(bordD - .025, bordD - .02, a, b, 'jaune', .01, .142); }; if (sp.bj === 'c') j(-30, 120); else for (let s = -10; s < 90; s += 2.2) j(s, s + 1.1); } }
     else { const h = env === 'mont' ? .9 : 1.4; ruban(bordD, bordD + h, A, B, 'bas', .001); ruban(bordG - h, bordG, A, B, 'bas', .001); if (cote || Rv) { ruban(bordD + h, bordD + 60, A, 130, 'herbe', -.03); ruban(bordG - 60, bordG - h, A, 130, 'herbe', -.03); } }
-    if (sp.portique) { const [x, y, z] = P((xD + bw + xA) / 2, sp.portique); ajoute(fabrique('eq', '', { t: 'portique', l: xD + bw - xA + 2.4 }), x, z, 0, y); }
+    if (sp.portique) { const [x, y, z] = P((xD + bw + xA) / 2, sp.portique); ajoute(fabrique('eq', '', { t: 'portique', l: xD + bw - xA + 2.4, ...(sp.voies ? { signaux: sp.voies.map((q, i) => [V - V * i - V / 2 - (xD + bw + xA) / 2, q]) } : {}) }), x, z, 0, y); }
     if (auto && sp.ins) glissiere(bordD + V - 2.2); else if (auto && !sp.sortie) glissiere(bordD + .8); if (auto) glissiere(bordG - .8);
     ego = { ...xz(P(V - V * (el - 1) - V / 2 + (sp.dec ?? 0), 0)), lat: V - V * (el - 1) - V / 2 + (sp.dec ?? 0) }; vueDrone(ego.x, ego.z);
     // éléments
@@ -253,7 +254,7 @@ export async function construire(sp, { journal } = {}) {
       if (o.lat !== undefined) lat = o.lat; else if (voie === 0) lat = xD + bw + cyc + (pk ? -pk / 2 : bw ? -1.5 : 1.3); else if (voie === 'I') lat = xD + V / 2; else if (voie === 'C') lat = xD + cyc / 2 + .05; else lat = voie > 0 ? V - V * (voie - 1) - V / 2 : xA - med + V * voie + V / 2;
       if (voie === 0 && pk && o.lat === undefined) lat = xD + pk / 2 + .05;
       const [x, y, z, a] = P(lat, d); const rot = a + (o.rot !== undefined ? o.rot * Math.PI / 180 : voie < 0 ? Math.PI : 0); ajoute(g, x, z, rot, y + (o.y ?? 0)); if (cote) g.rotation.x = Math.atan2(P(lat, d + 1)[1] - P(lat, d - 1)[1], 2) * (voie < 0 ? -1 : 1);
-      if (o.couche) { g.rotation.z = 1.42; g.position.y += .3; } R.mobiles.push({ g, c, k, voie, d, lat, o });
+      if (o.pen) g.rotation.z = o.pen; if (o.couche) { g.rotation.z = 1.42; g.position.y += .3; } R.mobiles.push({ g, c, k, voie, d, lat, o });
     }
     const Vd = sp.v ?? [], loin = Math.max(0, ...Vd.filter(v => v[2] === 1 || v[2] === 0 || v[2] === 'C').map(v => v[3]));
     const amb = (kind, lat, d, sens, o = {}) => { const t = kind === 'semi' ? [0x35506e, 0xe6e8ea, 0x6b3a3a, 0x3f5a48][Math.floor(av() * 4)] : TEINTES[Math.floor(av() * TEINTES.length)], g = passant(kind, t, { ...(kind === 'voiture' ? { f: 'cbs'[Math.floor(av() * 3)] } : {}), ...(kind === 'semi' ? { bache: [0xeceef0, 0xdfe5ea, 0xd9d3c4][Math.floor(av() * 3)] } : {}), phares: nuit || pluie || brouil ? 1 : undefined, ...o }), [x, y, z, a] = P(lat, d); ajoute(g, x, z, a + (sens < 0 ? Math.PI : 0), y); if (cote) g.rotation.x = Math.atan2(P(lat, d + 1)[1] - P(lat, d - 1)[1], 2) * sens; if (sens && !Rv && !cote) R.ambiants.push({ g, auto: 1, dx: 0, dz: -sens, x, z, roule: sens < 0 && (auto || !(sp.v ?? []).length) }); return g; };
