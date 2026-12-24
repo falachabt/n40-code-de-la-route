@@ -20,6 +20,7 @@ Une page, à relire avant d'ajouter un écran. Inspiré des principes publics d'
 ## Des listes groupées, pas des cartes empilées
 - Les choix de même rang vont dans une `Liste` : un titre, des lignes sans cadre, un filet entre elles.
 - Une `Rangee` = icône simple, titre, une ligne courte, valeur à droite, chevron. Toute la ligne se touche, 56 px au moins.
+- À droite, seulement un chiffre ou un mot court. Un état en toutes lettres (« En attente de réponse ») passe sous le texte : le titre garde toute la largeur.
 - On montre le plus utile, le reste passe derrière une ligne (historique, tous les amis, code reçu).
 
 ## Icônes, texte, espace

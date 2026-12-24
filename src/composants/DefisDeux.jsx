@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, useCompte } from '../lib/compte.js';
-import { defier, quand, resume, vivant, MODES, THEMES } from '../lib/duels.js';
+import { defier, issue, quand, resume, score, vivant, MODES, THEMES } from '../lib/duels.js';
 import { relireRecus, useRecus } from '../lib/recus.js';
 import { pl } from '../lib/textes.js';
 import Connexion from './Connexion.jsx';
@@ -16,7 +16,7 @@ import Tiroir from './Tiroir.jsx';
 
 const nom = d => d.adversaire?.pseudo ?? 'Invitation par lien';
 /* Une partie sur une ligne : contre qui, quand, résultat. Toucher ouvre la partie, avec le détail de chaque question. */
-const Ligne = ({ d, sansNom }) => <Rangee href={'/duel/' + d.id} avant={!sansNom && <Portrait moi={d.adversaire ?? undefined} />} titre={sansNom ? MODES[d.mode][0] : nom(d)} note={(sansNom ? '' : MODES[d.mode][0] + ', ') + (d.fini_le ? quand(d.fini_le) : enBref(d))} valeur={resume(d)} ton={d.issue === 'gagne' ? 'bon' : vivant(d) ? 'vif' : ''} />;
+const Ligne = ({ d, sansNom }) => <Rangee href={'/duel/' + d.id} avant={!sansNom && <Portrait moi={d.adversaire ?? undefined} />} titre={sansNom ? MODES[d.mode][0] : nom(d)} note={d.fini_le ? `${issue(d) ?? resume(d)}, ${quand(d.fini_le)}` : `${sansNom ? '' : MODES[d.mode][0] + ', '}${d.nb} questions`} valeur={d.fini_le ? score(d) : resume(d)} ton={d.issue === 'gagne' ? 'bon' : vivant(d) ? 'vif' : ''} />;
 
 /* Tout en haut de la page : ce qui attend une réponse ou une partie de ma part. */
 export function DefisRecus() {
@@ -64,7 +64,7 @@ export default function DefisDeux() {
   const fermer = () => setOuvert(null), deja = new Set([...R.recus, ...R.a_jouer].map(d => d.id)), attend = moi ? L.filter(d => vivant(d) && !deja.has(d.id) && !(d.role === 'invite' && d.statut === 'attente')) : [];
   const ligneAmi = a => <Rangee key={a.id} avant={<Portrait moi={a} />} titre={a.pseudo} note={bilan(a.bilan)} onClick={() => setOuvert({ ami: a })} />, plus = A.amis.length > VUS + 1;
   return <Liste titre="À deux">
-    <Rangee ico="duel" titre="Défier un ami" note="En direct, chacun son tour ou par lien" disabled={etat === 'attente'} onClick={() => setOuvert(moi ? { lancer: '' } : { compte: 1 })} />
+    <Rangee ico="duel" titre="Défier un ami" note="En direct ou chacun son tour" disabled={etat === 'attente'} onClick={() => setOuvert(moi ? { lancer: '' } : { compte: 1 })} />
     {attend.map(d => <Ligne key={d.id} d={d} />)}
     {moi && A.amis.slice(0, plus ? VUS : VUS + 1).map(ligneAmi)}{moi && plus && <Rangee ico="personne" titre="Tous mes amis" valeur={A.amis.length} onClick={() => setOuvert({ tous: 1 })} />}
     {moi && <Rangee ico="historique" titre="Historique" onClick={() => setOuvert({ parties: 1 })} />}

@@ -19,8 +19,8 @@ export default function Defis() {
       {COMPTES ? <DefisDeux /> : <Liste titre="À deux"><SansCompte /></Liste>}
       <Liste titre="En solo">
         <Rangee href="/question-du-jour" ico="question" titre="Question du jour" note="Un carrefour en 3D, qui passe ?" valeur={qj ? qj.ok ? 'Réussie' : 'À revoir' : null} ton={qj?.ok ? 'bon' : ''} />
-        <Rangee type="faute" ico="defis" titre="Sans faute" note="Jusqu’à la première erreur" valeur={R.faute ? `Record ${R.faute}` : null} />
-        <Rangee type="chrono" ico="examens" titre="Contre la montre" note="Des panneaux, en 60 secondes" valeur={R.chrono ? `Record ${R.chrono}` : null} />
+        <Rangee type="faute" ico="defis" titre="Sans faute" note="Jusqu’à l’erreur" valeur={R.faute ? `Record ${R.faute}` : null} />
+        <Rangee type="chrono" ico="examens" titre="Contre la montre" note="Panneaux, en 60 s" valeur={R.chrono ? `Record ${R.chrono}` : null} />
         <Rangee type="croix" ico="croisement" titre="Carrefours 3D" note="10 fois, qui passe ?" valeur={R.croix ? `Record ${R.croix}` : null} />
       </Liste>
     </div></div>;
