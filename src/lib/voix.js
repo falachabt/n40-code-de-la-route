@@ -1,14 +1,16 @@
 // Lecture à voix haute. D'abord les fichiers audio de la question s'ils existent, sinon la voix française de l'appareil.
 // voix.json : « ids » liste les questions enregistrées. Les réponses étant mélangées, chaque question a un fichier par morceau :
-//   /voix/ID/q.mp3 (énoncé), /voix/ID/0.mp3, 1.mp3… (réponses, dans l'ordre de la banque), et /voix/mots/a.mp3 à d.mp3 (« Réponse A »), /voix/mots/n2.mp3… (« 2 réponses attendues »).
+//   /voix/ID/q.mp3 (énoncé), /voix/ID/0.mp3, 1.mp3… (réponses, dans l'ordre de la banque), et /voix/mots/a.mp3 à d.mp3 (« Réponse A »), /voix/mots/plusieurs.mp3.
+// Comme à l'examen depuis septembre 2023 : la question dit s'il y a une seule ou plusieurs bonnes réponses, jamais combien.
 import V from './voix.json';
 const LUES = new Set(V.ids), PAR_LETTRE = 70, synthese = () => typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+export const attendues = n => n > 1 ? 'Plusieurs bonnes réponses' : 'Une seule bonne réponse';
 export const peutParler = () => !!synthese() || LUES.size > 0;
 
 /* Les morceaux d'une question, dans l'ordre affiché. */
 export function morceaux(q, ordre) {
   const f = LUES.has(q.id), u = n => f ? `${V.base}${n}.mp3?v=${V.version}` : null, d = encodeURIComponent(q.id);
-  return [{ t: q.q, u: u(d + '/q') }, ...(q.ok.length > 1 ? [{ t: `${q.ok.length} réponses attendues.`, u: u('mots/n' + q.ok.length) }] : []),
+  return [{ t: q.q, u: u(d + '/q') }, ...(q.ok.length > 1 ? [{ t: 'Plusieurs bonnes réponses.', u: u('mots/plusieurs') }] : []),
     ...ordre.flatMap((x, k) => f ? [{ t: `Réponse ${'ABCD'[k]}.`, u: u('mots/' + 'abcd'[k]) }, { t: q.a[x], u: u(`${d}/${x}`) }] : [{ t: `Réponse ${'ABCD'[k]} : ${q.a[x]}.` }])];
 }
 export const dureeLue = L => L.reduce((s, m) => s + m.t.length * PAR_LETTRE + 350, 0);

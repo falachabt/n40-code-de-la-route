@@ -6,7 +6,7 @@ import { defi, passage, regle } from '../moteur/js/defis.js';
 import * as E from '../lib/etat.js';
 import { useBanque, useEtat } from '../lib/usage.js';
 import { conclure } from '../lib/series.js';
-import { lire, morceaux, taire } from '../lib/voix.js';
+import { attendues, lire, morceaux, taire } from '../lib/voix.js';
 import { annoncer, typo } from '../lib/textes.js';
 import Ico from './Ico.jsx';
 import Insigne from './Insigne.jsx';
@@ -75,7 +75,7 @@ function Question({ B, serie, rang, avancer, terminer, sortir }) {
     <h1 className="sr">{serie.titre}</h1>
     {temps && <div className={'compte' + (ecoute ? ' ecoute' : '')}><div className="chrono" ref={jauge}><i /></div>{ecoute ? <span key="e">{bloquee ? 'Touche l’écran pour la voix' : 'Écoute, le temps attend'}</span> : <span key="s" ref={reste} aria-hidden="true" />}</div>}
     <div className="question"><Visuel v={q.v} revele={!!rendu} />
-      <div><p className="enonce" id="s-q" ref={enonce} tabIndex={-1}>{typo(q.q)}{q.ok.length > 1 && <small>{q.ok.length} réponses attendues</small>}</p>
+      <div><p className="enonce" id="s-q" ref={enonce} tabIndex={-1}>{typo(q.q)}<small>{attendues(q.ok.length)}</small></p>
         <div className="reponses" role="group" aria-labelledby="s-q">{ordre.map((x, k) => { const bon = q.ok.includes(x), mis = choix.includes(x); return <button key={x} type="button" aria-pressed={mis} disabled={!!rendu} className={!rendu ? '' : bon ? 'ok' : mis ? 'ko' : ''} onClick={() => cocher(x)}><b>{'ABCD'[k]}</b><span>{typo(q.a[x])}</span>{rendu && (bon || mis) && <em>{bon ? 'Bonne' : 'Fausse'}</em>}</button>; })}</div>
         {rendu && <div className={'correction' + (rendu.juste ? '' : ' faux')} ref={correction}><h2>{rendu.juste ? 'Bonne réponse' : 'Ce n’est pas ça'}</h2><p>{typo(q.x)}</p><PlusDeDetails q={q} /><small>{q.ref}. Leçon : {le.titre}.</small></div>}
         <div className="action-fixe">{rendu ? <button className="pan large" type="button" ref={suite} onClick={apres}>{stop || rang + 1 >= N ? 'Voir mon résultat' : 'Question suivante'} <Ico n="fleche" /></button> : <button className="pan large" type="button" disabled={!choix.length} onClick={valider}>Valider</button>}</div>

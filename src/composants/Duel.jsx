@@ -7,7 +7,7 @@ import { api, useCompte } from '../lib/compte.js';
 import { defier, lienDefi, MODES, nomThemeDuel } from '../lib/duels.js';
 import { relireRecus } from '../lib/recus.js';
 import { annoncer, typo } from '../lib/textes.js';
-import { lire, morceaux, taire } from '../lib/voix.js';
+import { attendues, lire, morceaux, taire } from '../lib/voix.js';
 import { useEtat } from '../lib/usage.js';
 import BoutonVoix from './BoutonVoix.jsx';
 import Connexion from './Connexion.jsx';
@@ -86,7 +86,7 @@ function Question({ q, corr, moi, noms, envoye, envoyer, bas, fin, limite = 20_0
   });
   return <><Jauge fin={fin} limite={limite} />
     <div className="question"><Visuel v={v} revele={!!corr} />
-      <div><p className="enonce" id="d-q" ref={enonce} tabIndex={-1}>{typo(q.q)}{attendu > 1 && <small>{attendu} réponses attendues</small>}</p>
+      <div><p className="enonce" id="d-q" ref={enonce} tabIndex={-1}>{typo(q.q)}<small>{attendues(attendu)}</small></p>
         <div className="reponses" role="group" aria-labelledby="d-q">{q.a.map((a, k) => { const bon = corr?.ok.includes(k), mis = corr ? moi?.choix?.includes(k) : choix.includes(k), lui = corr && noms?.choix?.includes(k); return <button key={k} type="button" aria-pressed={!!mis} disabled={fait} className={!corr ? '' : bon ? 'ok' : mis ? 'ko' : ''} onClick={() => cocher(k)}><b>{'ABCD'[k]}</b><span>{typo(a)}</span>{corr && (bon || mis || lui) && <em>{[bon ? 'Bonne' : mis ? 'Fausse' : '', lui ? noms.pseudo : ''].filter(Boolean).join(', ')}</em>}</button>; })}</div>
         {corr && <div className={'correction' + (moi?.juste ? '' : ' faux')} ref={bloc}><h2>{moi?.juste ? 'Bonne réponse' : moi?.choix?.length ? 'Ce n’est pas ça' : 'Pas de réponse'}</h2><p>{typo(corr.x)}</p><small>{corr.ref}</small></div>}
         <div className="action-fixe">{bas ?? <button className="pan large" type="button" disabled={!choix.length || fait} onClick={() => partir.current()}>{fait ? 'Envoyé' : 'Valider'}</button>}</div>
