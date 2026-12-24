@@ -6,12 +6,12 @@ export const U = {
   uExpo: { value: .889 }, tReflet: { value: null }, tCiel: { value: null }, tDetail: { value: null }, tLum: { value: null }, tOmbre: { value: null }, mOmbre: { value: new T.Matrix4() }, uOmbre: { value: 1 },
   uSH: { value: SH.map(v => V3(...v)) }, uAmb: { value: V3(1, 1, 1) }, uSoleil: { value: V3(4.282, 3.651, 2.877) }, uDirS: { value: V3(-.32139, .76604, .55667) }, uTour: { value: 0 },
   uKR: { value: V3(1, 1, 1) }, uZen: { value: V3(.1, .2, .5) }, uHor: { value: V3(.6, .7, .8) }, uVoile: { value: 0 }, uNuit: { value: 0 }, uBrume: { value: V3(.62, .74, .88) }, uDens: { value: .0009 },
-  uLampe: { value: V3() }, uFenetre: { value: 0 }, uMouille: { value: 0 }, uNeige: { value: 0 }, uTemps: { value: 0 },
+  uLampe: { value: V3() }, uFenetre: { value: 0 }, uMouille: { value: 0 }, uNeige: { value: 0 }, uTemps: { value: 0 }, uFin: { value: 1 },
   uPhP: { value: V3() }, uPhD: { value: V3(0, 0, -1) }, uPhI: { value: 0 }, uPhH: { value: 0 }, uGyro: { value: V4() }
 };
 export const COMMUN = `
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow;
-uniform float uExpo,uVoile,uNuit,uDens,uFenetre,uMouille,uNeige,uTemps,uPhI,uPhH,uOmbre,uTour; uniform vec3 uSH[9],uAmb,uSoleil,uDirS,uKR,uZen,uHor,uBrume,uLampe,uPhP,uPhD; uniform vec4 uGyro;
+uniform float uFin,uExpo,uVoile,uNuit,uDens,uFenetre,uMouille,uNeige,uTemps,uPhI,uPhH,uOmbre,uTour; uniform vec3 uSH[9],uAmb,uSoleil,uDirS,uKR,uZen,uHor,uBrume,uLampe,uPhP,uPhD; uniform vec4 uGyro;
 uniform sampler2D tReflet,tLum; uniform sampler2DArray tDetail; uniform sampler2DShadow tOmbre; uniform mat4 mOmbre;
 vec3 courbe(vec3 x){vec3 a=x*x,b=a*a;return 15.5*b*a-40.14*b*x+31.96*b-6.868*a*x+.4298*a+.1191*x-.00232;}
 vec3 ton(vec3 c){
