@@ -149,7 +149,7 @@ export default {
     titre: 'Le téléphone au volant', resume: 'Pas de téléphone en main, rien dans les oreilles. 135 € et 3 points, même arrêté au feu rouge.',
     films: {
       main: film('Au feu rouge aussi', { r: 'x', fx: { S: 'rouge' }, lg: { S: 'feu' } }, [
-        ['Le feu est rouge, je suis arrêté', 'J’en profite pour regarder un message ?', 'p', 'ligne'], ['Non : je suis toujours en circulation', 'Un piéton, un vélo, une ambulance peuvent arriver. Au feu ou dans un bouchon, c’est interdit.', 'c', undefined, { dit: { S: 'stop:135 € et 3 points' } }], ['Je peux aussi perdre mon permis', 'Le préfet peut le suspendre jusqu’à 6 mois.', 'c', undefined, { img: 'f:tel' }]
+        ['Le feu est rouge, je suis arrêté', 'J’en profite pour regarder un message ?', 'p', 'ligne'], ['Non : je suis toujours en circulation', 'Un piéton, un vélo, une ambulance peuvent arriver. Au feu ou dans un bouchon, c’est interdit.', 'c', undefined, { dit: { S: 'stop:135 € et 3 points' } }], ['Je peux aussi perdre mon permis', 'Le préfet peut le suspendre jusqu’à 6 mois.', 'c', undefined, { img: 'f:permis' }]
       ]),
       oreilles: images('Les oreilles libres', [
         ['Écouteurs, oreillette, casque', 'Tout est interdit, même d’un seul côté. Seuls les appareils pour mal entendre sont permis.', oreille], ['Le haut-parleur de la voiture', 'Autorisé. Mais mon attention quitte quand même la route.', bouche], ['Le risque est multiplié par 3', 'Ce n’est pas la main qui pose problème, c’est la tête.', effets(['J’entends moins', 'Je regarde moins autour', 'Je freine plus tard'], 'Téléphoner en conduisant')]
