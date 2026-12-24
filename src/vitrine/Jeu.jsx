@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Ico from '../composants/Ico.jsx';
 import Lancer from '../composants/Lancer.jsx';
 import { noter } from '../lib/etat.js';
 import { annoncer } from '../lib/textes.js';
@@ -27,12 +26,12 @@ export default function Jeu({ questions, fin, suite, vite }) {
     </div>
     <div className="v-carte">
       {fini ? <><p className="enonce" tabIndex={-1} ref={enonce}>{bons} sur {n}. {bons === n ? 'Bien joué.' : 'Tu sais déjà quoi revoir.'}</p><p className="v-fini">{fin}</p>
-        <div className="v-actions">{suite.type ? <Lancer type={suite.type} args={suite.args} className="pan large">{suite.texte} <Ico n="fleche" /></Lancer> : null}<button type="button" className="pan blanc large" onClick={() => { setI(0); setBons(0); }}>Rejouer</button></div></>
-        : <><div className="v-ou"><div className="avance" aria-hidden="true"><i style={{ width: `${100 * (i + (choix != null ? 1 : 0)) / n}%` }} /></div><span className="num">{i + 1} / {n}</span></div>
+        <div className="v-actions">{suite.type ? <Lancer type={suite.type} args={suite.args} className="pan large">{suite.texte}</Lancer> : null}<button type="button" className="pan blanc large" onClick={() => { setI(0); setBons(0); }}>Rejouer</button></div></>
+        : <><p className="v-ou">Question {i + 1} sur {n}</p>
           <p className="enonce" tabIndex={-1} ref={enonce}>{typo(Q.q)}</p>
           <div className="reponses">{Q.rep.map((r, k) => <button key={r.t} type="button" disabled={choix != null} className={choix == null ? '' : r.ok ? 'ok' : k === choix ? 'ko' : ''} onClick={() => repondre(k)}><b>{'ABCD'[k]}</b><span>{typo(r.t)}</span>{choix != null && (r.ok || k === choix) && <em>{r.ok ? 'Bonne' : 'Fausse'}</em>}</button>)}</div>
           {choix != null && <><div className={'correction' + (juste ? '' : ' faux')}><h3>{juste ? 'Bonne réponse' : 'Ce n’est pas ça'}</h3><p>{typo(Q.x)}</p>{Q.ref && <small>Code de la route, {Q.ref}.</small>}</div>
-            <button type="button" className="pan large" ref={bouton} onClick={avancer}>{i + 1 < n ? 'Question suivante' : 'Voir mon score'} <Ico n="fleche" /></button></>}</>}
+            <button type="button" className="pan large" ref={bouton} onClick={avancer}>{i + 1 < n ? 'Question suivante' : 'Voir mon score'}</button></>}</>}
     </div>
   </div>;
 }

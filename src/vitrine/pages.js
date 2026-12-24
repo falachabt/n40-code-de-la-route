@@ -6,3 +6,5 @@ export const PAGES = [
   { chemin: '/test-code-de-la-route-par-theme', court: 'Test par thème' },
   { chemin: '/passer-le-code-de-la-route', court: 'Passer le code' }
 ];
+// Bas de page, « À propos ». Les mentions légales et les cookies s'ajoutent ici dès que leur page existe : ['/mentions-legales', 'Mentions légales'], ['/cookies', 'Cookies'].
+export const LEGAL = [['/confidentialite', 'Confidentialité'], ['/infos', 'Sources et limites']];

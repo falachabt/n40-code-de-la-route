@@ -16,7 +16,7 @@ export default function Entete() {
     <Link className="logo" href="/" aria-label="N40, accueil"><span>N&nbsp;40</span></Link>
     <nav className="v-nav" aria-label="Navigation principale">{HAUT.map(([h, n]) => <Link key={h} href={h} aria-current={ici === h ? 'page' : undefined}>{n}</Link>)}</nav>
     <button ref={menu} type="button" className="v-menu" aria-label="Menu" aria-expanded={ouvert} aria-controls="v-tiroir" onClick={() => setOuvert(o => !o)}><i aria-hidden="true" />Menu</button>
-    <Partir className="v-partir" texte="Commencer" deja="Ma route" fleche={false} />
+    <Partir className="v-partir" texte="Commencer" deja="Ma route" />
   </div>
     <nav id="v-tiroir" className="v-tiroir" aria-label="Toutes les pages" hidden={!ouvert}>{[['/cours', 'Les cours'], ...PAGES.map(p => [p.chemin, p.court]), ['/panneaux', 'Tous les panneaux'], ['/distance-arret', 'Distance d’arrêt']].map(([h, n]) => <Link key={h} href={h} aria-current={ici === h ? 'page' : undefined}>{n}</Link>)}</nav>
   </header>;

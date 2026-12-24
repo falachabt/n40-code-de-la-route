@@ -24,9 +24,9 @@ const QUESTIONS = () => [
 const ECRANS = [
   ['route', 'Ta route', `De Strasbourg à ${ARRIVEE}, une borne par leçon. Tu sais toujours où reprendre.`, 'La route de N40 : les leçons sont des bornes le long d’une route, les deux premières sont validées'],
   ['correction', 'Chaque réponse expliquée', 'Tu vois tout de suite pourquoi, avec l’article du Code de la route.', 'Une question corrigée : un agent fait signe de passer au feu rouge, la bonne réponse est expliquée'],
-  ['defis', 'Des défis', 'Contre la montre, sans faute, ou à deux avec un ami.', 'La liste des défis : défi du jour, question du jour, sans faute, contre la montre, carrefours en 3D']
+  ['examen', 'Des examens blancs', '40 questions et le chrono, comme le jour J.', 'Une question d’examen blanc, avec le temps qui reste']
 ];
-const MUR = ['A1a', 'A2b', 'A3', 'A7', 'A13a', 'A15b', 'A16', 'A21', 'AB1', 'AB2', 'AB3a', 'AB25', 'AB4', 'B0', 'B1', 'B2c', 'B3', 'B6a1', 'B6d', 'B9b', 'B12', 'B14', 'B15', 'B16', 'B21b', 'B21a1', 'B22a', 'B25', 'B26', 'B27a', 'B31', 'AB6', 'AB7', 'B54', 'C1a', 'C12', 'C13a', 'C18', 'C20a', 'C107', 'C207', 'CE15h', 'AK5', 'AK22', 'KD22D'];
+const MUR = ['A13a', 'A15b', 'AB1', 'AB2', 'AB4', 'B1', 'B6d', 'B15', 'B25', 'AB6', 'C20a', 'C107'];
 export default function Page() {
   const P = new Map(CATALOGUE.map(c => [c[0], c])), panneaux = MUR.map(c => ({ code: c, nom: P.get(c)[2], quoi: P.get(c)[3], lien: lienPanneau(c) }));
   return <>
@@ -42,9 +42,9 @@ export default function Page() {
     <section className="v-bloc"><div className="v-titre"><h2>L’application, telle qu’elle est</h2><p>Sur ton téléphone ou ton ordinateur, sans rien installer.</p></div>
       <ul className="v-ecrans">{ECRANS.map(([n, t, x, alt]) => <li key={n}><Ecran nom={n} alt={alt} /><h3>{t}</h3><p>{x}</p></li>)}</ul></section>
     <section className="v-bloc"><div className="v-titre"><h2>Les 10 thèmes de l’examen</h2><p>{LECONS.length} leçons courtes, chacune suivie de 5 questions. Une ville par thème.</p></div>
-      <ul className="v-villes">{etapes().map(e => <li key={e.id}><Link href={e.lien}><span className="eb">{e.ville}</span><span><b>{e.titre}</b><small>{e.n} leçons</small></span><Ico n="chevron" /></Link></li>)}</ul></section>
+      <ul className="v-villes">{etapes().map(e => <li key={e.id}><Link href={e.lien}><span><b>{e.titre}</b><small>{e.ville}, {e.n} leçons</small></span><Ico n="chevron" /></Link></li>)}</ul></section>
     <section className="v-bloc"><div className="v-titre"><h2>{COMPTE.panneaux} panneaux à reconnaître</h2><p>Touche celui que tu ne connais pas.</p></div><Mur panneaux={panneaux} total={COMPTE.panneaux} /></section>
     <section className="v-bloc v-exam"><div><h2>12 examens blancs</h2><p>40 questions, 20 secondes chacune, la correction à la fin. Il faut 35 bonnes réponses, comme le jour J.</p><p className="v-petit"><Link href="/examen-blanc-code-de-la-route">Comment est fait un examen blanc</Link></p></div><Examens /></section>
-    <section className="v-bloc v-fin"><h2>Prends la route</h2><p>Première étape&nbsp;: Strasbourg, lire les panneaux.</p><div className="rang"><Partir /><Link className="pan blanc" href="/passer-le-code-de-la-route">Comment passer le code</Link></div></section>
+    <section className="v-bloc v-fin"><h2>Prends la route</h2><p>Première étape&nbsp;: Strasbourg, lire les panneaux.</p><div className="rang"><Partir /><Link className="v-lien" href="/passer-le-code-de-la-route">Comment passer le code</Link></div></section>
   </>;
 }

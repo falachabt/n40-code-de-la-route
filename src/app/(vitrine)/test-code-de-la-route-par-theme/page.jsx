@@ -19,6 +19,6 @@ export default function Page() {
         <div><h2>{e.titre}</h2><p className="v-lecons">{e.lecons.map(l => <Link key={l.lien} href={l.lien}>{typo(l.titre)}</Link>)}</p>
           <details><summary>{typo(q.q)}<Ico n="chevron" /></summary><div><ul>{q.rep.map(r => <li key={r.t} className={r.ok ? 'v' : ''}>{typo(r.t)}</li>)}</ul><p>{typo(q.x)}</p></div></details></div>
         <Lancer type="serie" args={{ t: e.id }} className="pan blanc">10 questions</Lancer></li>; })}</ul></section>
-    <section className="v-bloc v-fin"><h2>Tous les thèmes d’un coup</h2><div className="rang"><Lancer type="serie">Série mélangée <Ico n="fleche" /></Lancer><Link className="pan blanc" href="/examen-blanc-code-de-la-route">Examen blanc</Link></div></section>
+    <section className="v-bloc v-fin"><h2>Tous les thèmes d’un coup</h2><div className="rang"><Lancer type="serie">Série mélangée</Lancer><Link className="v-lien" href="/examen-blanc-code-de-la-route">Examen blanc</Link></div></section>
   </>;
 }
