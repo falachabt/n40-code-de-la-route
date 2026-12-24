@@ -16,12 +16,14 @@ export const useCompte = () => useSyncExternalStore(f => { ecoute.add(f); return
 export const oublierAvis = () => poser({ avis: '' });
 
 /* ---- Progression : envoyée 10 s après le dernier changement, et quand la page se cache ---- */
-let attente, course = null, encore = false, interne = false, sale = false;
+let attente, course = null, encore = false, interne = false, sale = false, relu = -Infinity;
 const garder = etat => { interne = true; E.adopter(etat); interne = false; };
 async function envoyer(quitte) {
   do {
     encore = false; sale = false; clearTimeout(attente); poser({ nuage: 'envoi' });
-    try { const r = await api.envoyerProgression(E.etat, quitte); garder(E.fusion(E.etat, r.etat)); poser({ nuage: 'ok' }); }
+    // Le serveur ne sait pas encore fusionner « mesure » examen par examen : on relit donc sa copie avant d'envoyer la nôtre, à l'arrivée puis toutes les 5 minutes au plus.
+    try { if (!quitte && performance.now() - relu > 300_000) { const s = await api.lireProgression(); relu = performance.now(); if (s?.etat) garder(E.fusion(E.etat, s.etat)); }
+      const r = await api.envoyerProgression(E.etat, quitte); garder(E.fusion(E.etat, r.etat)); poser({ nuage: 'ok' }); }
     catch (e) { sale = true; encore = false; if (e.code === 'non_connecte') redevenirInvite('Ta session est terminée. Reconnecte-toi pour retrouver tes appareils.'); else poser({ nuage: 'erreur' }); }
   } while (encore && S.moi);
 }
@@ -29,7 +31,7 @@ export function synchroniser(quitte = false) {            // un seul envoi à la
   if (!S.moi) return Promise.resolve(); if (course) { encore = true; return course; }
   return course = envoyer(quitte).finally(() => { course = null; });
 }
-function redevenirInvite(avis = '') { ecrire(DRAPEAU, null); poser({ etat: 'invite', moi: null, nuage: '', avis }); }
+function redevenirInvite(avis = '') { relu = -Infinity; ecrire(DRAPEAU, null); poser({ etat: 'invite', moi: null, nuage: '', avis }); }
 
 let parti = false;
 export async function demarrerCompte() {

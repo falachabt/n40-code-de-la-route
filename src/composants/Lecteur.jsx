@@ -39,7 +39,7 @@ export function Annonce({ insigne = 'faute', titre, texte, bouton, score = 0, pa
 }
 
 function Question({ B, serie, rang, avancer, terminer, sortir }) {
-  const P = serie.plus?.paliers, ip = P ? P.findLastIndex(p => p.i <= rang) : 0, debut = P ? P[ip].i : 0, N = serie.ids.length, NT = (P?.[ip + 1]?.i ?? N) - debut, ou = rang - debut, exam = serie.mode === 'examen', q = useMemo(() => B.question(serie.ids[rang]), [B, serie, rang]), ordre = useMemo(() => B.ordreReponses(q, serie.graine), [B, q, serie]);
+  const P = serie.plus?.paliers, ip = P ? P.findLastIndex(p => p.i <= rang) : 0, debut = P ? P[ip].i : 0, N = serie.ids.length, NT = (P?.[ip + 1]?.i ?? N) - debut, ou = rang - debut, exam = serie.mode === 'examen', temps = exam && serie.plus?.chrono !== 0, q = useMemo(() => B.question(serie.ids[rang]), [B, serie, rang]), ordre = useMemo(() => B.ordreReponses(q, serie.graine), [B, q, serie]);
   const [choix, setChoix] = useState([]), [rendu, setRendu] = useState(null), [ecoute, setEcoute] = useState(() => E.etat.reg.son), [bloquee, setBloquee] = useState(false), voix = useEtat().etat.reg.son, reste = useRef(null), jauge = useRef(null), enonce = useRef(null), correction = useRef(null), suite = useRef(null), clos = useRef(false), choisi = useRef([]);
   choisi.current = choix;
   const valider = useCallback(() => {
@@ -55,10 +55,10 @@ function Question({ B, serie, rang, avancer, terminer, sortir }) {
   }, [voix, q, ordre]);
   // À l'examen, les 20 secondes partent à la fin de la lecture, comme le jour J. Sans la voix, elles partent tout de suite.
   useEffect(() => {
-    if (!exam || ecoute) return; const depart = performance.now();
+    if (!temps || ecoute) return; const depart = performance.now();
     const f = () => { const r = SEC - (performance.now() - depart) / 1000, j = jauge.current; if (j) { j.firstChild.style.transform = `scaleX(${Math.max(0, r / SEC)})`; j.classList.toggle('court', r < 5); reste.current.textContent = Math.max(0, Math.ceil(r)) + ' s'; } if (r <= 0) { clearInterval(h); valider(); } }, h = setInterval(f, 100); f();
     return () => clearInterval(h);
-  }, [exam, ecoute, valider]);
+  }, [temps, ecoute, valider]);
   useEffect(() => {
     if (!rendu) return; suite.current?.focus({ preventScroll: true });
     const c = correction.current.getBoundingClientRect(), pied = suite.current.getBoundingClientRect(); if (c.bottom > pied.top) scrollBy({ top: Math.min(c.bottom - pied.top + 14, c.top - 76), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -73,7 +73,7 @@ function Question({ B, serie, rang, avancer, terminer, sortir }) {
   return <>
     <div className="barre"><button type="button" onClick={sortir} aria-label="Quitter et garder ma place"><Ico n="fermer" /></button><div className="avance" role="progressbar" aria-label="Avancement" aria-valuemin={0} aria-valuemax={NT} aria-valuenow={ou}><i style={{ width: `${100 * (ou + (rendu ? 1 : 0)) / NT}%` }} /></div><span className="num">{N > 90 && !P ? rang + 1 : `${ou + 1} / ${NT}`}</span><BoutonVoix /></div>
     <h1 className="sr">{serie.titre}</h1>
-    {exam && <div className={'compte' + (ecoute ? ' ecoute' : '')}><div className="chrono" ref={jauge}><i /></div>{ecoute ? <span key="e">{bloquee ? 'Touche l’écran pour la voix' : 'Écoute, le temps attend'}</span> : <span key="s" ref={reste} aria-hidden="true" />}</div>}
+    {temps && <div className={'compte' + (ecoute ? ' ecoute' : '')}><div className="chrono" ref={jauge}><i /></div>{ecoute ? <span key="e">{bloquee ? 'Touche l’écran pour la voix' : 'Écoute, le temps attend'}</span> : <span key="s" ref={reste} aria-hidden="true" />}</div>}
     <div className="question"><Visuel v={q.v} revele={!!rendu} />
       <div><p className="enonce" id="s-q" ref={enonce} tabIndex={-1}>{typo(q.q)}{q.ok.length > 1 && <small>{q.ok.length} réponses attendues</small>}</p>
         <div className="reponses" role="group" aria-labelledby="s-q">{ordre.map((x, k) => { const bon = q.ok.includes(x), mis = choix.includes(x); return <button key={x} type="button" aria-pressed={mis} disabled={!!rendu} className={!rendu ? '' : bon ? 'ok' : mis ? 'ko' : ''} onClick={() => cocher(x)}><b>{'ABCD'[k]}</b><span>{typo(q.a[x])}</span>{rendu && (bon || mis) && <em>{bon ? 'Bonne' : 'Fausse'}</em>}</button>; })}</div>

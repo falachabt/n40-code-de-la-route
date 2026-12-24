@@ -9,6 +9,7 @@ import { lienLecon } from './adresses.js';
 import { chargerBanque } from './usage.js';
 import { nomTheme, verifierBadges } from './avancement.js';
 import { codeAmi, GRAINES } from './code.js';
+import { tirer } from './mesure.js';
 
 /* serie = { type, titre, ids, mode: 'corrige' | 'examen' | 'mort', graine, i, rep, t0, plus, retour } */
 
@@ -28,6 +29,7 @@ const FABRIQUES = {
   panneaux: (B, { codes }) => ({ titre: 'Reconnaître les panneaux', ids: choisir(B, codes.map(c => B.question('P' + c)), 10), plus: { codes } }),
   revoir: B => { const L = aRevoir(B); return L.length ? { titre: 'Mes erreurs et révisions', ids: B.melange(L).sort((a, b) => E.rate(b.id) - E.rate(a.id)).slice(0, 15).map(q => q.id), plus: {} } : null; },
   examen: (B, { n = 13 + hasard(1e6) }) => ({ titre: n <= 12 ? `Examen blanc ${n}` : 'Examen blanc surprise', ids: B.examen(n), mode: 'examen', plus: { n } }),
+  mesure: (B, { id, ids }) => { const m = E.etat.mesure[id]; if (!m?.t) return null; return { titre: ids ? `Mes ratées, ${m.n}` : m.n, ids: ids ? B.melange(ids) : tirer(B, m.t, m.nb), mode: 'examen', plus: { id, chrono: m.c, ...(ids ? { rat: 1 } : {}) } }; },
   jour: B => ({ titre: 'Défi du jour', ids: dixDe(B, B.graineDe('jour' + E.jourDe())), graine: 1, plus: {} }),
   faute: (B, { id } = {}) => id ? { titre: `Sans faute à ${ETAPES.find(e => e.id === defi(id).etape).ville}`, mode: 'mort', ...(({ ids, paliers }) => ({ ids, plus: { id, paliers } }))(serieFaute(B, defi(id))) } : ({ titre: 'Sans faute', ids: B.melange(B.TOUTES).map(q => q.id), mode: 'mort', plus: {} }),
   croix: () => { const g = 100 + hasard(9e5); return { titre: 'Carrefours 3D', ids: Array.from({ length: 10 }, (_, i) => 'K' + (g + i)), plus: {} }; },
@@ -49,7 +51,7 @@ export function parTheme(B, rep) { const T = {}; for (const id in rep) { const t
 export function conclure(B, s) {
   const ok = s.type === 'chrono' ? s.bons : bonnes(s), n = Object.keys(s.rep).length, p = Math.round(100 * ok / Math.max(1, s.ids.length)), th = parTheme(B, s.rep);
   const R = { type: s.type, titre: s.titre, ok, n: s.ids.length, note: `${ok} / ${s.ids.length}`, bon: p >= 80, phrase: '', rep: s.rep, th, bouton: 'Refaire une série', action: { type: 'serie' } };
-  if (n) E.finSession({ type: s.type, titre: s.titre, ok, n: s.ids.length, th, duree: s.duree });
+  if (n) E.finSession({ type: s.type, titre: s.titre, ok, n: s.ids.length, th, duree: s.duree, ...(s.type === 'mesure' ? { mes: s.plus.id, ...(s.plus.rat ? { rat: 1 } : {}) } : {}) });
   const encore = (type, args) => ({ type, args }), record = cle => { const r = E.record(cle, ok); return r ? ' Nouveau record.' : ` Record : ${E.etat.rec[cle] ?? 0}.`; };
   const reprendre = () => { const S = suivant(E.etat); return !S ? ['Retour à la route', { lien: '/route' }] : S.type === 'lecon' ? ['Leçon suivante', { lien: lienLecon(S.id) }] : S.type === 'halte' ? ['Halte panneaux', encore('halte', { id: S.id })] : ['Passer le péage', encore('peage', { id: S.id })]; };
   // Un défi posé sur la route : son record à lui, et ses propres phrases.
@@ -58,6 +60,7 @@ export function conclure(B, s) {
   const puisDefi = () => { const p = R.bon && !R.second && defiApres(E.etat, s.plus.id); if (p) R.second = [p.titre, encore(p.type, { id: p.id })]; };
   switch (s.type) {
     case 'examen': R.bon = ok >= 35; R.phrase = R.bon ? 'Reçu. Il fallait 35 bonnes réponses.' : `Pas encore. Il manque ${pl(35 - ok, 'bonne réponse', 'bonnes réponses')}.`; R.bouton = 'Nouvel examen'; R.action = encore('examen'); break;
+    case 'mesure': { const faux = s.ids.filter(id => !s.rep[id]?.[1]); R.bon = p >= 85; R.phrase = R.bon ? 'Tu maîtrises ces thèmes.' : `${p} % de réussite. Vise 85 %.`; R.bouton = 'Refaire'; R.action = encore('mesure', { id: s.plus.id }); if (faux.length) R.second = ['Mes ratées seulement', encore('mesure', { id: s.plus.id, ids: faux })]; break; }
     case 'lecon':
       R.phrase = R.bon ? 'Leçon validée.' : 'Il faut 4 bonnes réponses sur 5 pour valider la leçon.'; if (R.bon) E.finLecon(s.plus.id);
       [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('lecon', { id: s.plus.id })]; if (!R.bon) R.second = ['Relire la leçon', lienLecon(s.plus.id)]; puisDefi(); break;

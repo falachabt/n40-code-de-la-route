@@ -1,6 +1,6 @@
 // Progression de l'élève, gardée sur l'appareil. Le format est celui du serveur : deux copies se fusionnent sans perte.
 const CLE = 'n40-etat', CLE_SERIE = 'n40-serie', CLE_APP = 'n40-appareil', CLE_BILAN = 'n40-bilan';
-const vide = () => ({ v: 1, raz: 0, q: {}, jours: {}, lecons: {}, peages: {}, sess: [], badges: {}, jour: {}, rec: {}, reg: { ts: 0, son: false, but: 20, examen: '' } });
+const vide = () => ({ v: 1, raz: 0, q: {}, jours: {}, lecons: {}, peages: {}, sess: [], badges: {}, jour: {}, rec: {}, mesure: {}, reg: { ts: 0, son: false, but: 20, examen: '' } });
 const lire = c => { try { return JSON.parse(localStorage.getItem(c)); } catch { return null; } };
 const ecrire = (c, v) => { try { v == null ? localStorage.removeItem(c) : localStorage.setItem(c, JSON.stringify(v)); } catch { /* stockage refusé : la séance continue en mémoire */ } };
 
@@ -14,6 +14,7 @@ export function fusion(a, b) {
     for (const d in s.jours) for (const j in s.jours[d]) { (r.jours[d] ??= {})[j] = Math.max(r.jours[d][j] ?? 0, s.jours[d][j]); }
     for (const c of ['lecons', 'badges']) for (const k in s[c]) r[c][k] = Math.min(r[c][k] ?? Infinity, s[c][k]);
     for (const c of ['peages', 'rec']) for (const k in s[c]) r[c][k] = Math.max(r[c][k] ?? 0, s[c][k]);
+    for (const k in s.mesure) if (!r.mesure[k] || s.mesure[k].ts > r.mesure[k].ts) r.mesure[k] = s.mesure[k];
     for (const k in s.jour) if (!r.jour[k] || s.jour[k].ts < r.jour[k].ts) r.jour[k] = s.jour[k];
   }
   const vus = new Set();
@@ -61,6 +62,8 @@ export function finPeage(t, score) { etat.peages[t] = Math.max(etat.peages[t] ??
 export function record(k, n) { const avant = etat.rec[k] ?? 0; if (n > avant) { etat.rec[k] = n; sauver(); } return n > avant; }
 export function finSession(s) { etat.sess = [...etat.sess, { id: monAppareil() + Date.now().toString(36), t: Date.now(), ...s }].slice(-80); sauver(); }
 export function finJour(score, n) { etat.jour[jourDe()] ??= { score, n, ts: Date.now() }; sauver(); }
+export const nouvelId = () => monAppareil() + Date.now().toString(36);
+export function garderMesure(id, o) { etat.mesure = { ...etat.mesure, [id]: { ...o, ts: Date.now() } }; sauver(); }
 export function regler(o) { etat.reg = { ...etat.reg, ...o, ts: Date.now() }; sauver(); }
 export function badge(id) { if (etat.badges[id]) return false; etat.badges[id] = Date.now(); sauver(); return true; }
 export function toutEffacer() { etat = { ...vide(), raz: Date.now(), reg: { ...etat.reg, ts: Date.now() } }; garderSerie(null); garderBilan(null); sauver(); }

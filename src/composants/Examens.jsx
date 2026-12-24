@@ -1,14 +1,22 @@
 'use client';
+import { useState } from 'react';
+import { dernier, miens } from '../lib/mesure.js';
+import { pl } from '../lib/textes.js';
 import { useBanque, useEtat } from '../lib/usage.js';
 import Lancer from './Lancer.jsx';
-import { Rangee } from './Liste.jsx';
+import { Liste, Rangee } from './Liste.jsx';
 import Titre from './Titre.jsx';
+import Mesure from './Mesure.jsx';
 import ReglageVoix from './ReglageVoix.jsx';
+import Tiroir from './Tiroir.jsx';
 export default function Examens() {
-  const { etat } = useEtat(), B = useBanque(), mieux = n => Math.max(-1, ...etat.sess.filter(s => s.type === 'examen' && s.titre === `Examen blanc ${n}`).map(s => s.ok));
+  const { etat } = useEtat(), B = useBanque(), [ouvert, setOuvert] = useState(null), mieux = n => Math.max(-1, ...etat.sess.filter(s => s.type === 'examen' && s.titre === `Examen blanc ${n}`).map(s => s.ok));
   return <div className="page"><Titre intro="Comme le jour J : pas de correction pendant l’épreuve, tout à la fin. Mets-toi au calme, compte 14 minutes.">Examens blancs</Titre>
     <ul className="regles"><li><b>40</b> questions</li><li><b>20 s</b> chacune</li><li><b>35</b> pour réussir</li></ul>
     <ReglageVoix />
     <div className="examens">{Array.from({ length: 12 }, (_, i) => { const b = mieux(i + 1); return <Lancer key={i} type="examen" args={{ n: i + 1 }} aria-label={`Examen blanc ${i + 1}, ${b >= 0 ? `meilleur score ${b} sur 40` : 'à faire'}`} className={b >= 35 ? 'ok' : b >= 0 ? 'ko' : ''}><b>{i + 1}</b><span>{b >= 0 ? `${b} / 40` : 'À faire'}</span></Lancer>; })}</div>
-    <div className="large2"><ul className="liste-g"><Rangee type="examen" ico="series" titre="Examen surprise" note={`40 questions au hasard${B ? ` dans les ${B.TOUTES.length} de la banque` : ''}`} /></ul></div></div>;
+    <Liste titre="À ta façon" className="large2"><Rangee ico="reglages" titre="Créer un examen" note="Tes thèmes, 10 à 40 questions" disabled={!B} onClick={() => setOuvert({})} />
+      <Rangee type="examen" ico="series" titre="Examen surprise" note={`40 questions au hasard${B ? ` parmi ${B.TOUTES.length}` : ''}`} />
+      {B && miens(etat).map(m => { const d = dernier(etat, m.id); return <Rangee key={m.id} ico="examens" titre={m.n} note={`${pl(m.t.length, 'thème')}, ${m.nb} questions${m.c ? '' : ', sans chrono'}`} valeur={d ? `${d.ok} / ${d.n}` : null} onClick={() => setOuvert({ m })} />; })}</Liste>
+    {ouvert && <Tiroir titre={ouvert.m ? ouvert.m.n : 'Créer un examen'} className="etroite" fermer={() => setOuvert(null)}>{fermer => <Mesure B={B} m={ouvert.m} fermer={fermer} />}</Tiroir>}</div>;
 }
