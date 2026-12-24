@@ -1,7 +1,7 @@
-// Recopie la banque de questions du site dans src/banque.json. À relancer quand les questions changent.
+// Recopie la banque de questions du site dans src/banque.json. Lancé tout seul avant chaque mise en ligne du serveur (wrangler.jsonc).
 // Usage : node outils/exporter-banque.mjs [dossier du site statique]
 import { writeFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { pathToFileURL } from 'node:url';
-const site = resolve(process.argv[2] ?? new URL('../../n40', import.meta.url).pathname);
+const site = resolve(process.argv[2] ?? new URL('../../src/moteur', import.meta.url).pathname);
 const { TOUTES } = await import(pathToFileURL(site + '/js/banque.js').href);
 const vus = new Set(), L = [];
 for (const q of TOUTES) {

@@ -72,12 +72,9 @@ const DEFIS = join(DEST, 'data/defis.js'), defis = readFileSync(DEFIS, 'utf8').r
 for (let n = 1; n <= NB; n++) { const L = B.examen(n); if (L.length !== 40 || new Set(L).size !== 40 || L.some(id => !B.question(id))) throw new Error(`examen ${n} : ${L.length} questions, ${new Set(L).size} différentes`); }
 writeFileSync(join(ICI, 'src/lib/chiffres.json'), JSON.stringify({ examens: NB }) + '\n');
 
-/* Voix : une question dont l'énoncé ou une réponse a changé perd son enregistrement, la voix de l'appareil la lit en entier.
-   scripts/voix-textes.json garde l'empreinte de ce qui a été enregistré ; à compléter avec chaque nouvel enregistrement. */
-const VOIX = join(ICI, 'src/lib/voix.json'), voix = JSON.parse(readFileSync(VOIX)), DITS = join(ICI, 'scripts/voix-textes.json'), dit = q => court(JSON.stringify([q.q, q.a]));
-const dits = existsSync(DITS) ? JSON.parse(readFileSync(DITS)) : Object.fromEntries(voix.ids.map(id => [id, dit(B.question(id))])); if (!existsSync(DITS)) writeFileSync(DITS, JSON.stringify(dits, null, 0) + '\n');
-voix.ids = Object.keys(dits).filter(id => B.question(id) && dit(B.question(id)) === dits[id]); writeFileSync(VOIX, JSON.stringify(voix) + '\n');
-console.log(`${B.TOUTES.length} questions, ${NB} examens, ${voix.ids.length} lues par la voix enregistrée sur ${Object.keys(dits).length}.`);
+/* La voix enregistrée suit les textes. */
+await import('./voix.mjs');
+console.log(`${B.TOUTES.length} questions, ${NB} examens.`);
 
 const change = Object.keys(ecrans).filter(f => ancien.ecrans && ancien.ecrans[f] !== ecrans[f]);
 console.log(`${Object.keys(P).length} panneaux, géométrie : ${[...pur].join(', ')}.`);

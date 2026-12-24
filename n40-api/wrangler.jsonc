@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "n40-api",
   "main": "src/index.ts",
+  // Les défis posent toujours les mêmes questions que le site : la banque est relue dans ../src/moteur à chaque envoi.
+  "build": { "command": "node outils/exporter-banque.mjs", "watch_dir": "outils" },
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
   "preview_urls": false,

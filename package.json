@@ -6,6 +6,7 @@
   "description": "N40, entraînement au code de la route (permis B, France).",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/voix.mjs",
     "build": "next build",
     "start": "next start",
     "contenu": "node scripts/contenu.mjs"
