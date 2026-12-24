@@ -117,7 +117,7 @@ export const ETAPES = [
   ['Les sanctions','Dès 0,5 g/l, ou **0,2 en probatoire** : 135 € et **6 points**. Dès 0,8 g/l : **délit**, jusqu’à 3 ans de prison et 9 000 €. Refuser de souffler : pareil.','f:permis'],
   ['L’accompagnateur aussi','En conduite accompagnée, l’élève **et** l’accompagnateur doivent respecter les règles sur l’alcool et les drogues, même si un seul conduit.','s:probatoire'],
   ['L’éthylotest qui bloque la voiture','Un juge ou un préfet peut l’imposer. Je souffle : si j’ai bu, le moteur **ne démarre pas**. La limite est alors **0,2 g/l**.','f:alcoolP'],
-  ['Et l’assurance ?','Elle paie les victimes. Mais elle peut **refuser de réparer ma voiture** et arrêter mon contrat, même si je suis tous risques.','f:constat'],
+  ['Et l’assurance ?','Elle paie les victimes. Mais mes propres dégâts restent **à ma charge**, même si je suis tous risques. Elle peut aussi augmenter son prix et arrêter mon contrat.','f:constat'],
   ['Avant de sortir','Un conducteur sobre désigné, un taxi, une nuit sur place : on décide **avant** le premier verre. Un ami a bu ? Je **l’empêche** de conduire.','s:rueNuit']],
   retenir:['Probatoire : aucun verre.','Seul le temps fait baisser le taux.','6 points dès 0,5 g/l.'] },
  { id:'C2', titre:'Stupéfiants et médicaments', cartes:[
@@ -316,7 +316,7 @@ export const ETAPES = [
   ['Alerter','**112** partout en Europe. 15 SAMU, 17 police, 18 pompiers. **114** : pour ceux qui ne peuvent pas entendre ou parler, par SMS, tchat ou visio.','f:num'],
   ['Quoi dire','Le lieu exact (route, borne, village, direction), le nombre et l’état des blessés, les dangers. Je raccroche quand **l’opérateur** me le dit.','f:num'],
   ['Aider est une obligation','Au minimum, **j’alerte**, même sans diplôme : ne rien faire est un **délit**. Les secours sont déjà là ? Je passe lentement, sans m’arrêter.','s:campAccident'],
-  ['La voiture prend feu','J’éloigne tout le monde et j’alerte. Feu qui débute : extincteur **à la base des flammes**. Je n’ouvre pas le capot en grand, l’air le nourrit.','s:campAccident']],
+  ['La voiture prend feu','J’éloigne tout le monde et j’alerte. Feu qui débute : extincteur **à la base des flammes**, sans ouvrir le capot en grand. Feu bien pris, ou autoroute : je n’y touche pas.','s:campAccident']],
   retenir:['Protéger, alerter, secourir.','112, et 114 par SMS.','Triangle : 30 m, pas sur autoroute.'] },
  { id:'A2', titre:'Secourir', cartes:[
   ['Elle saigne beaucoup','J’**appuie** sur la plaie, la main protégée par un tissu ou un sac, sans relâcher. Garrot seulement si ça ne suffit pas, sur un bras ou une jambe.','f:hemo'],
@@ -426,7 +426,7 @@ export const ETAPES = [
   ['Moteur froid','Il consomme et pollue davantage **les premiers kilomètres**. Je pars tout de suite, en douceur, sans le laisser chauffer à l’arrêt.','s:campNeige'],
   ['Alléger','Coffre de toit vide : **10 à 20 %** de plus. Pneus sous-gonflés : plus aussi, et ils s’usent vite. Filtre à air encrassé, entretien en retard : pareil, avec plus de **pollution**.','s:coffre'],
   ['Dix kilomètres-heure','120 au lieu de 130 : **1 à 3 litres** gagnés sur 500 km.','s:auto'],
-  ['La climatisation','Elle fait consommer plus, surtout réglée **très froid**. J’**aère d’abord**, puis je règle à quelques degrés sous la température du dehors. Sur autoroute, fenêtres fermées.','s:rueParkee'],
+  ['La climatisation','Elle fait consommer plus, surtout réglée **très froid**. J’**aère d’abord**, puis je règle à 5 °C de moins que dehors, pas plus. Sur autoroute, fenêtres fermées.','s:rueParkee'],
   ['Électrique','Elle recharge **en ralentissant** et dans les descentes, pied levé. Silencieuse, elle surprend les **piétons** : je redouble d’attention.','s:recharge'],
   ['Aller loin en électrique','La batterie se vide vite avec la **vitesse**, le grand froid et le chauffage. Je réduis un peu l’allure et je prépare mes arrêts.','s:recharge']],
   retenir:['J’anticipe, je consomme moins.','Moteur coupé à l’arrêt.','Coffre de toit démonté.'] },
@@ -435,7 +435,7 @@ export const ETAPES = [
   ['Zone à faibles émissions','Chaque ville choisit les vignettes admises. Sans y avoir droit : **68 €**.','p:B56'],
   ['Pic de pollution','Vitesses abaissées et circulation limitée, en ville **et ailleurs**, même par beau temps. Je suis les panneaux, ou je laisse ma voiture.','p:B14_70'],
   ['Partager la voiture','**Covoiturage** : un même trajet à plusieurs. **Autopartage** : une même voiture, chacun son tour. **Parking relais** : je me gare, je finis en transports.','p:C1a'],
-  ['Le losange blanc','Voie réservée aux voitures avec **assez d’occupants**, aux bus et aux taxis. Seul à bord, je n’y roule pas. Une voie BUS, elle, reste aux bus.','s:autoLosange'],
+  ['Le losange blanc','Voie réservée aux voitures avec **assez d’occupants**, aux bus et aux taxis. Seul à bord : non, sauf voiture très propre si un petit panneau le permet. Une voie BUS reste aux bus.','s:autoLosange'],
   ['Jeter, vidanger','Mégot par la fenêtre : amende et incendie, même en hiver. Huile, batterie, vieux pneus : **garage ou déchèterie**, jamais la poubelle.','p:C3'],
   ['Le bruit','Modifier le pot d’échappement est **interdit partout**, de jour comme de nuit. Le bruit abîme la santé de ceux qui vivent à côté.','p:B16']],
   retenir:['Crit’Air : moins le chiffre est haut, mieux c’est.','ZFE : je vérifie avant d’entrer.','Court trajet : à pied ou à vélo.'] }]}
