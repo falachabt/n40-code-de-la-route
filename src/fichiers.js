@@ -4,7 +4,9 @@ export { T };
 let base = './', suivi = () => {}; const vu = { fait: 0, total: 0 };
 export const situer = (u, f) => { base = u; if (f) suivi = f; };
 export const adresse = u => base + u;
-async function lire(u) { vu.total++; const r = await fetch(base + u); if (!r.ok) throw new Error('Fichier introuvable : ' + u); const b = await r.arrayBuffer(); vu.fait++; suivi(vu.fait / Math.max(vu.total, 40)); return b; }
+/* à changer avec les fichiers de m/ et monde/ : le téléphone ne garde pas les anciens avec un jeu neuf */
+const LOT = '20261225a';
+async function lire(u) { vu.total++; const r = await fetch(base + u + '?l=' + LOT); if (!r.ok) throw new Error('Fichier introuvable : ' + u); const b = await r.arrayBuffer(); vu.fait++; suivi(vu.fait / Math.max(vu.total, 40)); return b; }
 export const json = async u => JSON.parse(new TextDecoder().decode(await lire(u)));
 async function dezip(u) { const b = await lire(u); if (new Uint8Array(b, 0, 1)[0] !== 31) return b; return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
 const TY = { i1: Int8Array, u1: Uint8Array, i2: Int16Array, u2: Uint16Array, u4: Uint32Array, i4: Int32Array, f4: Float32Array };
