@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import SCENES from '../moteur/data/scenes.js';
 import { voyant, schema } from '../moteur/js/figures.js';
 import version from '../moteur/version.json';
-import IMAGES from '../lib/blender.json';
+import BLENDER from '../lib/blender.json';
 import Ico from './Ico.jsx';
 import Panneau from './Panneau.jsx';
 import Plan, { planPossible } from './Plan.jsx';
@@ -17,8 +17,31 @@ const charger3d = () => moteur ??= Promise.all([import('../moteur/js/vue3d.js'),
   .then(([m, p]) => { m.donnerPanneaux(p); return m; }, e => { moteur = null; throw e; });
 
 /* Images Blender (scripts/blender.mjs) : celles qui existent remplacent la 3D au volant. Les autres scènes gardent la 3D. */
+const IMAGES = BLENDER.images;
 const adresse = (x, f = x.i) => `/blender/images/${f}?v=${x.v}`;
-export const precharger = v => { const x = typeof v === 'string' && v.startsWith('s:') && IMAGES[v.slice(2)]; if (x) new Image().src = adresse(x); };
+/* Moteur Blender des carrefours, chargé au premier carrefour affiché. Il décline une scène qu'il ne sait pas montrer ; un appareil sans WebGL 2, un fichier manquant ou un téléphone trop lent reviennent à la 3D dessinée. */
+let carrefours, lent = !BLENDER.moteur;
+const chargerCarrefours = () => carrefours ??= import('../blender/carrefour.js').then(m => { m.situer(`/blender/moteur/${BLENDER.moteur}/`); return m; }, e => { carrefours = null; throw e; });
+const auBlender = spec => !lent && spec?.r === 'x' && spec.ordre && !navigator.connection?.saveData;
+const PATIENCE = 4000;                                  // au-delà, la question s'affiche en 3D dessinée ; le décor finit d'arriver pour la suivante
+async function monterScene(boite, spec, encore) {
+  if (auBlender(spec)) try {
+    const m = await chargerCarrefours(); if (!encore()) return;
+    if (m.gere(spec)) {
+      let h; const p = m.monter(boite, spec, { surLent: () => { lent = true; } }), attente = new Promise((_, non) => { h = setTimeout(() => non('tard'), PATIENCE); });
+      try { await Promise.race([p.pret, attente]); return p; } catch (e) { p.pret.catch(() => { }); p.detruire(); if (!encore()) return; boite.replaceChildren(); boite.classList.remove('prete'); if (e !== 'tard') throw e; } finally { clearTimeout(h); }
+    }
+  } catch { lent = true; }
+  if (!encore()) return; const m = await charger3d(); if (!encore()) return; const p = m.monter(boite, spec); await p.pret; return p;
+}
+
+/* Prépare les questions qui suivent : leur image, ou le décor des carrefours (une seule fois). */
+let chauffe;
+export function precharger(v) {
+  const x = typeof v === 'string' && v.startsWith('s:') && IMAGES[v.slice(2)]; if (x) new Image().src = adresse(x);
+  const spec = typeof v === 'object' ? v : v?.startsWith('s:') && SCENES[v.slice(2)]; if (chauffe || !spec || !auBlender(spec)) return;
+  chauffe = chargerCarrefours().then(m => { if (!m.gere(spec)) { chauffe = null; return; } const p = m.monter(document.createElement('div'), spec, { vivant: false }); return p.pret.finally(() => p.detruire()); }).catch(() => { });
+}
 
 /* Image d'une question ou d'une carte : 's:' scène 3D, 'p:' panneaux, 'v:' voyant, 'f:' schéma, ou une scène déjà décrite. */
 export default function Visuel({ v, revele = false, decrire = false, complet = false }) {
@@ -60,7 +83,7 @@ function Scene({ spec, revele, retour }) {
   }, []);
   useEffect(() => {
     if (!proche) return; if (planPossible(spec) && !gere3d()) return setEtat('plan'); let la = true, p; setEtat('charge'); setVue(spec.cam ?? 'pov');
-    charger3d().then(m => { if (!la) return; p = pilote.current = m.monter(boite.current, spec); p.pret.then(() => { if (!la) return; setEtat('prete'); if (retour) setVue(p.vue()); }); }).catch(() => la && setEtat('panne'));
+    monterScene(boite.current, spec, () => la).then(q => { if (!q) return; if (!la) return q.detruire(); p = pilote.current = q; setEtat('prete'); if (retour) setVue(p.vue()); }).catch(() => la && setEtat('panne'));
     return () => { la = false; p?.detruire(); pilote.current = null; };
   }, [spec, essai, proche]);
   useEffect(() => {                                      // après la réponse : l'ordre de passage se joue

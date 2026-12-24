@@ -1,23 +1,43 @@
-// Reprend les images Blender des scènes : public/blender/images et leur liste, src/lib/blender.json.
-// Usage : node scripts/blender.mjs /chemin/vers/n40-blender/site     (à relancer à chaque lot)
-// Une scène absente de la liste garde la 3D dessinée dans le navigateur.
+// Reprend le travail Blender : images des scènes (public/blender/images, src/lib/blender.json) et moteur des carrefours (public/blender/moteur, src/blender).
+// Usage : node scripts/blender.mjs /chemin/vers/n40-blender/site [images|moteur]     (à relancer à chaque lot ; sans choix : les deux)
+// Une scène absente garde la 3D dessinée dans le navigateur.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import SCENES from '../src/moteur/data/scenes.js';
 
-const ICI = join(dirname(fileURLToPath(import.meta.url)), '..'), SRC = process.argv[2], DEST = join(ICI, 'public/blender/images');
-if (!SRC || !existsSync(join(SRC, 'images.json'))) { console.error('Pas de images.json dans ce dossier : rien à reprendre.'); process.exit(1); }
-const liste = JSON.parse(readFileSync(join(SRC, 'images.json'), 'utf8')), sortie = {}, gardes = new Set(), refus = [];
-// Un vrai WebP de 1280 x 800, avec un nom simple : sinon la scène garde sa 3D.
-const bonne = f => { if (!/^[\w-]+\.webp$/.test(basename(f)) || !existsSync(join(SRC, 'images', basename(f)))) return false; const b = readFileSync(join(SRC, 'images', basename(f))); if (b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP') return false; const t = b.toString('latin1', 12, 16), [l, h] = t === 'VP8X' ? [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)] : t === 'VP8 ' ? [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383] : [1 + (b.readUInt32LE(21) & 16383), 1 + (b.readUInt32LE(21) >>> 14 & 16383)]; return l === 1280 && h === 800; };
-mkdirSync(DEST, { recursive: true });
-for (const [nom, x] of Object.entries(liste).sort(([a], [b]) => a < b ? -1 : 1)) {
-  if (!SCENES[nom] || !bonne(x.i) || !/^[\w-]{4,64}$/.test(x.v ?? '')) { refus.push(nom); continue; }
-  const h = x.h && bonne(x.h); sortie[nom] = { i: basename(x.i), ...(h ? { h: basename(x.h) } : {}), v: x.v.slice(0, 10) };
-  for (const f of [x.i, h && x.h].filter(Boolean).map(f => basename(f))) { copyFileSync(join(SRC, 'images', f), join(DEST, f)); gardes.add(f); }
+const ICI = join(dirname(fileURLToPath(import.meta.url)), '..'), [, , SRC, QUOI] = process.argv, PUB = join(ICI, 'public/blender'), LISTE = join(ICI, 'src/lib/blender.json');
+if (!SRC || !existsSync(SRC)) { console.error('Indique le dossier livré : node scripts/blender.mjs /chemin/vers/n40-blender/site'); process.exit(1); }
+const sortie = JSON.parse(readFileSync(LISTE, 'utf8')), poids = L => (L.reduce((n, f) => n + statSync(f).size, 0) / 1e6).toFixed(1) + ' Mo';
+
+if (QUOI !== 'moteur') images(); if (QUOI !== 'images') moteur();
+writeFileSync(LISTE, JSON.stringify(sortie) + '\n');
+
+function images() {
+  if (!existsSync(join(SRC, 'images.json'))) return console.log('Images : pas encore de images.json.');
+  const liste = JSON.parse(readFileSync(join(SRC, 'images.json'), 'utf8')), gardes = new Set(), refus = [], DEST = join(PUB, 'images'); sortie.images = {};
+  // Un vrai WebP de 1280 x 800, avec un nom simple : sinon la scène garde sa 3D.
+  const bonne = f => { const n = basename(f), d = join(SRC, 'images', n); if (!/^[\w-]+\.webp$/.test(n) || !existsSync(d)) return false; const b = readFileSync(d); if (b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP') return false; const t = b.toString('latin1', 12, 16), [l, h] = t === 'VP8X' ? [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)] : t === 'VP8 ' ? [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383] : [1 + (b.readUInt32LE(21) & 16383), 1 + (b.readUInt32LE(21) >>> 14 & 16383)]; return l === 1280 && h === 800; };
+  mkdirSync(DEST, { recursive: true });
+  for (const [nom, x] of Object.entries(liste).sort(([a], [b]) => a < b ? -1 : 1)) {
+    if (!SCENES[nom] || !bonne(x.i) || !/^[\w-]{4,64}$/.test(x.v ?? '')) { refus.push(nom); continue; }
+    const h = x.h && bonne(x.h); sortie.images[nom] = { i: basename(x.i), ...(h ? { h: basename(x.h) } : {}), v: x.v.slice(0, 10) };
+    for (const f of [x.i, h && x.h].filter(Boolean).map(f => basename(f))) { copyFileSync(join(SRC, 'images', f), join(DEST, f)); gardes.add(f); }
+  }
+  for (const f of readdirSync(DEST)) if (!gardes.has(f)) rmSync(join(DEST, f));
+  console.log(`${Object.keys(sortie.images).length} scènes sur ${Object.keys(SCENES).length} en images Blender, ${gardes.size} fichiers, ${poids([...gardes].map(f => join(DEST, f)))}.` + (refus.length ? ` Laissées en 3D : ${refus.join(', ')}.` : ''));
 }
-for (const f of readdirSync(DEST)) if (!gardes.has(f)) rmSync(join(DEST, f));
-writeFileSync(join(ICI, 'src/lib/blender.json'), JSON.stringify(sortie) + '\n');
-const utiles = Object.values(SCENES).length, poids = [...gardes].reduce((n, f) => n + statSync(join(DEST, f)).size, 0);
-console.log(`${Object.keys(sortie).length} scènes sur ${utiles} en images Blender, ${gardes.size} fichiers, ${(poids / 1e6).toFixed(1)} Mo.` + (refus.length ? ` Laissées en 3D : ${refus.join(', ')}.` : ''));
+
+function moteur() {
+  const M = join(SRC, 'moteur'); if (!existsSync(join(M, 'js/carrefour.js'))) return console.log('Moteur des carrefours : pas encore livré.');
+  // Le code passe dans le paquet du site : même three.js, et l'adresse des décors vient toujours de situer().
+  const js = { 'moteur.js': readFileSync(join(M, 'js/moteur.js'), 'utf8').replace("'./vendor/three.module.min.js'", "'../moteur/vendor/three.module.min.js'"), 'carrefour.js': readFileSync(join(M, 'js/carrefour.js'), 'utf8').replace("new URL('../', import.meta.url).href", "''") };
+  if (!js['moteur.js'].includes("'../moteur/vendor/three.module.min.js'") || /import\.meta|\.\/vendor/.test(js['moteur.js'] + js['carrefour.js'])) throw new Error('Moteur : import inattendu, à regarder avant de le poser');
+  mkdirSync(join(ICI, 'src/blender'), { recursive: true }); for (const [n, s] of Object.entries(js)) writeFileSync(join(ICI, 'src/blender', n), s);
+  // Les fichiers vont dans un dossier au nom de leur empreinte : le navigateur les garde un an sans jamais en montrer d'anciens.
+  const D = readdirSync(M).filter(d => d === 'm' || /^decor-\w+$/.test(d)), F = D.flatMap(d => readdirSync(join(M, d)).filter(f => /^[\w-]+\.(webp|png|bin)$/.test(f)).map(f => [d, f])).sort(), h = createHash('sha256');
+  for (const [d, f] of F) h.update(`${d}/${f}`).update(readFileSync(join(M, d, f))); sortie.moteur = h.digest('hex').slice(0, 10);
+  const R = join(PUB, 'moteur'); rmSync(R, { recursive: true, force: true }); for (const d of D) mkdirSync(join(R, sortie.moteur, d), { recursive: true }); for (const [d, f] of F) copyFileSync(join(M, d, f), join(R, sortie.moteur, d, f));
+  console.log(`Moteur des carrefours : ${F.length} fichiers, ${poids(F.map(([d, f]) => join(M, d, f)))}, version ${sortie.moteur}.`);
+}

@@ -47,7 +47,7 @@ function Question({ B, serie, rang, avancer, terminer, sortir }) {
     serie.rep[q.id] = [[...c], juste ? 1 : 0]; serie.i = rang + 1; E.garderSerie(serie); E.noter(q.id, juste); taire();
     if (exam) return avancer(); setRendu({ juste }); annoncer((juste ? 'Bonne réponse. ' : 'Mauvaise réponse. ') + q.x);
   }, [q, serie, rang, exam, avancer]);
-  useEffect(() => { enonce.current.focus({ preventScroll: true }); precharger(B.question(serie.ids[rang + 1])?.v); }, [B, serie, rang]);
+  useEffect(() => { enonce.current.focus({ preventScroll: true }); for (const id of serie.ids.slice(rang + 1, rang + 4)) precharger(B.question(id)?.v); }, [B, serie, rang]);
   // La voix, tant qu'elle est allumée, lit chaque question dès son affichage. « ecoute » : la lecture est en cours, le temps n'a pas commencé.
   useEffect(() => {
     if (!voix || clos.current) { setEcoute(false); return; }
