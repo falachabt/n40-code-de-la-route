@@ -12,7 +12,7 @@ const anciennes = [...Object.keys(SLUG_LECON).map(id => ({ source: '/cours/' + i
 export default {
   poweredByHeader: false, reactStrictMode: true,
   env: { COMPTES: API ? '1' : '' },                       // allume les écrans de compte et de défi à deux
-  async headers() { return [{ source: '/:p*', headers: securite }, { source: '/panneaux/:f*.svg', headers: fixe }, { source: '/panneaux.json', headers: fixe }, { source: '/polices/:f*', headers: fixe }]; },
+  async headers() { return [{ source: '/:p*', headers: securite }, { source: '/panneaux/:f*.svg', headers: fixe }, { source: '/panneaux.json', headers: fixe }, { source: '/polices/:f*', headers: fixe }, { source: '/voix/:f*', headers: fixe }]; },
   async redirects() { return anciennes; },
   async rewrites() { return API ? [{ source: '/api/:p*', destination: `${API}/api/:p*` }] : []; }
 };

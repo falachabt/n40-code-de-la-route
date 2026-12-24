@@ -259,3 +259,5 @@ summary > span:first-child { flex: 1; min-width: 0; } .pts { flex: none; display
 @media (max-height: 520px) and (orientation: landscape) { .question .visuel:not(.grand) > :first-child { height: auto; aspect-ratio: 16/10; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 html.calme *, html.calme *::before, html.calme *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+/* Premier passage après la création du compte */
+.bienvenue { display: grid; gap: 14px; } .bienvenue label { font-weight: 700; }

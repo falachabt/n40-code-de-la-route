@@ -24,7 +24,9 @@ export function fusion(a, b) {
 
 // Vide au départ, sur le serveur comme au premier rendu : la page affichée et la page calculée sont identiques.
 export let etat = vide();
-let appareil = 'x', version = 0;
+let appareil = '', version = 0;
+// Créé à la première réponse seulement : une simple visite ne dépose rien.
+const monAppareil = () => { if (!appareil) { appareil = lire(CLE_APP) ?? Math.random().toString(36).slice(2, 8); ecrire(CLE_APP, appareil); } return appareil; };
 const ecoute = new Set();
 const previens = () => { version++; ecoute.forEach(f => f()); };
 export const abonner = f => { ecoute.add(f); return () => ecoute.delete(f); };
@@ -32,7 +34,7 @@ export const laVersion = () => version;
 
 export function demarrer() {                             // une fois, dans le navigateur
   if (version) return;
-  appareil = lire(CLE_APP) ?? Math.random().toString(36).slice(2, 8); ecrire(CLE_APP, appareil);
+  appareil = lire(CLE_APP) ?? '';
   etat = fusion(lire(CLE) ?? {}, {}); previens();
   addEventListener('storage', e => { if (e.key === CLE) { etat = e.newValue ? fusion(etat, lire(CLE) ?? {}) : vide(); previens(); } });
 }
@@ -49,7 +51,7 @@ const REPOS = [0, 1, 3, 7, 16, 35];
 export function noter(id, juste) {
   const [vues = 0, ok = 0, box = 0] = etat.q[id] ?? [], b = juste ? Math.min(5, box + 1) : 0, d = plusJours(REPOS[b]); d.setHours(0, 0, 0, 0);
   etat.q[id] = [vues + 1, ok + (juste ? 1 : 0), b, juste ? Math.floor(d / 6e4) : 0, Date.now()];
-  const j = jourDe(); (etat.jours[j] ??= {})[appareil] = (etat.jours[j][appareil] ?? 0) + 1; sauver();
+  const j = jourDe(); const a = monAppareil(); (etat.jours[j] ??= {})[a] = (etat.jours[j][a] ?? 0) + 1; sauver();
 }
 export const vu = id => !!etat.q[id], su = id => (etat.q[id]?.[2] ?? 0) > 0;
 export const aRevoir = id => { const s = etat.q[id]; return !!s && (s[2] === 0 || s[3] * 6e4 <= Date.now()); };
@@ -57,7 +59,7 @@ export const rate = id => etat.q[id]?.[2] === 0;
 export function finLecon(id) { etat.lecons[id] ??= Date.now(); sauver(); }
 export function finPeage(t, score) { etat.peages[t] = Math.max(etat.peages[t] ?? 0, score); sauver(); }
 export function record(k, n) { const avant = etat.rec[k] ?? 0; if (n > avant) { etat.rec[k] = n; sauver(); } return n > avant; }
-export function finSession(s) { etat.sess = [...etat.sess, { id: appareil + Date.now().toString(36), t: Date.now(), ...s }].slice(-80); sauver(); }
+export function finSession(s) { etat.sess = [...etat.sess, { id: monAppareil() + Date.now().toString(36), t: Date.now(), ...s }].slice(-80); sauver(); }
 export function finJour(score, n) { etat.jour[jourDe()] ??= { score, n, ts: Date.now() }; sauver(); }
 export function regler(o) { etat.reg = { ...etat.reg, ...o, ts: Date.now() }; sauver(); }
 export function badge(id) { if (etat.badges[id]) return false; etat.badges[id] = Date.now(); sauver(); return true; }

@@ -13,7 +13,7 @@ Une page, à relire avant d'ajouter un écran. Inspiré des principes publics d'
 ## Une seule chose en avant
 - Un bouton plein par écran (`.pan`), deux au grand maximum. Les autres : gris (`.pan.blanc`) ou texte bleu (`.lien`).
 - Une seule chose mise en avant : le grand panneau bleu (`.direction.vedette`, bouton blanc), comme sur l'accueil. Jamais de bordure de couleur ailleurs.
-- L'onglet actif garde son bloc bleu plein, icône et texte blancs (choix de Benny).
+- L'onglet actif garde son bloc bleu plein, icône et texte blancs (choix de l'éditeur).
 - On met en avant par le style, pas par la taille.
 - Le double filet « panneau routier » est réservé au panneau bleu, aux vrais panneaux et au logo : pas aux boutons.
 

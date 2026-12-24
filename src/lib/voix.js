@@ -13,9 +13,9 @@ export function morceaux(q, ordre) {
 }
 export const dureeLue = L => L.reduce((s, m) => s + m.t.length * PAR_LETTRE + 350, 0);
 
-/* La meilleure voix française présente : les voix « naturelles » d'abord. */
+/* La meilleure voix française. Celles de l'appareil d'abord : une voix « en ligne » envoie le texte lu à l'éditeur du navigateur. */
 function choisir() {
-  const L = synthese().getVoices().filter(v => /^fr/i.test(v.lang)), note = v => (/natural|neural|premium|enhanced|améliorée/i.test(v.name) ? 8 : 0) + (/FR$/i.test(v.lang) ? 4 : 0) + (/google|siri/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);
+  const L = synthese().getVoices().filter(v => /^fr/i.test(v.lang)), note = v => (/natural|neural|premium|enhanced|améliorée/i.test(v.name) ? 8 : 0) + (/FR$/i.test(v.lang) ? 4 : 0) + (/siri/i.test(v.name) ? 2 : 0) + (v.localService ? 16 : 0);
   return L.sort((a, b) => note(b) - note(a))[0] ?? null;
 }
 
@@ -49,6 +49,7 @@ export function lire(L, { fin, bloque } = {}) {
     S.speaking || S.pending ? plus(parler, 80) : parler();   // certains téléphones avalent la phrase dite juste après une coupure
   };
   if (!L.every(m => m.u)) return synthetiser(0);
+  L.slice(1).forEach(m => fetch(m.u, { priority: 'low' }).catch(() => { }));   // la suite est déjà là quand l'énoncé finit : pas de trou entre deux morceaux
   son ??= new Audio(); son.preload = 'auto';              // un seul lecteur pour tout : l'autorisation du premier appui reste valable
   const jouer = i => {
     if (!la()) return; if (i === L.length) return finir(); let garde;
