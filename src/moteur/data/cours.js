@@ -136,7 +136,7 @@ export const ETAPES = [
   ['Les heures à risque','Entre **2 h et 5 h**, et entre **13 h et 15 h**, mon corps ralentit. Un repas lourd, la chaleur et une route monotone aggravent tout.','s:autoNuit'],
   ['Sommeil, alcool, café','**17 heures** sans dormir, c’est comme conduire avec **0,5 g/l** d’alcool. Un café aide un peu, après 20 minutes environ. Il ne remplace pas le sommeil.','s:autoNuit'],
   ['Une route trop facile','Autoroute vide, régulateur allumé : moins j’ai à faire, moins je suis attentif, et mon pied **revient plus tard** sur le frein.','s:autoVide'],
-  ['Le téléphone','En main : **135 €, 3 points**, même au feu rouge, même à l’arrêt dans un bouchon. Avec une autre infraction en même temps, mon permis peut être **retenu sur place**.','f:tel'],
+  ['Le téléphone','En main : **135 €, 3 points**, même arrêté au feu ou dans un bouchon. Le préfet peut aussi **suspendre mon permis** 6 mois au plus. Avec une autre infraction, la police peut le retenir.','f:tel'],
   ['Rien dans les oreilles','Casque, écouteurs, oreillettes : **interdits**. Le système de la voiture est permis, mais ma tête est ailleurs : le risque est multiplié par **3** environ.','f:tel'],
   ['Un message = 70 mètres','5 secondes sans regarder à 50 km/h, c’est près de 70 m à l’aveugle. Risque multiplié par **23**.','s:rueTel'],
   ['Vidéo et montre connectée','Une vidéo sous mes yeux : **interdit, 3 points**, même dans un bouchon. Un message sur ma montre : je le lis une fois **stationné**.','s:rueBouchon'],
