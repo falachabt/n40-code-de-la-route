@@ -55,25 +55,27 @@ function cheminSur(r: string | null, env: Env) {
   try { const u = new URL(r, env.SITE); return u.origin === env.SITE && !u.pathname.startsWith('//') && !u.pathname.startsWith('/api/') ? u.pathname + u.search : '/'; } catch { return '/'; }
 }
 const aller = (url: string, ...cookies: string[]) => { const h = new Headers({ Location: url, 'Cache-Control': 'private, no-store', 'CDN-Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }); for (const c of cookies) h.append('Set-Cookie', c); return new Response(null, { status: 302, headers: h }); };
-const adresseRetour = (env: Env) => env.SITE + '/api/auth/google/retour';
+const AUTRES = ['https://n40-code.vercel.app'];
+const siteDe = (req: Request, env: Env) => { try { const o = new URL(req.headers.get('Referer') ?? '').origin; return o === env.SITE || AUTRES.includes(o) ? o : env.SITE; } catch { return env.SITE; } };
+const adresseRetour = (site: string) => site + '/api/auth/google/retour';
 
-export async function partir(url: URL, env: Env) {
+export async function partir(req: Request, url: URL, env: Env) { const site = siteDe(req, env);
   const state = aleatoire(24), nonce = aleatoire(24), verif = aleatoire(48), retour = cheminSur(url.searchParams.get('retour'), env);
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) { const u = new URL(retour, env.SITE); u.searchParams.set('connexion', 'erreur'); return aller(u.href); }                    // accès Google pas encore réglé
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) { const u = new URL(retour, site); u.searchParams.set('connexion', 'erreur'); return aller(u.href); }                    // accès Google pas encore réglé
   const g = new URL(env.GOOGLE_AUTORISATION ?? 'https://accounts.google.com/o/oauth2/v2/auth');
-  g.search = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: adresseRetour(env), response_type: 'code', scope: 'openid profile', state, nonce, code_challenge: await empreinte(verif), code_challenge_method: 'S256', prompt: 'select_account' }).toString();
-  return aller(g.href, poserCookie(DEPART, [state, nonce, verif, encodeURIComponent(retour)].join('~'), 600));
+  g.search = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: adresseRetour(site), response_type: 'code', scope: 'openid profile', state, nonce, code_challenge: await empreinte(verif), code_challenge_method: 'S256', prompt: 'select_account' }).toString();
+  return aller(g.href, poserCookie(DEPART, [state, nonce, verif, encodeURIComponent(retour), encodeURIComponent(site)].join('~'), 600));
 }
 
 export async function revenir(req: Request, url: URL, env: Env) {
-  const [state, nonce, verif, brut] = (cookie(req, DEPART) ?? '').split('~'); let retour = '/'; try { retour = cheminSur(decodeURIComponent(brut ?? '/'), env); } catch { /* cookie abîmé */ }
-  const fin = (r: string, ...c: string[]) => { const u = new URL(retour, env.SITE); u.searchParams.set('connexion', r); return aller(u.href, poserCookie(DEPART, '', 0), ...c); };
+  const [state, nonce, verif, brut, siteBrut] = (cookie(req, DEPART) ?? '').split('~'); let site = env.SITE; try { const o = decodeURIComponent(siteBrut ?? ''); if (o === env.SITE || AUTRES.includes(o)) site = o; } catch { /* cookie abîmé */ } let retour = '/'; try { retour = cheminSur(decodeURIComponent(brut ?? '/'), env); } catch { /* cookie abîmé */ }
+  const fin = (r: string, ...c: string[]) => { const u = new URL(retour, site); u.searchParams.set('connexion', r); return aller(u.href, poserCookie(DEPART, '', 0), ...c); };
   if (!state || !nonce || !verif || url.searchParams.get('state') !== state) return fin('erreur');                         // retour qui ne correspond à aucun départ de ce navigateur
   if (url.searchParams.get('error') === 'access_denied') return fin('refusee');
   const code = url.searchParams.get('code'); if (!code || code.length > 2000) return fin('erreur');
   let qui: { sub: string; prenom: unknown; photo: string | null };
   try {
-    const r = await fetch(env.GOOGLE_JETON ?? 'https://oauth2.googleapis.com/token', { method: 'POST', signal: AbortSignal.timeout(8000), body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: adresseRetour(env), grant_type: 'authorization_code', code_verifier: verif }) });
+    const r = await fetch(env.GOOGLE_JETON ?? 'https://oauth2.googleapis.com/token', { method: 'POST', signal: AbortSignal.timeout(8000), body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: adresseRetour(site), grant_type: 'authorization_code', code_verifier: verif }) });
     if (!r.ok) throw new Error('échange refusé ' + r.status);
     // Jeton reçu directement de Google en HTTPS avec notre secret : la signature n'a pas à être revérifiée (OpenID Connect Core, 3.1.3.7). Le contenu, si.
     const c = JSON.parse(debase64url((await r.json<{ id_token: string }>()).id_token.split('.')[1]!)) as Record<string, unknown>;
