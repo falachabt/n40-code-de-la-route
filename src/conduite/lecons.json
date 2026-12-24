@@ -1,0 +1,622 @@
+{
+ "v": 1,
+ "lecons": {
+  "L1": {
+   "titre": "Lire les panneaux",
+   "conduite": true,
+   "premiere": "ville.sens-interdit",
+   "situations": [
+    "ville.sens-interdit",
+    "ville.zone30",
+    "route.allure"
+   ],
+   "plusTard": [
+    "autonomie.panneaux",
+    "ville.agent"
+   ]
+  },
+  "L2": {
+   "titre": "Comprendre le marquage au sol",
+   "conduite": true,
+   "premiere": "ville.stop",
+   "situations": [
+    "autoroute.distance",
+    "ville.feu",
+    "ville.stop",
+    "ville.cedez",
+    "autoroute.entrer",
+    "autoroute.sortir"
+   ],
+   "plusTard": [
+    "partage.velo",
+    "partage.velo-campagne",
+    "route.tracteur"
+   ]
+  },
+  "L3": {
+   "titre": "Savoir qui passe",
+   "conduite": true,
+   "premiere": "ville.stop",
+   "situations": [
+    "ville.stop",
+    "ville.cedez",
+    "ville.droite",
+    "ville.droite-tromperie",
+    "ville.prioritaire",
+    "ville.gauche",
+    "ville.carrefour-bloque",
+    "ville.stop-masque",
+    "ville.tour",
+    "ville.feu-panne",
+    "ville.tourner-droite"
+   ],
+   "plusTard": [
+    "route.croiser-montagne"
+   ]
+  },
+  "L4": {
+   "titre": "Respecter les feux",
+   "conduite": true,
+   "premiere": "ville.feu",
+   "situations": [
+    "ville.feu",
+    "ville.feu-panne",
+    "ville.carrefour-bloque",
+    "conducteur.message-feu",
+    "ville.tour",
+    "partage.secours-feu"
+   ],
+   "plusTard": [
+    "ville.agent",
+    "ville.feu-jaune",
+    "route.train",
+    "autoroute.croix"
+   ]
+  },
+  "L5": {
+   "titre": "Prendre un giratoire",
+   "conduite": true,
+   "premiere": "ville.giratoire",
+   "situations": [
+    "ville.giratoire",
+    "ville.giratoire-gauche",
+    "ville.tour"
+   ],
+   "plusTard": [
+    "autonomie.panneaux"
+   ]
+  },
+  "L6": {
+   "titre": "Choisir sa vitesse et ses distances",
+   "conduite": true,
+   "premiere": "ville.zone30",
+   "situations": [
+    "ville.zone30",
+    "route.allure",
+    "route.distance",
+    "conducteur.passager",
+    "partage.ecole",
+    "autoroute.distance",
+    "autoroute.pluie",
+    "meteo.brouillard"
+   ],
+   "plusTard": [
+    "route.chargee"
+   ]
+  },
+  "L7": {
+   "titre": "Dépasser et croiser",
+   "conduite": true,
+   "premiere": "ville.obstacle",
+   "situations": [
+    "route.etre-depasse",
+    "ville.obstacle",
+    "autoroute.depasser",
+    "autonomie.voix"
+   ],
+   "plusTard": [
+    "route.depasser",
+    "partage.velo",
+    "partage.velo-campagne",
+    "route.tracteur",
+    "ville.travaux"
+   ]
+  },
+  "L9": {
+   "titre": "Le jaune : panneaux de chantier",
+   "conduite": true,
+   "premiere": "ville.travaux",
+   "situations": [],
+   "plusTard": [
+    "ville.travaux"
+   ]
+  },
+  "L8": {
+   "titre": "S’arrêter et stationner",
+   "conduite": true,
+   "premiere": "manoeuvres.creneau",
+   "situations": [
+    "manoeuvres.pente-montee",
+    "manoeuvres.pente-descente",
+    "manoeuvres.creneau",
+    "manoeuvres.bataille",
+    "conducteur.rappeler"
+   ],
+   "plusTard": [
+    "manoeuvres.epi"
+   ]
+  },
+  "C1": {
+   "titre": "Alcool : zéro calcul",
+   "conduite": true,
+   "premiere": "conducteur.soiree",
+   "situations": [
+    "conducteur.soiree",
+    "conducteur.un-verre"
+   ],
+   "plusTard": [
+    "conducteur.ami-bu"
+   ]
+  },
+  "C2": {
+   "titre": "Stupéfiants et médicaments",
+   "conduite": false,
+   "premiere": null,
+   "situations": [],
+   "plusTard": [
+    "conducteur.medicament"
+   ],
+   "aLaPlace": {
+    "pourquoi": "Il n’y a pas de bonne façon de conduire après : la seule bonne réponse est de ne pas partir.",
+    "propose": "Un choix avant de prendre le volant (« La boîte au triangle rouge »), puis les questions de la leçon."
+   }
+  },
+  "C3": {
+   "titre": "Fatigue, téléphone, attention",
+   "conduite": true,
+   "premiere": "conducteur.message",
+   "situations": [
+    "conducteur.appel",
+    "conducteur.message",
+    "conducteur.passager",
+    "conducteur.klaxon",
+    "route.colle",
+    "autoroute.monotone",
+    "conducteur.message-feu",
+    "conducteur.rappeler",
+    "conducteur.enfant",
+    "conducteur.fatigue",
+    "autonomie.voix",
+    "autonomie.moteur-coupe",
+    "prise.caler",
+    "prise.pas"
+   ],
+   "plusTard": [
+    "autoroute.pause"
+   ]
+  },
+  "C4": {
+   "titre": "Regarder loin, s’arrêter à temps",
+   "conduite": true,
+   "premiere": "prise.urgence",
+   "situations": [
+    "meteo.freiner-pluie",
+    "prise.trajectoire",
+    "partage.portiere",
+    "partage.deboite",
+    "conducteur.soleil",
+    "prise.arreter",
+    "prise.urgence",
+    "partage.ballon",
+    "route.distance",
+    "route.animal",
+    "ville.stop-masque"
+   ],
+   "plusTard": [
+    "ville.feu-jaune",
+    "pannes.bas-cote",
+    "route.tunnel",
+    "partage.moto",
+    "route.lacets",
+    "meteo.sous-virage"
+   ]
+  },
+  "R1": {
+   "titre": "Pluie, brouillard, neige, vent",
+   "conduite": true,
+   "premiere": "meteo.pluie",
+   "situations": [
+    "meteo.pluie",
+    "autoroute.pluie",
+    "meteo.brouillard",
+    "meteo.neige-demarrer",
+    "meteo.neige",
+    "meteo.neige-descente",
+    "meteo.freiner-pluie"
+   ],
+   "plusTard": [
+    "meteo.inondee",
+    "meteo.vent",
+    "meteo.aquaplanage",
+    "meteo.verglas",
+    "meteo.sous-virage",
+    "autoroute.regulateur"
+   ]
+  },
+  "R2": {
+   "titre": "Conduire la nuit",
+   "conduite": true,
+   "premiere": "meteo.nuit-ville",
+   "situations": [
+    "meteo.nuit-ville",
+    "meteo.nuit-route",
+    "meteo.nuit-pieton",
+    "pannes.phares"
+   ],
+   "plusTard": [
+    "meteo.ebloui"
+   ]
+  },
+  "R3": {
+   "titre": "Rouler sur autoroute",
+   "conduite": true,
+   "premiere": "autoroute.entrer",
+   "situations": [
+    "autoroute.sortie-ratee",
+    "autoroute.entrer",
+    "autoroute.depasser",
+    "autoroute.bouchon",
+    "autoroute.sortir",
+    "autoroute.sans-place",
+    "pannes.freins-autoroute",
+    "pannes.moteur",
+    "autoroute.distance"
+   ],
+   "plusTard": [
+    "autoroute.insertion-autre",
+    "autoroute.corridor",
+    "autoroute.croix",
+    "pannes.bau",
+    "autoroute.contresens",
+    "accident.temoin-autoroute"
+   ]
+  },
+  "R4": {
+   "titre": "Tunnel, train, montagne, travaux",
+   "conduite": true,
+   "premiere": "route.descente",
+   "situations": [
+    "route.animal",
+    "route.descente",
+    "prise.retrograder",
+    "prise.trajectoire",
+    "pannes.freins-chauds",
+    "meteo.neige-descente",
+    "pannes.freins-descente"
+   ],
+   "plusTard": [
+    "route.tunnel",
+    "route.train",
+    "route.train-bouchon",
+    "route.croiser-montagne",
+    "route.train-bloque",
+    "route.tunnel-feu",
+    "route.lacets",
+    "pannes.voie-detresse",
+    "ville.travaux"
+   ]
+  },
+  "U1": {
+   "titre": "Les piétons",
+   "conduite": true,
+   "premiere": "partage.pieton",
+   "situations": [
+    "partage.pieton",
+    "partage.masque",
+    "partage.ballon",
+    "partage.ecole",
+    "partage.hesite",
+    "ville.gauche",
+    "ville.tourner-droite",
+    "meteo.nuit-pieton"
+   ],
+   "plusTard": [
+    "partage.bus-pieton"
+   ]
+  },
+  "U2": {
+   "titre": "Vélos et trottinettes",
+   "conduite": true,
+   "premiere": "ville.tourner-droite",
+   "situations": [
+    "ville.tourner-droite",
+    "prise.quitter",
+    "partage.portiere"
+   ],
+   "plusTard": [
+    "partage.velo",
+    "partage.velo-campagne"
+   ]
+  },
+  "U3": {
+   "titre": "Motos et scooters",
+   "conduite": true,
+   "premiere": "ville.gauche",
+   "situations": [
+    "ville.gauche"
+   ],
+   "plusTard": [
+    "partage.moto",
+    "partage.interfiles"
+   ]
+  },
+  "U4": {
+   "titre": "Camions, bus, tracteurs",
+   "conduite": true,
+   "premiere": "partage.bus",
+   "situations": [],
+   "plusTard": [
+    "partage.bus",
+    "partage.bus-pieton",
+    "partage.poubelle",
+    "partage.camion-recule",
+    "route.tracteur",
+    "meteo.vent"
+   ]
+  },
+  "U5": {
+   "titre": "Urgences et partage",
+   "conduite": true,
+   "premiere": "partage.secours",
+   "situations": [
+    "partage.secours",
+    "partage.secours-face",
+    "partage.secours-feu",
+    "conducteur.klaxon",
+    "accident.secours-la",
+    "partage.deboite"
+   ],
+   "plusTard": [
+    "autoroute.insertion-autre"
+   ]
+  },
+  "D1": {
+   "titre": "Le permis à points",
+   "conduite": false,
+   "premiere": null,
+   "situations": [],
+   "plusTard": [],
+   "aLaPlace": {
+    "pourquoi": "Des règles administratives.",
+    "propose": "« Mon permis » dans le jeu : le solde bouge à chaque trajet, avec le stage et le délai expliqués."
+   }
+  },
+  "D2": {
+   "titre": "Papiers, assurance, constat",
+   "conduite": false,
+   "premiere": null,
+   "situations": [],
+   "plusTard": [
+    "accident.accrochage"
+   ],
+   "aLaPlace": {
+    "pourquoi": "Tout se passe voiture arrêtée.",
+    "propose": "« Ton premier accrochage » : protéger, puis remplir le constat."
+   }
+  },
+  "D3": {
+   "titre": "Ce que coûtent les infractions",
+   "conduite": true,
+   "premiere": "conducteur.appel",
+   "situations": [
+    "partage.pieton",
+    "conducteur.appel",
+    "ville.sens-interdit",
+    "conducteur.un-verre",
+    "ville.stop"
+   ],
+   "plusTard": []
+  },
+  "D4": {
+   "titre": "Contrôle technique, charge, remorque",
+   "conduite": false,
+   "premiere": null,
+   "situations": [],
+   "plusTard": [
+    "route.chargee",
+    "autonomie.long-trajet"
+   ],
+   "aLaPlace": {
+    "pourquoi": "Des durées, des poids, des mesures.",
+    "propose": "Les questions de la leçon, puis « La voiture chargée » quand elle sera prête."
+   }
+  },
+  "A1": {
+   "titre": "Protéger et alerter",
+   "conduite": true,
+   "premiere": "accident.croise",
+   "situations": [
+    "accident.secours-la",
+    "accident.croise"
+   ],
+   "plusTard": [
+    "accident.alerter",
+    "pannes.feu",
+    "accident.temoin-autoroute",
+    "accident.accrochage",
+    "pannes.bau",
+    "route.tunnel-feu"
+   ]
+  },
+  "A2": {
+   "titre": "Secourir",
+   "conduite": false,
+   "premiere": null,
+   "situations": [],
+   "plusTard": [
+    "accident.secourir"
+   ],
+   "aLaPlace": {
+    "pourquoi": "On secourt à pied.",
+    "propose": "« La personne ne répond pas » : les gestes dans l’ordre, sans conduite. Et une vraie formation aux premiers secours."
+   }
+  },
+  "P1": {
+   "titre": "S’installer",
+   "conduite": true,
+   "premiere": "prise.installer",
+   "situations": [
+    "prise.installer",
+    "prise.patinage",
+    "manoeuvres.cote",
+    "manoeuvres.cote-pied",
+    "prise.commandes"
+   ],
+   "plusTard": [
+    "autonomie.long-trajet"
+   ]
+  },
+  "P2": {
+   "titre": "Partir, manœuvrer, quitter",
+   "conduite": true,
+   "premiere": "prise.premiere",
+   "situations": [
+    "prise.demarrer",
+    "prise.premiere",
+    "prise.arreter",
+    "prise.automatique",
+    "prise.quitter",
+    "manoeuvres.recul",
+    "manoeuvres.quitter-place",
+    "prise.precision",
+    "prise.caler",
+    "manoeuvres.creneau",
+    "manoeuvres.demi-tour",
+    "manoeuvres.bataille",
+    "manoeuvres.sortie-masquee",
+    "manoeuvres.angle",
+    "prise.patinage",
+    "prise.vitesses",
+    "manoeuvres.cote",
+    "manoeuvres.pente-montee",
+    "manoeuvres.pente-descente",
+    "meteo.neige-demarrer",
+    "manoeuvres.cote-pied"
+   ],
+   "plusTard": [
+    "manoeuvres.recul-pieton",
+    "manoeuvres.epi"
+   ]
+  },
+  "M1": {
+   "titre": "Comprendre les voyants",
+   "conduite": true,
+   "premiere": "pannes.voyant-frein",
+   "situations": [
+    "pannes.voyant-frein",
+    "pannes.pneu-voyant",
+    "pannes.huile",
+    "pannes.surchauffe",
+    "pannes.direction",
+    "pannes.batterie",
+    "pannes.moteur",
+    "pannes.abs",
+    "prise.demarrer",
+    "meteo.nuit-route",
+    "pannes.freins-ville"
+   ],
+   "plusTard": []
+  },
+  "M2": {
+   "titre": "Pneus, freins, niveaux",
+   "conduite": true,
+   "premiere": "pannes.freins-descente",
+   "situations": [
+    "pannes.freins-chauds",
+    "pannes.freins-ville",
+    "pannes.freins-autoroute",
+    "pannes.freins-descente",
+    "pannes.accelerateur",
+    "pannes.pneu-avant",
+    "pannes.pneu-arriere",
+    "pannes.voyant-frein",
+    "pannes.pneu-voyant",
+    "route.descente"
+   ],
+   "plusTard": [
+    "autonomie.long-trajet",
+    "meteo.aquaplanage",
+    "pannes.voie-detresse",
+    "route.chargee"
+   ]
+  },
+  "M3": {
+   "titre": "Éclairage et commandes",
+   "conduite": true,
+   "premiere": "prise.commandes",
+   "situations": [
+    "prise.commandes",
+    "pannes.essence",
+    "pannes.phares",
+    "meteo.pluie",
+    "meteo.nuit-ville",
+    "autoroute.bouchon",
+    "accident.croise"
+   ],
+   "plusTard": []
+  },
+  "S1": {
+   "titre": "Attacher tout le monde",
+   "conduite": true,
+   "premiere": "prise.installer",
+   "situations": [
+    "conducteur.enfant-detache",
+    "prise.installer",
+    "conducteur.enfant"
+   ],
+   "plusTard": [
+    "pannes.bau"
+   ]
+  },
+  "S2": {
+   "titre": "Les aides à la conduite",
+   "conduite": true,
+   "premiere": "prise.urgence",
+   "situations": [
+    "prise.urgence",
+    "prise.automatique",
+    "autoroute.monotone",
+    "pannes.abs"
+   ],
+   "plusTard": [
+    "autoroute.regulateur"
+   ]
+  },
+  "E1": {
+   "titre": "Conduire en souplesse",
+   "conduite": true,
+   "premiere": "autonomie.souple",
+   "situations": [
+    "autonomie.moteur-coupe",
+    "prise.vitesses",
+    "prise.retrograder",
+    "prise.pas",
+    "autonomie.souple",
+    "prise.premiere",
+    "meteo.neige"
+   ],
+   "plusTard": []
+  },
+  "E2": {
+   "titre": "Crit’Air, ZFE et autres trajets",
+   "conduite": false,
+   "premiere": null,
+   "situations": [],
+   "plusTard": [],
+   "aLaPlace": {
+    "pourquoi": "Des vignettes et des choix de trajet.",
+    "propose": "Les questions de la leçon."
+   }
+  }
+ }
+}

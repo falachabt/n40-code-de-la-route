@@ -5,6 +5,7 @@ import { km } from '../moteur/js/parcours.js';
 import * as E from '../lib/etat.js';
 import { useBanque, useEtat } from '../lib/usage.js';
 import { estimation, BADGES } from '../lib/avancement.js';
+import { PRETES, reussie } from '../lib/conduite.js';
 import { pl } from '../lib/textes.js';
 import Barres from './Barres.jsx';
 export default function Progres() {
@@ -13,6 +14,7 @@ export default function Progres() {
   const X = estimation(B), ex = etat.sess.filter(s => s.type === 'examen').slice(-12), reg = etat.reg, tot = Object.keys(etat.jours).reduce((s, j) => s + E.faitLe(j), 0), suite = E.serieJours();
   const T = Object.fromEntries(ETAPES.map(e => { const L = B.deTheme(e.id); return [e.id, [L.filter(q => E.su(q.id)).length, L.length]]; }));
   const reste = reg.examen ? Math.round((new Date(reg.examen + 'T12:00') - E.plusJours(0)) / 864e5) : null;
+  const roule = Object.keys(etat.conduite.s ?? {}).length;
   const jours = Array.from({ length: 28 }, (_, i) => { const j = E.jourDe(E.plusJours(i - 27)); return { j, n: E.faitLe(j) }; });
   return <div className="page">
     <div className="titre"><h1>{X.vues < 40 ? 'Tes progrès' : X.score >= 37 ? 'Tu es prêt à passer le code' : X.score >= 35 ? 'Tu y es presque' : 'Continue, ça monte'}</h1></div>
@@ -20,6 +22,7 @@ export default function Progres() {
     <div className="chiffres">
       <div><b>{X.vues < 40 ? '?' : `${X.score} / 40`}</b><span>{X.vues < 40 ? `Réponds à ${40 - X.vues} questions de plus pour voir ton score estimé` : 'score estimé d’après tes réponses'}</span></div>
       <div><b>{km(etat)} km</b><span>sur {KM_TOTAL}</span></div><div><b>{suite}</b><span>{suite > 1 ? 'jours' : 'jour'} de suite</span></div><div><b>{tot}</b><span>{tot > 1 ? 'réponses données' : 'réponse donnée'}</span></div>
+      {roule > 0 && PRETES.length > 0 && <div><b>{PRETES.filter(s => reussie(etat, s.id)).length} / {PRETES.length}</b><span>situations réussies au volant</span></div>}
       {reste != null && reste >= 0 && <div><b>J-{reste}</b><span>avant ton examen</span></div>}
     </div>
     <div className="deux"><section><h2>Questions réussies par thème</h2><Barres T={T} /></section>

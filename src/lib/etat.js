@@ -1,9 +1,14 @@
 // Progression de l'élève, gardée sur l'appareil. Le format est celui du serveur : deux copies se fusionnent sans perte.
 const CLE = 'n40-etat', CLE_SERIE = 'n40-serie', CLE_APP = 'n40-appareil', CLE_BILAN = 'n40-bilan';
-const vide = () => ({ v: 1, raz: 0, q: {}, jours: {}, lecons: {}, peages: {}, sess: [], badges: {}, jour: {}, rec: {}, mesure: {}, reg: { ts: 0, son: false, but: 20, examen: '' } });
+const vide = () => ({ v: 1, raz: 0, q: {}, jours: {}, lecons: {}, peages: {}, sess: [], badges: {}, jour: {}, rec: {}, mesure: {}, conduite: {}, reg: { ts: 0, son: false, but: 20, examen: '' } });
 const lire = c => { try { return JSON.parse(localStorage.getItem(c)); } catch { return null; } };
 const ecrire = (c, v) => { try { v == null ? localStorage.removeItem(c) : localStorage.setItem(c, JSON.stringify(v)); } catch { /* stockage refusé : la séance continue en mémoire */ } };
 
+/* Conduite : par situation, [n essais, m moins de points perdus, r première réussite, puis le dernier essai : t quand, d points perdus, h façon, f fautes, l leçons à revoir]. Le permis p est le plus récent. */
+export function fusionConduite(a = {}, b = {}) {
+  const s = { ...a.s }; for (const k in b.s) { const x = s[k], y = b.s[k]; s[k] = !x ? y : { ...(x.t >= y.t ? x : y), n: Math.max(x.n, y.n), m: Math.min(x.m, y.m), ...(x.r || y.r ? { r: Math.min(x.r || Infinity, y.r || Infinity) } : {}) }; }
+  const p = (a.p?.t ?? 0) >= (b.p?.t ?? 0) ? a.p : b.p; return { ...(Object.keys(s).length ? { s } : {}), ...(p ? { p } : {}) };
+}
 export function fusion(a, b) {
   a = { ...vide(), ...a }; b = { ...vide(), ...b };
   if (a.raz !== b.raz) return a.raz > b.raz ? a : b;
@@ -15,6 +20,7 @@ export function fusion(a, b) {
     for (const c of ['lecons', 'badges']) for (const k in s[c]) r[c][k] = Math.min(r[c][k] ?? Infinity, s[c][k]);
     for (const c of ['peages', 'rec']) for (const k in s[c]) r[c][k] = Math.max(r[c][k] ?? 0, s[c][k]);
     for (const k in s.mesure) if (!r.mesure[k] || s.mesure[k].ts > r.mesure[k].ts) r.mesure[k] = s.mesure[k];
+    r.conduite = fusionConduite(r.conduite, s.conduite);
     for (const k in s.jour) if (!r.jour[k] || s.jour[k].ts < r.jour[k].ts) r.jour[k] = s.jour[k];
   }
   const vus = new Set();
@@ -64,6 +70,14 @@ export function finSession(s) { etat.sess = [...etat.sess, { id: monAppareil() +
 export function finJour(score, n) { etat.jour[jourDe()] ??= { score, n, ts: Date.now() }; sauver(); }
 export const nouvelId = () => monAppareil() + Date.now().toString(36);
 export function garderMesure(id, o) { etat.mesure = { ...etat.mesure, [id]: { ...o, ts: Date.now() } }; sauver(); }
+/* Un essai de conduite, tel que le jeu le rend (voir n40-conduite/SITE.md). Une conduite libre ne compte que pour le permis. */
+export function noterConduite(o) {
+  const t = Date.now(), nb = x => Number.isFinite(x) && x > 0 ? Math.round(x) : 0, F = Array.isArray(o.fautes) ? o.fautes : [], neuf = {};
+  if (o.situation) { const x = etat.conduite.s?.[o.situation], d = nb(o.points), bon = !!o.fini && !F.some(f => nb(f.points)), l = [...new Set(F.map(f => f.lecon).filter(Boolean))].slice(0, 6);
+    neuf.s = { [o.situation]: { n: (x?.n ?? 0) + 1, m: o.fini ? d : 99, t, d, h: o.facon, fini: o.fini ? 1 : 0, f: F.map(f => f.id).slice(0, 12), l, ...(bon ? { r: t } : {}) } }; }
+  if (o.permis && Number.isFinite(o.permis.pts)) neuf.p = { prob: !!o.permis.prob, pts: Math.max(0, Math.min(12, o.permis.pts)), t };
+  etat.conduite = fusionConduite(etat.conduite, neuf); sauver();
+}
 export function regler(o) { etat.reg = { ...etat.reg, ...o, ts: Date.now() }; sauver(); }
 export function badge(id) { if (etat.badges[id]) return false; etat.badges[id] = Date.now(); sauver(); return true; }
 export function toutEffacer() { etat = { ...vide(), raz: Date.now(), reg: { ...etat.reg, ts: Date.now() } }; garderSerie(null); garderBilan(null); sauver(); }

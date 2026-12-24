@@ -12,7 +12,7 @@ const anciennes = [...Object.keys(SLUG_LECON).map(id => ({ source: '/cours/' + i
 export default {
   poweredByHeader: false, reactStrictMode: true,
   env: { COMPTES: API ? '1' : '', VERSION: process.env.VERCEL_GIT_COMMIT_SHA ?? 'local' },                       // allume les écrans de compte et de défi à deux
-  async headers() { return [{ source: '/:p*', headers: securite }, { source: '/panneaux/:f*.svg', headers: fixe }, { source: '/panneaux.json', headers: fixe }, { source: '/polices/:f*', headers: fixe }, { source: '/voix/:f*', headers: fixe }, { source: '/blender/:f*', headers: fixe }, { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }]; },
+  async headers() { return [{ source: '/:p*', headers: securite }, { source: '/panneaux/:f*.svg', headers: fixe }, { source: '/panneaux.json', headers: fixe }, { source: '/polices/:f*', headers: fixe }, { source: '/voix/:f*', headers: fixe }, { source: '/blender/:f*', headers: fixe }, { source: '/conduite/:f*', headers: fixe }, { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }]; },
   async redirects() { return anciennes; },
   async rewrites() { return API ? [{ source: '/api/:p*', destination: `${API}/api/:p*` }] : []; }
 };
