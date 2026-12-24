@@ -88,3 +88,7 @@ Fichiers changés : `data/scenes.js`, `data/q1.js` (image de deux questions), `d
 - `data/ressemble.js` : trois sosies par panneau, et `TEXTES` pour les fausses réponses écrites à la main.
 - `js/priorite.js` : avec un seul véhicule, le carrefour propose deux « Oui » et deux « Non », chacun avec sa raison (`ouiNon`).
 - `js/defis.js` : questions éclair jusqu'à 170 caractères.
+
+## Lot du 24 décembre, soir : les cours suivent les questions durcies
+- `data/cours.js` : 354 cartes au lieu de 200 (154 ajoutées, 80 reprises), mêmes 37 leçons, mêmes identifiants, « À retenir » inchangé. Aucune question modifiée, aucune image nouvelle.
+- Relevé question par question : 319 questions écrites sur 654 trouvaient leur règle dans le cours, toutes la trouvent maintenant. Si une question ou une carte change, reprendre le relevé.
