@@ -74,7 +74,7 @@ function Question({ B, serie, rang, avancer, terminer, sortir }) {
     <div className="barre"><button type="button" onClick={sortir} aria-label="Quitter et garder ma place"><Ico n="fermer" /></button><div className="avance" role="progressbar" aria-label="Avancement" aria-valuemin={0} aria-valuemax={NT} aria-valuenow={ou}><i style={{ width: `${100 * (ou + (rendu ? 1 : 0)) / NT}%` }} /></div><span className="num">{N > 90 && !P ? rang + 1 : `${ou + 1} / ${NT}`}</span><BoutonVoix /></div>
     <h1 className="sr">{serie.titre}</h1>
     {temps && <div className={'compte' + (ecoute ? ' ecoute' : '')}><div className="chrono" ref={jauge}><i /></div>{ecoute ? <span key="e">{bloquee ? 'Touche l’écran pour la voix' : 'Écoute, le temps attend'}</span> : <span key="s" ref={reste} aria-hidden="true" />}</div>}
-    <div className="question"><Visuel v={q.v} revele={!!rendu} />
+    <div className="question"><Visuel v={q.v} enonce={q.q} revele={!!rendu} />
       <div><p className="enonce" id="s-q" ref={enonce} tabIndex={-1}>{typo(q.q)}<small>{attendues(q.ok.length)}</small></p>
         <div className="reponses" role="group" aria-labelledby="s-q">{ordre.map((x, k) => { const bon = q.ok.includes(x), mis = choix.includes(x); return <button key={x} type="button" aria-pressed={mis} disabled={!!rendu} className={!rendu ? '' : bon ? 'ok' : mis ? 'ko' : ''} onClick={() => cocher(x)}><b>{'ABCD'[k]}</b><span>{typo(q.a[x])}</span>{rendu && (bon || mis) && <em>{bon ? 'Bonne' : 'Fausse'}</em>}</button>; })}</div>
         {rendu && <div className={'correction' + (rendu.juste ? '' : ' faux')} ref={correction}><h2>{rendu.juste ? 'Bonne réponse' : 'Ce n’est pas ça'}</h2><p>{typo(q.x)}</p><PlusDeDetails q={q} /><small>{q.ref}. Leçon : {le.titre}.</small></div>}

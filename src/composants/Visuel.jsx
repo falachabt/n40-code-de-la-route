@@ -44,11 +44,11 @@ export function precharger(v) {
 }
 
 /* Image d'une question ou d'une carte : 's:' scène 3D, 'p:' panneaux, 'v:' voyant, 'f:' schéma, ou une scène déjà décrite. */
-export default function Visuel({ v, revele = false, decrire = false, complet = false }) {
+export default function Visuel({ v, enonce, revele = false, decrire = false, complet = false }) {
   const type = typeof v === 'object' ? 's' : v[0], code = typeof v === 'object' ? v : v.slice(2);
   if (type === 's') return typeof code !== 'object' && IMAGES[code] ? <Photo key={code} x={IMAGES[code]} spec={SCENES[code]} revele={revele} /> : <Scene spec={typeof code === 'object' ? code : SCENES[code]} revele={revele} />;
   if (type === 'p') { const L = code.split(' '); return <div className="visuel"><div className={`panneaux n${L.length}`}>{L.map(c => <i key={c}><Panneau code={c} decrire={decrire || revele} presse /></i>)}</div></div>; }
-  if (type === 'f' && BLENDER.dessins?.[code]) return <Dessin key={code} x={BLENDER.dessins[code]} code={code} complet={complet || revele} />;
+  if (type === 'f' && BLENDER.dessins?.[code] && (complet || revele || !BLENDER.dessins[code].attend?.includes(enonce))) return <Dessin key={code} x={BLENDER.dessins[code]} code={code} complet={complet || revele} />;
   return <div className="visuel"><div className={'schema' + (type === 'v' ? ' voyant' : '')} dangerouslySetInnerHTML={{ __html: type === 'v' ? voyant(code) : schema(code, complet || revele) }} /></div>;
 }
 

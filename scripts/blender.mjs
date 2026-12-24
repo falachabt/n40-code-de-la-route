@@ -17,11 +17,12 @@ const REFUSEES = {};
 // Vues d'en haut refusées : ce que la question demande n'y est pas. « Voir d'en haut » passe alors par la 3D.
 const SANS_HAUT = {};
 // Dessins refusés : le schéma reste.
-const DESSINS_REFUSES = {
-  'f:siege': ['cf5e9b7f', 'la ceinture disparaît dans l’épaule'],
-  'f:pneu': ['69e97b07', 'les témoins d’usure ne se voient pas']
-};
+const DESSINS_REFUSES = {};
+// Questions dont le dessin montre la réponse : le schéma d'abord, le dessin une fois la réponse donnée.
+const DESSINS_APRES = { 'f:siege': ['Je tiens le volant :'] };
 
+// Même empreinte : l'image déjà posée reste, même si les métadonnées du fichier reçu ont bougé.
+const avant = existsSync(LISTE) ? JSON.parse(readFileSync(LISTE, 'utf8')) : {}, poser = (de, vers, pareil) => { if (!pareil || !existsSync(vers)) copyFileSync(de, vers); };
 if (QUOI !== 'moteur') { images(); dessins(); } if (QUOI !== 'images') moteur();
 writeFileSync(LISTE, JSON.stringify(sortie) + '\n');
 
@@ -34,7 +35,7 @@ function images() {
   for (const [nom, x] of Object.entries(liste).sort(([a], [b]) => a < b ? -1 : 1)) {
     if (REFUSEES[nom]?.[0] === x.v || !SCENES[nom] || !bonne(x.i) || !/^[\w-]{4,64}$/.test(x.v ?? '')) { refus.push(nom); continue; }
     const h = x.h && SANS_HAUT[nom]?.[0] !== x.v && bonne(x.h, 900); sortie.images[nom] = { i: basename(x.i), ...(h ? { h: basename(x.h) } : {}), v: x.v.slice(0, 10) };
-    for (const f of [x.i, h && x.h].filter(Boolean).map(f => basename(f))) { copyFileSync(join(SRC, 'images', f), join(DEST, f)); gardes.add(f); }
+    for (const f of [x.i, h && x.h].filter(Boolean).map(f => basename(f))) { poser(join(SRC, 'images', f), join(DEST, f), avant.images?.[nom]?.v === sortie.images[nom].v); gardes.add(f); }
   }
   for (const f of readdirSync(DEST)) if (!gardes.has(f)) rmSync(join(DEST, f));
   console.log(`${Object.keys(sortie.images).length} scènes sur ${Object.keys(SCENES).length} en images Blender, ${gardes.size} fichiers, ${poids([...gardes].map(f => join(DEST, f)))}.` + (refus.length ? ` Laissées en 3D : ${refus.join(', ')}.` : ''));
@@ -46,8 +47,8 @@ function dessins() {
   const bon = f => /^dessins\/[\w-]+\.webp$/.test(f ?? '') && existsSync(join(SRC, f)) && readFileSync(join(SRC, f)).toString('latin1', 8, 12) === 'WEBP';
   for (const [k, x] of Object.entries(JSON.parse(readFileSync(D, 'utf8')))) {
     if (!utiles().has(k)) continue; if (DESSINS_REFUSES[k]?.[0] === x.v || !bon(x.i) || !/^[\w-]{4,64}$/.test(x.v ?? '')) { refus.push(k); continue; }
-    sortie.dessins[k.slice(2)] = { i: basename(x.i), ...(bon(x.apres) ? { apres: basename(x.apres) } : {}), alt: String(x.alt).replace(/[<>]/g, ''), v: x.v.slice(0, 10) };
-    for (const f of [x.i, bon(x.apres) && x.apres].filter(Boolean)) { copyFileSync(join(SRC, f), join(DEST, basename(f))); gardes.add(basename(f)); }
+    sortie.dessins[k.slice(2)] = { i: basename(x.i), ...(bon(x.apres) ? { apres: basename(x.apres) } : {}), alt: String(x.alt).replace(/[<>]/g, ''), ...(DESSINS_APRES[k] ? { attend: DESSINS_APRES[k] } : {}), v: x.v.slice(0, 10) };
+    for (const f of [x.i, bon(x.apres) && x.apres].filter(Boolean)) { poser(join(SRC, f), join(DEST, basename(f)), avant.dessins?.[k.slice(2)]?.v === x.v.slice(0, 10)); gardes.add(basename(f)); }
   }
   for (const f of readdirSync(DEST)) if (!gardes.has(f)) rmSync(join(DEST, f));
   console.log(`${Object.keys(sortie.dessins).length} dessins en images Blender.` + (refus.length ? ` Laissés en schéma : ${refus.join(', ')}.` : ''));
