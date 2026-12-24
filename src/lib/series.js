@@ -64,7 +64,7 @@ export function conclure(B, s) {
     case 'mesure': { const faux = s.ids.filter(id => !s.rep[id]?.[1]); R.bon = p >= 85; R.phrase = R.bon ? 'Tu maîtrises ces thèmes.' : `${p} % de réussite. Vise 85 %.`; R.bouton = 'Refaire'; R.action = encore('mesure', { id: s.plus.id }); if (faux.length) R.second = ['Mes ratées seulement', encore('mesure', { id: s.plus.id, ids: faux })]; break; }
     case 'lecon':
       R.phrase = R.bon ? 'Leçon validée.' : 'Il faut 4 bonnes réponses sur 5 pour valider la leçon.'; if (R.bon) E.finLecon(s.plus.id);
-      [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('lecon', { id: s.plus.id })]; if (!R.bon) R.second = ['Relire la leçon', lienLecon(s.plus.id)]; puisDefi(); break;
+      if (R.bon) R.lecon = s.plus.id; [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('lecon', { id: s.plus.id })]; if (!R.bon) R.second = ['Relire la leçon', lienLecon(s.plus.id)]; puisDefi(); break;
     case 'halte':
       E.finPeage(s.plus.id, p); R.phrase = R.bon ? 'Halte validée. Ces panneaux sont à toi.' : 'Il faut 80 % pour valider la halte. Tu peux aussi continuer la route.';
       [R.bouton, R.action] = R.bon ? reprendre() : ['Réessayer', encore('halte', { id: s.plus.id })]; puisDefi(); break;

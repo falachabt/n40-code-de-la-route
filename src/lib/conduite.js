@@ -1,0 +1,18 @@
+// L'onglet « Conduire » : les modules, les situations et les résultats gardés dans la progression.
+import MODULES from '../conduite/index.json';
+export { MODULES };
+export const SITUATIONS = MODULES.flatMap(m => m.situations.map(s => ({ ...s, module: m.id }))), PRETES = SITUATIONS.filter(s => s.pret);
+export const FACONS = { code: ['Code', 'Boîte automatique. Tu t’occupes des règles.'], geste: ['Conduite', 'Boîte manuelle. Embrayage, vitesses, sans calcul de points.'], mixte: ['Les deux', 'Boîte manuelle, et les règles en plus.'] };
+export const trouver = id => SITUATIONS.find(s => s.id === id), module = id => MODULES.find(m => m.id === id);
+export const lienModule = id => '/conduire/' + id;
+/* La façon choisie si la situation l'accepte, sinon celle que le programme conseille. */
+export const faconDe = (s, f) => s.facons.includes(f) ? f : s.facons[0];
+export const lienVolant = (s, f, retour) => '/volant?' + new URLSearchParams({ ...(s ? { s: s.id, f: faconDe(s, f) } : {}), ...(retour ? { r: retour } : {}) });
+/* Résultats : voir noterConduite dans etat.js. */
+export const essai = (etat, id) => etat.conduite.s?.[id], reussie = (etat, id) => !!essai(etat, id)?.r;
+/* La prochaine à faire, dans l'ordre du programme : d'abord celles qui se jouent de la façon choisie. */
+export const suivante = (etat, f, apres) => { const i = PRETES.findIndex(s => s.id === apres), L = [...PRETES.slice(i + 1), ...PRETES.slice(0, Math.max(0, i))].filter(s => !reussie(etat, s.id)); return L.find(s => s.facons.includes(f)) ?? L[0] ?? null; };
+export const deLecon = id => { const L = PRETES.filter(s => s.lecons.includes(id)); return L.sort((a, b) => a.lecons.indexOf(id) - b.lecons.indexOf(id)); };
+/* Le dernier essai, s'il date de moins d'une heure : c'est lui que la leçon propose de reprendre. */
+export const recent = (etat, adresse) => { const [id, x] = Object.entries(etat.conduite.s ?? {}).sort((a, b) => b[1].t - a[1].t)[0] ?? []; return x && Date.now() - x.t < 36e5 && x.l?.includes(adresse) ? trouver(id) : null; };
+export const etatDe = x => !x ? null : x.r ? 'Réussie' : !x.fini ? 'À refaire' : `${x.d} point${x.d > 1 ? 's' : ''} perdu${x.d > 1 ? 's' : ''}`;

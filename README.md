@@ -15,6 +15,8 @@ npm run dev
 - `src/moteur`, `public/panneaux`, `public/panneaux.json` : contenu et moteur 3D, **copiés, jamais modifiés ici**. Voir `docs/CONTENU.md`.
 - `npm run contenu -- /chemin/vers/n40` reprend une nouvelle livraison de contenu et signale ce qu'il faut reporter dans les écrans.
 
+- `src/conduite`, `public/conduite` : le jeu de conduite et son programme, **posés par `node scripts/conduite.mjs`, jamais modifiés ici**. Le jeu vit sur la branche `jeu`. Il n'est chargé que sur `/volant`.
+
 La 3D (three.js) n'est chargée que dans le navigateur, à la première scène. La banque de questions n'est chargée que sur les écrans qui s'en servent.
 
 - `n40-api` : serveur Cloudflare des comptes et des défis à deux, indépendant du site. Voir `n40-api/LISEZMOI.md`.

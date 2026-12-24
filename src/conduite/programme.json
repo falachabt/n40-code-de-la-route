@@ -1,0 +1,316 @@
+{
+ "v": 1,
+ "provisoire": true,
+ "modules": [
+  {
+   "id": "prise-en-main",
+   "titre": "Prise en main",
+   "resume": "S’installer, démarrer, passer les vitesses, s’arrêter.",
+   "situations": [
+    {
+     "id": "main.installer",
+     "titre": "S’installer",
+     "but": "Siège, rétroviseurs, ceinture, puis contact.",
+     "minutes": 1,
+     "facons": [
+      "geste",
+      "mixte"
+     ],
+     "lecons": [
+      "P1",
+      "S1"
+     ],
+     "pret": true
+    },
+    {
+     "id": "main.demarrer",
+     "titre": "Démarrer en première",
+     "but": "Trouver le point où l’embrayage accroche, sans caler.",
+     "minutes": 2,
+     "facons": [
+      "geste",
+      "mixte"
+     ],
+     "lecons": [
+      "P2"
+     ],
+     "pret": true
+    },
+    {
+     "id": "main.vitesses",
+     "titre": "Passer les vitesses",
+     "but": "Écouter le moteur pour changer au bon moment.",
+     "minutes": 3,
+     "facons": [
+      "geste",
+      "mixte"
+     ],
+     "lecons": [
+      "E1"
+     ],
+     "pret": true
+    }
+   ]
+  },
+  {
+   "id": "ville",
+   "titre": "Signalisation et priorités",
+   "resume": "Feux, stop, priorité à droite, giratoire.",
+   "situations": [
+    {
+     "id": "ville.tour",
+     "titre": "Premier tour de ville",
+     "but": "Priorité à droite, sens unique, feux et stop.",
+     "minutes": 3,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "L3",
+      "L1",
+      "L4"
+     ],
+     "pret": true
+    },
+    {
+     "id": "ville.giratoire",
+     "titre": "Le giratoire",
+     "but": "Céder en entrant, prévenir en sortant.",
+     "minutes": 2,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "L5"
+     ],
+     "pret": true
+    }
+   ]
+  },
+  {
+   "id": "partager",
+   "titre": "Partager la rue",
+   "resume": "Piétons, vélos, école, bus, secours.",
+   "situations": [
+    {
+     "id": "partager.ecole",
+     "titre": "La sortie de l’école",
+     "but": "Zone 30, enfants, passages à surveiller.",
+     "minutes": 2,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "U1",
+      "L6"
+     ],
+     "pret": true
+    },
+    {
+     "id": "partager.velo",
+     "titre": "Doubler un vélo",
+     "but": "1 mètre en ville, 1,50 mètre dehors, ou j’attends.",
+     "minutes": 2,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "U2",
+      "L7"
+     ],
+     "pret": true
+    }
+   ]
+  },
+  {
+   "id": "manoeuvres",
+   "titre": "Manœuvres",
+   "resume": "Créneau, bataille, demi-tour, côte.",
+   "situations": [
+    {
+     "id": "manoeuvres.creneau",
+     "titre": "Le créneau",
+     "but": "Se garer entre deux voitures, sans toucher.",
+     "minutes": 2,
+     "facons": [
+      "geste",
+      "mixte"
+     ],
+     "lecons": [
+      "L8",
+      "P2"
+     ],
+     "pret": false
+    },
+    {
+     "id": "manoeuvres.cote",
+     "titre": "Démarrer en côte",
+     "but": "Repartir sans reculer.",
+     "minutes": 2,
+     "facons": [
+      "geste",
+      "mixte"
+     ],
+     "lecons": [
+      "P2"
+     ],
+     "pret": false
+    }
+   ]
+  },
+  {
+   "id": "autoroute",
+   "titre": "Route et autoroute",
+   "resume": "S’insérer, garder ses distances, dépasser, sortir.",
+   "situations": [
+    {
+     "id": "autoroute.trajet",
+     "titre": "L’autoroute",
+     "but": "S’insérer, dépasser, puis sortir.",
+     "minutes": 4,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "R3",
+      "L6"
+     ],
+     "pret": true
+    }
+   ]
+  },
+  {
+   "id": "meteo",
+   "titre": "Pluie, neige, brouillard, nuit",
+   "resume": "Voir, être vu, et freiner plus tôt.",
+   "situations": [
+    {
+     "id": "meteo.neige",
+     "titre": "Il neige",
+     "but": "Tout en douceur : on s’arrête trois fois plus loin.",
+     "minutes": 3,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "R1"
+     ],
+     "pret": true
+    },
+    {
+     "id": "meteo.nuit",
+     "titre": "La nuit",
+     "but": "Croisement ou route : les bons feux au bon moment.",
+     "minutes": 3,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "R2",
+      "M3"
+     ],
+     "pret": true
+    }
+   ]
+  },
+  {
+   "id": "conducteur",
+   "titre": "Le conducteur",
+   "resume": "Téléphone, alcool, fatigue, enfant à l’arrière.",
+   "situations": [
+    {
+     "id": "conducteur.bar",
+     "titre": "La soirée au bar",
+     "but": "Tu y vas en voiture. Comment tu rentres, c’est toi qui vois.",
+     "minutes": 4,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "C1"
+     ],
+     "pret": true
+    },
+    {
+     "id": "conducteur.telephone",
+     "titre": "Le téléphone sonne",
+     "but": "Un appel, puis un message. Et la route continue.",
+     "minutes": 2,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "C3"
+     ],
+     "pret": false
+    }
+   ]
+  },
+  {
+   "id": "imprevus",
+   "titre": "Pannes et imprévus",
+   "resume": "Freins qui lâchent, pneu, moteur, accident croisé.",
+   "situations": [
+    {
+     "id": "imprevus.freins",
+     "titre": "Les freins lâchent",
+     "but": "Descente, puis autoroute : s’arrêter quand même.",
+     "minutes": 2,
+     "facons": [
+      "code",
+      "mixte",
+      "geste"
+     ],
+     "lecons": [
+      "M2",
+      "M1"
+     ],
+     "pret": false
+    },
+    {
+     "id": "imprevus.accident",
+     "titre": "Un accident devant toi",
+     "but": "Protéger, alerter, secourir : dans cet ordre.",
+     "minutes": 3,
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "lecons": [
+      "A1",
+      "A2"
+     ],
+     "pret": false
+    }
+   ]
+  },
+  {
+   "id": "examen",
+   "titre": "Examen pratique blanc",
+   "resume": "Comme le jour J, avec tout ce qui précède.",
+   "situations": [
+    {
+     "id": "examen.blanc",
+     "titre": "Examen blanc",
+     "but": "32 minutes ramenées à 10, avec un vrai bilan.",
+     "minutes": 10,
+     "facons": [
+      "mixte",
+      "code"
+     ],
+     "lecons": [],
+     "pret": false
+    }
+   ]
+  }
+ ]
+}

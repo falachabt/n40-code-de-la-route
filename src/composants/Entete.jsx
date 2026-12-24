@@ -9,7 +9,7 @@ import { useRecus } from '../lib/recus.js';
 import Ico from './Ico.jsx';
 import Portrait from './Portrait.jsx';
 
-const NAV = [['/route', 'Route', 'route'], ['/cours', 'Cours', 'cours'], ['/series', 'Séries', 'series'], ['/examens', 'Examens', 'examens'], ['/defis', 'Défis', 'defis'], ['/panneaux', 'Panneaux', 'panneaux'], ['/progres', 'Progrès', 'progres']];
+const NAV = [['/route', 'Route', 'route'], ['/cours', 'Cours', 'cours'], ['/conduire', 'Conduire', 'volant'], ['/series', 'Séries', 'series'], ['/examens', 'Examens', 'examens'], ['/defis', 'Défis', 'defis'], ['/panneaux', 'Panneaux', 'panneaux'], ['/progres', 'Progrès', 'progres']];
 export default function Entete() {
   const ici = usePathname(), tete = useRef(null), { pret, etat } = useEtat(), revoir = pret && Object.keys(etat.q).some(aRevoir), { moi } = useCompte(), recus = useRecus().nombre;
   const actif = h => h === '/route' ? ici === '/route' : ici.startsWith(h) || (h === '/cours' && ici === '/distance-arret') || (h === '/defis' && (ici.startsWith('/ami/') || ici.startsWith('/defi/')));
@@ -21,9 +21,9 @@ export default function Entete() {
     <header id="tete" ref={tete}>
       <Link className="logo" href="/route" aria-label="N40, accueil"><span>N&nbsp;40</span></Link>
       <nav className="large" aria-label="Navigation principale">{NAV.map(lien)}</nav>
-      <nav className="mobile-haut" aria-label="Panneaux et progrès">{NAV.slice(5).map(lien)}</nav>
+      <nav className="mobile-haut" aria-label="Panneaux et progrès">{NAV.slice(6).map(lien)}</nav>
       <Link className="profil" href="/compte" aria-current={ici === '/compte' ? 'page' : undefined} aria-label={moi ? `Profil de ${moi.pseudo}` : COMPTES ? 'Se connecter, profil et réglages' : 'Profil et réglages'}><Portrait moi={moi} />{!moi && COMPTES && <span>Se connecter</span>}</Link>
     </header>
-    <nav className="onglets" aria-label="Navigation principale">{NAV.slice(0, 5).map(lien)}</nav>
+    <nav className="onglets" aria-label="Navigation principale">{NAV.slice(0, 6).map(lien)}</nav>
   </>;
 }
