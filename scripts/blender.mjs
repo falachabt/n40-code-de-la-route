@@ -11,17 +11,20 @@ const ICI = join(dirname(fileURLToPath(import.meta.url)), '..'), [, , SRC, QUOI]
 if (!SRC || !existsSync(SRC)) { console.error('Indique le dossier livré : node scripts/blender.mjs /chemin/vers/n40-blender/site'); process.exit(1); }
 const sortie = JSON.parse(readFileSync(LISTE, 'utf8')), poids = L => (L.reduce((n, f) => n + statSync(f).size, 0) / 1e6).toFixed(1) + ' Mo';
 
+// Images qui ne montrent pas encore ce que la question demande : elles gardent la 3D. À vider quand l'image est refaite.
+const EN_3D = { autoMotoFile: 'la moto entre les files doit se voir dans le rétroviseur' };
+
 if (QUOI !== 'moteur') images(); if (QUOI !== 'images') moteur();
 writeFileSync(LISTE, JSON.stringify(sortie) + '\n');
 
 function images() {
   if (!existsSync(join(SRC, 'images.json'))) return console.log('Images : pas encore de images.json.');
   const liste = JSON.parse(readFileSync(join(SRC, 'images.json'), 'utf8')), gardes = new Set(), refus = [], DEST = join(PUB, 'images'); sortie.images = {};
-  // Un vrai WebP de 1280 x 800, avec un nom simple : sinon la scène garde sa 3D.
-  const bonne = f => { const n = basename(f), d = join(SRC, 'images', n); if (!/^[\w-]+\.webp$/.test(n) || !existsSync(d)) return false; const b = readFileSync(d); if (b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP') return false; const t = b.toString('latin1', 12, 16), [l, h] = t === 'VP8X' ? [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)] : t === 'VP8 ' ? [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383] : [1 + (b.readUInt32LE(21) & 16383), 1 + (b.readUInt32LE(21) >>> 14 & 16383)]; return l === 1280 && h === 800; };
+  // Un vrai WebP au rapport 1,6 (1280 x 800 ou 1152 x 720), avec un nom simple : sinon la scène garde sa 3D.
+  const bonne = f => { const n = basename(f), d = join(SRC, 'images', n); if (!/^[\w-]+\.webp$/.test(n) || !existsSync(d)) return false; const b = readFileSync(d); if (b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP') return false; const t = b.toString('latin1', 12, 16), [l, h] = t === 'VP8X' ? [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)] : t === 'VP8 ' ? [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383] : [1 + (b.readUInt32LE(21) & 16383), 1 + (b.readUInt32LE(21) >>> 14 & 16383)]; return l >= 1100 && l <= 1920 && l * 5 === h * 8; };
   mkdirSync(DEST, { recursive: true });
   for (const [nom, x] of Object.entries(liste).sort(([a], [b]) => a < b ? -1 : 1)) {
-    if (!SCENES[nom] || !bonne(x.i) || !/^[\w-]{4,64}$/.test(x.v ?? '')) { refus.push(nom); continue; }
+    if (EN_3D[nom] || !SCENES[nom] || !bonne(x.i) || !/^[\w-]{4,64}$/.test(x.v ?? '')) { refus.push(nom); continue; }
     const h = x.h && bonne(x.h); sortie.images[nom] = { i: basename(x.i), ...(h ? { h: basename(x.h) } : {}), v: x.v.slice(0, 10) };
     for (const f of [x.i, h && x.h].filter(Boolean).map(f => basename(f))) { copyFileSync(join(SRC, 'images', f), join(DEST, f)); gardes.add(f); }
   }

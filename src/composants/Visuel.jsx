@@ -29,7 +29,7 @@ async function monterScene(boite, spec, encore) {
     const m = await chargerCarrefours(); if (!encore()) return;
     if (m.gere(spec)) {
       let h; const p = m.monter(boite, spec, { surLent: () => { lent = true; } }), attente = new Promise((_, non) => { h = setTimeout(() => non('tard'), PATIENCE); });
-      try { await Promise.race([p.pret, attente]); return p; } catch (e) { p.pret.catch(() => { }); p.detruire(); if (!encore()) return; boite.replaceChildren(); boite.classList.remove('prete'); if (e !== 'tard') throw e; } finally { clearTimeout(h); }
+      try { await Promise.race([p.pret, attente]); return Object.assign(p, { blender: true }); } catch (e) { p.pret.catch(() => { }); p.detruire(); if (!encore()) return; boite.replaceChildren(); boite.classList.remove('prete'); if (e !== 'tard') throw e; } finally { clearTimeout(h); }
     }
   } catch { lent = true; }
   if (!encore()) return; const m = await charger3d(); if (!encore()) return; const p = m.monter(boite, spec); await p.pret; return p;
@@ -68,7 +68,7 @@ function Photo({ x, spec, revele }) {
   useEffect(() => { if (img.current?.complete && img.current.naturalWidth) setPrete(true); }, []);
   if (panne || (revele && spec.ordre)) return <Scene spec={spec} revele={revele} />;
   if (haut && !x.h) return <Scene spec={spec} revele={revele} retour={() => setHaut(false)} />;
-  return <div className={'visuel' + (grand ? ' grand' : '')} ref={cadre}>
+  return <div className={'visuel' + (!haut && (spec.cam ?? 'pov') === 'pov' ? ' bas' : '') + (grand ? ' grand' : '')} ref={cadre}>
     <div className={'scene photo' + (prete ? ' prete' : '')}><img ref={img} src={adresse(x, haut ? x.h : x.i)} width="1280" height="800" alt={DESSUS[+haut]} decoding="async" onLoad={() => setPrete(true)} onError={() => setPanne(true)} /></div>
     <div className="outils">{bouton}{revele && spec.r && (spec.cam ?? 'pov') === 'pov' && <Outil nom={haut ? 'Revenir au volant' : 'Voir d’en haut'} n="haut" tourne={haut} clic={() => setHaut(h => !h)} />}</div>
   </div>;
@@ -89,7 +89,7 @@ function Scene({ spec, revele, retour }) {
   useEffect(() => {                                      // après la réponse : l'ordre de passage se joue
     if (!revele || etat !== 'prete' || !spec.ordre || !pilote.current) return; pilote.current.rejouer(); setVue('drone');
   }, [revele, etat, spec]);
-  return <div className={'visuel' + (grand ? ' grand' : '')} ref={cadre}>
+  return <div className={'visuel' + (etat === 'prete' && vue === 'pov' && pilote.current?.blender ? ' bas' : '') + (grand ? ' grand' : '')} ref={cadre}>
     <div className="scene" ref={boite} />
     {etat === 'charge' && <div className="attente3d" aria-hidden="true"><i /></div>}
     {(etat === 'plan' || (etat === 'panne' && planPossible(spec))) && <div className="attente3d plein"><Plan spec={spec} /></div>}
