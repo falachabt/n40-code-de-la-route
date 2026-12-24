@@ -1,0 +1,1 @@
+import { ouvrir } from './nav.mjs'; const b=await ouvrir(), p=await b.newPage(); await p.setContent('<canvas></canvas>'); console.log(await p.evaluate(()=>{const g=document.querySelector('canvas').getContext('webgl2'); return g?g.getParameter(g.VERSION)+' '+navigator.userAgent:'non'})); await b.close();

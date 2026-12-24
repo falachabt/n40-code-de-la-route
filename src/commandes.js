@@ -11,7 +11,7 @@ export const COMMANDES = [
   { id: 'detresse', v: 'detresse', t: 'Feux de détresse', c: 'Détresse', pad: '□ + ←', cl: 'X' },
   { id: 'abav', v: 'brouAV', t: 'Antibrouillard avant', c: 'Brouill. av.', pad: '□ + →', cl: 'B' },
   { id: 'abar', v: 'brouAR', t: 'Antibrouillard arrière', c: 'Brouill. ar.', pad: '□ + R1', cl: 'N' },
-  { id: 'freinMain', v: 'freinMain', t: 'Frein à main', c: 'Frein main', pad: '○', cl: 'Espace' },
+  { id: 'freinMain', v: 'freinMain', t: 'Frein à main : bref pour serrer, tenu pour doser', c: 'Frein main', pad: '○', cl: 'Espace' },
   { id: 'moteur', v: 'cle', t: 'Démarrer ou couper le moteur', c: 'Moteur', pad: '□ + ✕', cl: 'I' },
   { id: 'ceinture', v: 'ceinture', t: 'Attacher la ceinture', c: 'Ceinture', pad: '□ + ○', cl: 'K' },
   { id: 'klaxon', v: 'klaxon', t: 'Klaxon', c: 'Klaxon', pad: '✕', cl: 'H', tenu: 1 },
@@ -21,6 +21,6 @@ export const COMMANDES = [
 ];
 export const BASE = {
   manette: [['Tourner', 'Stick gauche'], ['Accélérer', 'R2'], ['Freiner', 'L2'], ['Regarder à gauche, à droite', 'Stick droit'], ['Pause', 'Options']],
-  clavier: [['Tourner', '← →'], ['Accélérer', '↑'], ['Freiner', '↓'], ['Pause', 'P']]
+  clavier: [['Tourner', '← →'], ['Accélérer', '↑'], ['Freiner', '↓'], ['Regarder à gauche, à droite', 'J et M'], ['Pause', 'P']]
 };
 export const VITESSES = { manette: [['Embrayage', 'Stick droit vers le bas'], ['Vitesse au-dessus', 'R1'], ['Vitesse en dessous', 'L1']], pedales: [['Embrayage', 'L2'], ['Freiner', 'Stick droit vers le bas'], ['Vitesse au-dessus', 'R1'], ['Vitesse en dessous', 'L1']], clavier: [['Embrayage', 'Maj, tenue'], ['Première à cinquième', '1 à 5'], ['Point mort', '0'], ['Marche arrière', 'R']], tactile: [['Embrayage', 'Pédale de gauche'], ['Vitesses', 'Levier']] };
