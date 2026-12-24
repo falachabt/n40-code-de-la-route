@@ -82,7 +82,7 @@ export default {
         ['Les deux effets se multiplient', 'Le risque d’accident mortel est environ **29 fois** plus élevé que sans rien. C’est bien pire que l’alcool seul.', effets(['Cannabis', 'Alcool', 'Ensemble : risque × 29'], 'Cannabis et alcool ensemble')], ['9 points d’un coup', 'Jusqu’à 5 ans de prison et 15 000 € d’amende. La voiture peut être confisquée.', C.points(12, 9, '9 points perdus')]
       ]),
       test: images('Le contrôle', [
-        ['Un petit bâton sur la langue', 'Le test de salive se fait au bord de la route.', 'f:stup'], ['Quelques minutes', 'S’il est positif, un deuxième prélèvement part au laboratoire. Je peux demander une contre-expertise.', 'f:stup'], ['Refuser est puni pareil', '6 points et les mêmes peines.', C.points(12, 6, 'Refus : la même chose')]
+        ['Un petit bâton sur la langue', 'Le test de salive se fait au bord de la route.', 'f:controle'], ['Quelques minutes', 'S’il est positif, un deuxième prélèvement part au laboratoire. Je peux demander une contre-expertise.', 'f:controle'], ['Refuser est puni pareil', '6 points et les mêmes peines.', C.points(12, 6, 'Refus : la même chose')]
       ]),
       effets: images('Ce que ça change', [
         ['Mon temps de réaction s’allonge', 'La voiture avance pendant que je réfléchis.', C.arret([['Normal, 50 km/h', 14, 14], ['Réaction ralentie', 22, 14]], 45)], ['Je juge mal les distances', 'Je crois avoir la place, et je ne l’ai pas.', effets(['Réflexes ralentis', 'Distances mal jugées', 'Gestes imprécis'], 'Les effets de la drogue')]
@@ -158,10 +158,10 @@ export default {
         ['Mes yeux quittent la route', 'Cinq secondes en moyenne pour lire et répondre.', 'f:tel'], ['À 50 km/h, près de 70 mètres', 'Je les parcours les yeux fermés.', secondes], ['Le risque est multiplié par 23', 'J’active le mode conduite : mes amis reçoivent une réponse automatique.', 'f:tel']
       ]),
       gps: images('Régler le GPS', [
-        ['Je le règle avant de partir', 'L’adresse, le son, la position de l’écran.', 'f:tel'], ['Je me suis trompé ?', 'Je le laisse recalculer, ou je me gare pour le changer. Un feu rouge ne suffit pas.', 'f:tel']
+        ['Je le règle avant de partir', 'L’adresse, le son, la position de l’écran.', 'f:tel-gps'], ['Je me suis trompé ?', 'Je le laisse recalculer, ou je me gare pour le changer. Un feu rouge ne suffit pas.', 'f:tel-gps']
       ]),
       ecran: images('Une vidéo devant moi', [
-        ['Un film pendant que je conduis', 'Interdit dans mon champ de vision, même si je dis que je ne regarde pas.', 'f:tel'], ['3 points et l’écran peut être saisi', 'L’amende va jusqu’à 1 500 €. Seuls le GPS et les aides à la conduite sont permis.', C.points(12, 3, '3 points perdus')]
+        ['Un film pendant que je conduis', 'Interdit dans mon champ de vision, même si je dis que je ne regarde pas.', 'f:tel-video'], ['3 points et l’écran peut être saisi', 'L’amende va jusqu’à 1 500 €. Seuls le GPS et les aides à la conduite sont permis.', C.points(12, 3, '3 points perdus')]
       ]),
       manger: images('Manger, se maquiller, chercher un objet', [
         ['Aucun article ne parle de sandwich', 'Mais la loi dit que je dois pouvoir faire **toutes** mes manœuvres sans attendre.', effets(['Une main occupée', 'Les yeux ailleurs', 'Des miettes, un geste brusque'], 'Manger au volant')], ['Un agent peut me sanctionner', '35 €. Je mange pendant la pause.', C.coches(['Je m’arrête', 'Je mange', 'Je repars'])]

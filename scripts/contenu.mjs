@@ -43,6 +43,10 @@ const pur = new Set(), scene = lire('js/scene.js');
 for (const f of readdirSync(join(SRC, 'js')).filter(f => f.endsWith('.js') && !ECRANS.includes(f))) {
   let c = lire('js/' + f);
   if (f === 'banque.js' || f === 'priorite.js') c = c.replace(/import\s*\{([^}]+)\}\s*from\s*'\.\/scene\.js'/g, (_, n) => { n.split(',').forEach(x => pur.add(x.trim().split(' ')[0])); return `import {${n}} from './geometrie.js'`; });
+  // Les images Blender choisies question par question (scripts/blender.mjs). L'identifiant, lui, ne dépend que de la banque.
+  if (f === 'banque.js') { const a = "const TOUT = new Map(), poser = q => {"; if (!c.includes(a)) throw new Error('banque.js : point d’accroche des images introuvable'); c = c.replace(a, "import VISUELS from '../../lib/visuels.js';\n" + a + " if (VISUELS[q.id]) { q.v0 = q.v; q.v = VISUELS[q.id]; }"); }
+  // Le disque « A » se met à l'arrière, en bas à gauche.
+  if (f === 'modeles.js') c = c.replace("plaque(g, 'A', .55,", "plaque(g, 'A', -.55,");
   // Un tri au hasard ne donne pas le même ordre d'un navigateur à l'autre : deux amis n'auraient pas les mêmes carrefours.
   if (f !== 'scene.js') c = c.replaceAll('.sort(() => al() - .5)', '.map(x => [al(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1])');
   writeFileSync(join(DEST, 'js', f), c);

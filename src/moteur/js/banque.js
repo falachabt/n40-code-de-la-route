@@ -7,7 +7,8 @@ export { CATALOGUE, FAMILLES, SCENES };
 
 const empreinte = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 export const graineDe = s => parseInt(empreinte(String(s)), 36);
-const TOUT = new Map(), poser = q => { if (TOUT.has(q.id)) console.warn('identifiant en double', q.id, q.q); TOUT.set(q.id, q); return q; };
+import VISUELS from '../../lib/visuels.js';
+const TOUT = new Map(), poser = q => { if (VISUELS[q.id]) { q.v0 = q.v; q.v = VISUELS[q.id]; } if (TOUT.has(q.id)) console.warn('identifiant en double', q.id, q.q); TOUT.set(q.id, q); return q; };
 
 for (const D of [q1, q2, q3]) for (const le in D) for (const [q, a, x, v, ref, v0] of D[le])   // v0 garde l'identifiant, donc la progression : l'ancienne image, ou « #ancien » quand l'énoncé a changé
   poser({ id: le + '.' + (v0?.[0] === '#' ? v0.slice(1) : empreinte(q + (v0 ?? v))), t: le[0], le, q, a: a.map(s => s.replace(/^\+/, '')), ok: a.map((s, i) => s[0] === '+' ? i : -1).filter(i => i >= 0), x, v, ref });

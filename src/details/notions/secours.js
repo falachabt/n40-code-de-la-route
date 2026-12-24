@@ -33,7 +33,7 @@ export default {
         ['3. Secourir', 'Je fais seulement les gestes que je connais, et je reste près des victimes.', 'd', undefined, { img: PAS(2) }]
       ]),
       proteger: film('Protéger', accident, [
-        ['Un autre conducteur arrive', 'S’il ne voit pas l’accident, il s’y ajoute.', 'd', 10], ['Détresse et gilet', 'J’allume les feux de détresse, je mets le gilet assis, puis je sors.', 'd', [[1.9, 18], [3.9, 24], [4.3, 26]], { img: 'f:gilet' }], ['Le triangle, à 30 mètres au moins', 'Plus loin s’il y a un virage. Jamais sur autoroute.', 'd', undefined, { img: C.triangle }], ['Contact coupé, pas de cigarette', 'De l’essence peut couler. Tout le monde s’éloigne de la route.', 'd', undefined, { img: C.cle }]
+        ['Un autre conducteur arrive', 'S’il ne voit pas l’accident, il s’y ajoute.', 'd', 10], ['Détresse et gilet', 'J’allume les feux de détresse, je mets le gilet assis, puis je sors.', 'd', [[1.9, 18], [3.9, 24], [4.3, 26]], { img: 'f:gilet-plie' }], ['Le triangle, à 30 mètres au moins', 'Plus loin s’il y a un virage. Jamais sur autoroute.', 'd', undefined, { img: C.triangle }], ['Contact coupé, pas de cigarette', 'De l’essence peut couler. Tout le monde s’éloigne de la route.', 'd', undefined, { img: C.cle }]
       ]),
       triangle: images('Le triangle', [
         ['30 mètres derrière', 'Environ sept longueurs de voiture. On doit le voir de 100 mètres.', C.triangle], ['Un virage ou une côte ?', 'Je le pose **avant**, pour qu’on le voie à temps.', C.triangle], ['Si c’est dangereux, je ne le pose pas', 'Ma vie d’abord. Sur autoroute, je ne le pose jamais.', C.triangle]

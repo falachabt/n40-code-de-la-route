@@ -81,7 +81,7 @@ export function voiture(c = 'bleu', o = {}) {
   m(box(1.05, .16, .06), mat(0x15171a), 0, .56 + e, -D + .01, g, false); m(box(1.5, .14, .07), plastique(), 0, .36 + e, -D + .02, g, false); m(box(1.5, .16, .07), plastique(), 0, .4 + e, D - .01, g, false);
   immat(g, .47 + e, -D - .025); immat(g, .62 + e, D + .02);
   feux(g, F.l - .04, 0, F.L, o, .7 + e);
-  if (o.A) plaque(g, 'A', .55, .8, D + .035);
+  if (o.A) plaque(g, 'A', -.55, .8, D + .035);
   if (o.taxi) m(box(.5, .16, .2), lum(0xffffff), 0, F.toit + .08, 0, g, false);
   if (o.police) { for (const s of [-1, 1]) { m(box(.02, .16, 2.9), mat(0x1c49a8), s * (F.l / 2 + .008), .82 + e, 0, g, false); m(box(.022, .05, 2.9), mat(0xcf1a1f), s * (F.l / 2 + .009), .7 + e, 0, g, false); } m(box(1.2, .02, .5), mat(0x1c49a8), 0, 1.0 + e, -1.35, g, false); }
   if (o.gyro) gyro(g, F.toit + .1, 0, 0x1b6bff, o.eteint);

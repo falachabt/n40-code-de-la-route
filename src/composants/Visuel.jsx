@@ -18,6 +18,7 @@ const charger3d = () => moteur ??= Promise.all([import('../moteur/js/vue3d.js'),
 
 /* Images Blender (scripts/blender.mjs) : celles qui existent remplacent la 3D au volant. Les autres scènes gardent la 3D. */
 const IMAGES = BLENDER.images;
+export const deCarte = (lecon, titre) => BLENDER.cartes?.[`${lecon}|${titre}`];
 const adresse = (x, f = x.i) => `/blender/images/${f}?v=${x.v}`;
 /* Moteur Blender des carrefours, chargé au premier carrefour affiché. Il décline une scène qu'il ne sait pas montrer ; un appareil sans WebGL 2, un fichier manquant ou un téléphone trop lent reviennent à la 3D dessinée. */
 let carrefours, lent = !BLENDER.moteur;
@@ -39,6 +40,7 @@ async function monterScene(boite, spec, encore) {
 let chauffe;
 export function precharger(v) {
   const x = typeof v === 'string' && v.startsWith('s:') && IMAGES[v.slice(2)]; if (x) new Image().src = adresse(x);
+  const d = typeof v === 'string' && v.startsWith('f:') && BLENDER.dessins?.[v.slice(2)]; if (d) new Image().src = `/blender/dessins/${d.i}?v=${d.v}`;
   const spec = typeof v === 'object' ? v : v?.startsWith('s:') && SCENES[v.slice(2)]; if (chauffe || !spec || !auBlender(spec)) return;
   chauffe = chargerCarrefours().then(m => { if (!m.gere(spec)) { chauffe = null; return; } const p = m.monter(document.createElement('div'), spec, { vivant: false }); return p.pret.finally(() => p.detruire()); }).catch(() => { });
 }
@@ -55,8 +57,8 @@ export default function Visuel({ v, enonce, revele = false, decrire = false, com
 /* Un objet montré seul. Après la réponse, l'image juste remplace l'autre si elle existe. */
 function Dessin({ x, code, complet }) {
   const [panne, setPanne] = useState(false), f = (complet && x.apres) || x.i;
-  if (panne) return <div className="visuel"><div className="schema" dangerouslySetInnerHTML={{ __html: schema(code, complet) }} /></div>;
-  return <div className="visuel"><img className="dessin" src={`/blender/dessins/${f}?v=${x.v}`} width="1152" height="720" alt={complet && x.apres ? 'Appuie-tête à la bonne hauteur' : x.alt} decoding="async" onError={() => setPanne(true)} /></div>;
+  if (panne) return <div className="visuel"><div className="schema" dangerouslySetInnerHTML={{ __html: schema(x.s ?? code.replace(/-avant$/, ''), complet) }} /></div>;
+  return <div className="visuel"><img className="dessin" src={`/blender/dessins/${f}?v=${x.v}`} width="1152" height="720" alt={complet && x.apres ? x.altApres ?? 'Appuie-tête à la bonne hauteur' : x.alt} decoding="async" onError={() => setPanne(true)} /></div>;
 }
 
 /* Plein écran, commun à l'image et à la 3D. */

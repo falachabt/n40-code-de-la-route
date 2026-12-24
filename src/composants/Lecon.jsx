@@ -6,7 +6,7 @@ import { typo } from '../lib/textes.js';
 import Ico from './Ico.jsx';
 import Gras from './Gras.jsx';
 import Lancer from './Lancer.jsx';
-import Visuel from './Visuel.jsx';
+import Visuel, { deCarte } from './Visuel.jsx';
 
 export default function Lecon({ id }) {
   const l = LECONS.find(x => x.id === id), N = l.cartes.length + 1, defile = useRef(null), [i, setI] = useState(0), [vues, setVues] = useState(() => new Set([0, 1]));
@@ -18,7 +18,7 @@ export default function Lecon({ id }) {
   const touche = ev => { if (ev.target !== defile.current) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (d) { ev.preventDefault(); glisser(i + d); } };
   return <div className="lecon"><header><h1>{typo(l.titre)}</h1><Link href="/cours">Toutes les leçons</Link></header>
     <div className="defile" ref={defile} onScroll={defiler} onKeyDown={touche} tabIndex={0} role="group" aria-label="Cartes de la leçon">
-      {l.cartes.map(([t, x, v], k) => <article className="carte" key={k} aria-label={`Carte ${k + 1} sur ${N}`}><div>{vues.has(k) ? <Visuel v={v} decrire complet /> : <div className="visuel"><div className="scene" /></div>}</div><div><h2>{typo(t)}</h2><p><Gras>{x}</Gras></p></div></article>)}
+      {l.cartes.map(([t, x, v], k) => <article className="carte" key={k} aria-label={`Carte ${k + 1} sur ${N}`}><div>{vues.has(k) ? <Visuel v={deCarte(l.id, t) ?? v} decrire complet /> : <div className="visuel"><div className="scene" /></div>}</div><div><h2>{typo(t)}</h2><p><Gras>{x}</Gras></p></div></article>)}
       <article className="carte fin" aria-label={`Carte ${N} sur ${N}`}><div className="retenir"><h2>À retenir</h2><ul>{l.retenir.map(r => <li key={r}>{typo(r)}</li>)}</ul></div><Lancer type="lecon" args={{ id }} className="pan">Faire le mini-quiz <Ico n="fleche" /></Lancer><p className="petit doux">5 questions. À partir de 4 bonnes réponses, la leçon est validée.</p></article>
     </div>
     <div className="pied"><button className="pan blanc" type="button" disabled={!i} onClick={() => glisser(i - 1)} aria-label="Carte précédente"><Ico n="retour" /></button><div className="points" aria-hidden="true">{Array.from({ length: N }, (_, j) => <i key={j} className={j <= i ? 'la' : ''} />)}</div><button className="pan" type="button" disabled={i === N - 1} onClick={() => glisser(i + 1)} aria-label="Carte suivante"><Ico n="fleche" /></button></div>

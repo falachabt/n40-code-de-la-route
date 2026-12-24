@@ -353,7 +353,7 @@ export default {
         ['Un gilet et un triangle', 'Obligatoires. Sans eux : une amende.', 'f:gilet'], ['L’éthylotest est conseillé', 'Il n’est plus obligatoire, mais il est utile après une soirée.', C.coches(['Gilet : obligatoire', 'Triangle : obligatoire', 'Éthylotest : conseillé'])]
       ]),
       ou: film('Où ranger le gilet', { ...camp, w: 'nuit', vie: 0, v: [['voiture', 'jaune', 0, 30, { lat: 4.4, cl: 'W' }]], o: [['pieton', 0x59606b, 2.6, -26, 200, { arret: 1 }]] }, [
-        ['Il est dans le coffre', 'Pour l’attraper, je sors et je marche sur la route, invisible.', 'p', 8, dit({ o0: 'stop:Invisible' })], ['Il est dans la portière', 'Je l’enfile assis. Quand je sors, on me voit à plus de 150 mètres.', 'p', undefined, { img: 'f:gilet' }]
+        ['Il est dans le coffre', 'Pour l’attraper, je sors et je marche sur la route, invisible.', 'p', 8, dit({ o0: 'stop:Invisible' })], ['Il est dans la portière', 'Je l’enfile assis. Quand je sors, on me voit à plus de 150 mètres.', 'p', undefined, { img: 'f:gilet-plie' }]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Je dois pouvoir l’attraper sans détacher ma ceinture.'], source: source('article R416-19', 'equipement')
@@ -369,7 +369,7 @@ export default {
         ['J’arrive trop vite dans le virage', 'L’avant ou l’arrière commence à glisser.', 'd', 24], ['Il freine une seule roue', 'La bonne, au bon moment : la voiture revient dans sa trajectoire.', 'd', 48, dit({ moi: 'ESP' })], ['Il a ses limites', 'Si je vais vraiment trop vite, je sors de la route quand même.', 'd', undefined, { img: 'v:esp' }]
       ]),
       limiteur: images('Le limiteur', [
-        ['Je choisis 80', 'La voiture ne dépasse pas 80, même si j’appuie.', 'f:regul'], ['C’est moi qui accélère', 'Si je lâche la pédale, elle ralentit.', 'f:regul'], ['En cas d’urgence, j’appuie à fond', 'Le limiteur se coupe et je peux accélérer.', 'f:regul']
+        ['Je choisis 110', 'La voiture ne dépasse pas 110, même si j’appuie.', 'f:regul'], ['C’est moi qui accélère', 'Si je lâche la pédale, elle ralentit.', 'f:regul'], ['En cas d’urgence, j’appuie à fond', 'Le limiteur se coupe et je peux accélérer.', 'f:regul']
       ]),
       regulateur: images('Le régulateur', [
         ['Je choisis 110', 'La voiture reste à 110 toute seule. Je n’appuie plus.', 'f:regul'], ['Je freine : il se coupe', 'C’est la façon la plus simple de l’arrêter.', 'f:regul'], ['Pas sous la pluie, ni dans un bouchon', 'Sur l’eau ou la neige, il peut accélérer alors que je glisse.', pneuEau()]
@@ -396,7 +396,7 @@ export default {
         ['Une lumière dans mon rétroviseur', 'Quelqu’un est à côté de moi.', 'c', { moi: [[1.75, 14]], 0: [[-1.75, 12.6]] }, dit({ 0: 'Moto' })], ['J’attends', 'Je ne change pas de voie tant qu’elle est allumée.', 'c', { moi: [[1.75, 30]], 0: [[-1.75, 46]] }, stop('J’attends')], ['Éteinte, je tourne quand même la tête', 'Le capteur peut rater un vélo ou une moto rapide.', 'c', { moi: [[.8, 42], [-1.75, 56]], 0: [[-1.75, 90]] }, tr1]
       ]),
       alerte: images('L’alerte de vitesse', [
-        ['Elle sonne quand je dépasse', 'Une caméra lit les panneaux, ou le GPS connaît la limite.', 'f:regul'], ['Elle peut se tromper', 'Un panneau sale, des travaux, une carte pas à jour.', alerteV], ['Je crois le panneau, pas l’écran', 'Elle ne m’empêche pas d’aller trop vite. Et c’est moi qui reçois l’amende.', alerteV]
+        ['Elle sonne quand je dépasse', 'Une caméra lit les panneaux, ou le GPS connaît la limite.', 'f:regul-alerte'], ['Elle peut se tromper', 'Un panneau sale, des travaux, une carte pas à jour.', alerteV], ['Je crois le panneau, pas l’écran', 'Elle ne m’empêche pas d’aller trop vite. Et c’est moi qui reçois l’amende.', alerteV]
       ]),
       seule: images('Quand la voiture conduit seule', [
         ['Sur certaines routes seulement', 'Et sous certaines conditions, écrites dans la notice.', C.coches(['Route prévue pour', 'Vitesse limitée', 'Beau temps'])], ['Elle me rend la main', 'Quand elle ne sait plus faire, elle me demande de reprendre. J’ai quelques secondes.', C.frise([['Elle conduit'], ['Elle m’alerte'], ['Je reprends']], 1)], ['Je reste donc prêt', 'Assis à ma place, attaché, réveillé.', C.croixTexte(['Dormir', 'Passer à l’arrière'])]

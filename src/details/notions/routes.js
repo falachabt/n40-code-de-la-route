@@ -268,7 +268,7 @@ export default {
     films: {
       faire: film('Dans l’ordre', { ...A, bauD: -30, sansmoi: 1, v: [['voiture', 'bleu', 1, 0, { cl: 'W' }]], o: [['pieton', 'orange', 6.7, -33, 0, { arret: 1, gilet: 0xd9f03a, n: 4 }]] }, [
         ['Feux de détresse', 'Je me range sur la bande d’arrêt d’urgence, le plus à droite possible.', cote, { 0: [[1.75, 8], [3.6, 20], [5.1, 30], [5.2, 34]] }, { de: { o0: [40, 20] } }],
-        ['Gilet avant de sortir', 'Il est à portée de main, pas dans le coffre. Je l’enfile assis.', cote, { o0: [[6.7, -33]] }, { img: 'f:gilet', ms: { o0: 1 } }],
+        ['Gilet avant de sortir', 'Il est à portée de main, pas dans le coffre. Je l’enfile assis.', cote, { o0: [[6.7, -33]] }, { img: 'f:gilet-plie', ms: { o0: 1 } }],
         ['Tout le monde sort à droite', 'Jamais du côté des voitures. Même le conducteur, s’il peut passer.', cote, { o0: [[7.3, -34], [8.3, -31], [8.9, -28]] }, { dit: { o0: 'Côté droit' } }],
         ['Derrière la glissière, puis j’appelle', 'La borne orange la plus proche, ou le 112. Je marche derrière la glissière, jamais sur la bande.', cote, undefined, { img: borneSOS }]
       ]),
