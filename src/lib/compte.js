@@ -54,6 +54,7 @@ export async function entrer(avis = '', saluer = true) {
   } catch { poser({ etat: 'invite', avis: 'Compte injoignable pour l’instant. Tout marche quand même sur cet appareil.' }); }
 }
 export async function renommer(pseudo) { const moi = await api.renommer(pseudo); poser({ moi }); }
+export async function montrerPhoto(v) { const avant = S.moi; poser({ moi: { ...avant, photo_visible: v } }); try { poser({ moi: await api.montrerPhoto(v) }); } catch (e) { poser({ moi: avant }); throw e; } }
 const partir = avis => { ecrire(PROPRIO, null); redevenirInvite(avis); garder(E.fusion({}, {})); E.garderSerie(null); E.garderBilan(null); };
 export async function envoyerAvantDePartir() { await synchroniser(); if (S.nuage === 'erreur') throw new Error('Ta progression n’est pas encore envoyée. Vérifie ta connexion, puis réessaie.'); }
 export async function deconnecter(partout) { await envoyerAvantDePartir(); await api.deconnecter(partout); partir('Tu es déconnecté. Ta progression t’attend dans ton compte.'); }

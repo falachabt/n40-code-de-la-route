@@ -3,6 +3,6 @@
 //   { nom, adresse, contact, telephone, siren } : contact = adresse e-mail ou formulaire privé. Un champ vide n'est pas affiché.
 export const EDITEUR = null;
 // Passe un point à true seulement quand le serveur en ligne sait le faire : les pages ne promettent rien avant.
-export const FAIT = { export: false, photo: false, inactifs: false };
+export const FAIT = { export: true, photo: true, inactifs: true };
 export const MAJ = '24 décembre 2026';
 export const PROJET = 'https://github.com/falachabt/n40-code-de-la-route/issues';

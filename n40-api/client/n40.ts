@@ -1,7 +1,7 @@
 // Client du serveur N40, sans dépendance. À copier dans le site. Voir CONTRAT.md.
 export type Role = 'hote' | 'invite'; export type Issue = 'gagne' | 'perdu' | 'egalite' | 'sans_vainqueur' | null; export type Motif = 'score' | 'abandon' | 'delai' | null;
 export type Statut = 'attente' | 'accepte' | 'en_cours' | 'termine' | 'refuse' | 'annule' | 'expire'; export type Mode = 'direct' | 'differe';
-export interface Moi { id: string; pseudo: string; cree: number; photo: string | null; session: 'google' | 'code' }
+export interface Moi { id: string; pseudo: string; cree: number; photo: string | null; photo_visible: boolean; session: 'google' | 'code' }
 export interface Appareil { id: string; nom: string; type: 'google' | 'code'; cree: number; vu: number; actuel: boolean }
 export interface CodeAppareil { code: string; lien: string; expire: number; intervalle_ms: number }
 export interface Defi {
@@ -35,6 +35,10 @@ export function clientN40({ base = '', fetch: f = (...a) => fetch(...a), WebSock
     lienConnexion: (retour = '/') => `${base}/api/auth/google?retour=${e(retour)}`,
     moi: async () => { const r = await appel<{ connecte: boolean; moi?: Moi }>('GET', 'moi'); return r.moi ?? null; },
     renommer: async (pseudo: string) => (await appel<{ moi: Moi }>('PATCH', 'moi', { pseudo })).moi,
+    /** Ses amis voient-ils sa photo ? Elle, la voit toujours. */
+    montrerPhoto: async (photo_visible: boolean) => (await appel<{ moi: Moi }>('PATCH', 'moi', { photo_visible })).moi,
+    /** Toutes ses données, en JSON : à enregistrer en fichier. Session Google seulement. */
+    exporter: () => appel<Record<string, unknown>>('GET', 'moi/export'),
     deconnecter: (partout = false) => appel<{ ok: true }>('POST', 'deconnexion', { partout }),
     supprimerCompte: () => appel<{ ok: true }>('DELETE', 'moi', { confirmer: 'SUPPRIMER' }),
     appareils: async () => (await appel<{ appareils: Appareil[] }>('GET', 'appareils')).appareils,

@@ -110,11 +110,15 @@ Le serveur envoie toujours l'état complet, vu par ce joueur. Affiche-le, rien �
 - Fermetures : `4000` ouvert ailleurs (ne pas se reconnecter), `4001` partie finie, `4002` invitation refusée, annulée ou expirée ; autre code : reprendre un ticket, avec une attente croissante. Le même code arrive juste avant en message, `{ "t": "ferme", "code" }`, plus rapide que la fermeture sur certains réseaux.
 
 ## 7. Profil et appareils
-`moi` = `{ "id", "pseudo", "cree", "photo": "/api/moi/photo?v=…" | null, "session": "google" | "code" }`.
+`moi` = `{ "id", "pseudo", "cree", "photo": "/api/moi/photo?v=…" | null, "photo_visible": true, "session": "google" | "code" }`.
 - **Photo** : celle de Google, relayée par notre serveur. Le navigateur n'appelle jamais Google, donc elle passe aussi sur un réseau fermé. Affiche-la telle quelle dans un `<img>`, et les initiales du pseudo si `photo` est `null` ou si l'image échoue. Un ami la voit, un adversaire de passage non.
 - `GET /api/appareils` → `{ "appareils": [ { "id", "nom": "Chrome sur Windows", "type": "google" | "code", "cree", "vu", "actuel": true } ] }`, le plus récent d'abord. `vu` est précis au jour.
 - `DELETE /api/appareils/ID` `{}` → `{ "ok": true }` : déconnecte cet appareil. Sur l'appareil actuel, même effet que la déconnexion.
 - Une session ouverte par code (`session: "code"`, 30 jours sans visite) joue, synchronise et change le pseudo. Elle ne peut pas supprimer le compte, déconnecter les autres appareils ni en connecter un autre : `403 google_requis`. Cache ces boutons et écris « à faire depuis l'appareil connecté avec Google ».
+
+- `PATCH /api/moi` `{ "photo_visible": false }` → `{ "moi" }` : ses amis ne voient plus sa photo, elle la voit toujours. Le choix tient après une nouvelle connexion Google. Visible au départ. Peut se combiner avec `pseudo`.
+- `GET /api/moi/export` → toutes ses données en JSON (compte, appareils, progression, tous ses défis avec ses réponses, amis et bloqués par pseudo), à enregistrer en fichier `n40-mes-donnees.json`. Session Google seulement (`google_requis`), 10 par minute avec les autres gestes sensibles. `defis_incomplets: true` au-delà de 4 000 défis.
+- Un compte sans visite depuis 24 mois est effacé par le ménage du jour, comme une suppression demandée. Toute visite connectée remet le compteur à zéro.
 
 ### Connecter un ordinateur sans Google
 Rien ne passe par Google ni par workers.dev côté ordinateur : tout va à l'adresse du site.

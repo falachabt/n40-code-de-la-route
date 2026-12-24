@@ -16,6 +16,10 @@ export function clientN40({ base = '', fetch: f = (...a) => fetch(...a), WebSock
     lienConnexion: (retour = '/') => `${base}/api/auth/google?retour=${e(retour)}`,
     moi: async () => { const r = await appel                                  ('GET', 'moi'); return r.moi ?? null; },
     renommer: async (pseudo        ) => (await appel              ('PATCH', 'moi', { pseudo })).moi,
+    /** Ses amis voient-ils sa photo ? Elle, la voit toujours. */
+    montrerPhoto: async (photo_visible         ) => (await appel              ('PATCH', 'moi', { photo_visible })).moi,
+    /** Toutes ses données, en JSON : à enregistrer en fichier. Session Google seulement. */
+    exporter: () => appel                         ('GET', 'moi/export'),
     deconnecter: (partout = false) => appel              ('POST', 'deconnexion', { partout }),
     supprimerCompte: () => appel              ('DELETE', 'moi', { confirmer: 'SUPPRIMER' }),
     appareils: async () => (await appel                           ('GET', 'appareils')).appareils,

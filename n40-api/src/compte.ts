@@ -3,16 +3,16 @@ import { aleatoire, cookie, debase64url, empreinte, json, nomAppareil, poserCook
 
 const SESSION = '__Host-n40', DEPART = '__Host-n40-google', JOUR = 864e5, DUREE = { google: 60 * 86400, code: 30 * 86400 };
 /** `jeton` : empreinte de la session, à usage interne. Ce qui part au navigateur est `public_`. */
-export interface User { id: string; pseudo: string; cree: number; photo: string | null; session: 'google' | 'code'; jeton: string }
+export interface User { id: string; pseudo: string; cree: number; photo: string | null; visible: boolean; session: 'google' | 'code'; jeton: string }
 export const versionPhoto = (url: string) => url.slice(-12).replace(/\W/g, '');
-export const public_ = (u: User) => ({ id: u.id, pseudo: u.pseudo, cree: u.cree, photo: u.photo ? '/api/moi/photo?v=' + versionPhoto(u.photo) : null, session: u.session });
+export const public_ = (u: User) => ({ id: u.id, pseudo: u.pseudo, cree: u.cree, photo: u.photo ? '/api/moi/photo?v=' + versionPhoto(u.photo) : null, photo_visible: u.visible, session: u.session });
 
 export async function quiEstLa(req: Request, env: Env, ctx: ExecutionContext): Promise<User | null> {
   const j = cookie(req, SESSION); if (!j || !/^[\w-]{43}$/.test(j)) return null; const t = Date.now(), h = await empreinte(j);
-  const l = await env.DB.prepare('SELECT u.id, u.pseudo, u.cree, u.photo, s.type session, s.vu, s.expire FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.jeton = ? AND s.expire > ?').bind(h, t).first<User & { expire: number; vu: number | null }>();
+  const l = await env.DB.prepare('SELECT u.id, u.pseudo, u.cree, u.photo, u.photo_visible, s.type session, s.vu, s.expire FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.jeton = ? AND s.expire > ?').bind(h, t).first<User & { photo_visible: number; expire: number; vu: number | null }>();
   if (!l) return null;
-  if (t - (l.vu ?? 0) > JOUR) ctx.waitUntil(env.DB.prepare('UPDATE sessions SET vu = ?, expire = ? WHERE jeton = ?').bind(t, t + DUREE[l.session] * 1000, h).run());                 // notée et prolongée au plus une fois par jour
-  return { id: l.id, pseudo: l.pseudo, cree: l.cree, photo: l.photo, session: l.session, jeton: h };
+  if (t - (l.vu ?? 0) > JOUR) ctx.waitUntil(env.DB.batch([env.DB.prepare('UPDATE sessions SET vu = ?, expire = ? WHERE jeton = ?').bind(t, t + DUREE[l.session] * 1000, h), env.DB.prepare('UPDATE users SET vu = ? WHERE id = ?').bind(t, l.id)]));                 // notée et prolongée au plus une fois par jour
+  return { id: l.id, pseudo: l.pseudo, cree: l.cree, photo: l.photo, visible: !!l.photo_visible, session: l.session, jeton: h };
 }
 export const prolonger = (req: Request, u: User): Record<string, string> => { const j = cookie(req, SESSION); return j ? { 'Set-Cookie': poserCookie(SESSION, j, DUREE[u.session]) } : {}; };
 /** Ouvre une session, ferme celle que ce navigateur avait peut-être déjà, et rend le cookie à poser. */
@@ -21,6 +21,7 @@ export async function ouvrirSession(env: Env, req: Request, user: string, type: 
   await env.DB.batch([
     ...(ancien ? [env.DB.prepare('DELETE FROM sessions WHERE jeton = ?').bind(await empreinte(ancien))] : []),
     env.DB.prepare('INSERT INTO sessions (jeton, user_id, cree, expire, type, nom, vu) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(await empreinte(jeton), user, t, t + DUREE[type] * 1000, type, nom, t),
+    env.DB.prepare('UPDATE users SET vu = ? WHERE id = ?').bind(t, user),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND jeton NOT IN (SELECT jeton FROM sessions WHERE user_id = ? ORDER BY cree DESC LIMIT 10)').bind(user, user),
   ]);
   return poserCookie(SESSION, jeton, DUREE[type]);

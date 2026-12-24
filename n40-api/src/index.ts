@@ -1,4 +1,4 @@
-import * as Am from './amis.ts'; import * as A from './appareils.ts'; import * as C from './compte.ts'; import * as D from './defis.ts'; import * as Pr from './progression.ts';
+import * as Am from './amis.ts'; import { exporter } from './export.ts'; import * as A from './appareils.ts'; import * as C from './compte.ts'; import * as D from './defis.ts'; import * as Pr from './progression.ts';
 import { corps, empreinte, json, nomAppareil, Refus, refuser, type Env } from './outils.ts';
 export { Partie } from './partie.ts';
 
@@ -27,7 +27,12 @@ async function api(req: Request, url: URL, env: Env, ctx: ExecutionContext): Pro
   if (a === 'invitations' && M === 'POST' && trio && c === 'refuser') { await D.refuser(env, b!, u); return json({ ok: true }); }
 
   if (!u) throw new Refus('non_connecte');
-  if (chemin === 'PATCH moi' && seul) { const pseudo = C.lirePseudo((await corps(req)).pseudo); await env.DB.prepare('UPDATE users SET pseudo = ? WHERE id = ?').bind(pseudo, u.id).run(); return json({ moi: C.public_({ ...u, pseudo }) }); }
+  if (chemin === 'PATCH moi' && seul) {
+    const x = await corps(req); if ((x.pseudo === undefined && x.photo_visible === undefined) || (x.photo_visible !== undefined && typeof x.photo_visible !== 'boolean')) throw new Refus('requete_invalide');
+    const pseudo = x.pseudo === undefined ? u.pseudo : C.lirePseudo(x.pseudo), visible = x.photo_visible === undefined ? u.visible : x.photo_visible as boolean;
+    await env.DB.prepare('UPDATE users SET pseudo = CASE WHEN ?2 THEN ?3 ELSE pseudo END, photo_visible = CASE WHEN ?4 THEN ?5 ELSE photo_visible END WHERE id = ?1').bind(u.id, +(x.pseudo !== undefined), pseudo, +(x.photo_visible !== undefined), +visible).run(); return json({ moi: C.public_({ ...u, pseudo, visible }) });
+  }
+  if (chemin === 'GET moi' && duo && b === 'export') { A.exigerGoogle(u); await limiter(env.LIMITE_CODE, 'e:' + u.id); return exporter(env, u); }
   if (chemin === 'GET moi' && duo && b === 'photo') return C.photo(u.photo, env);
   if (chemin === 'GET appareils' && seul) return json({ appareils: await A.lister(env, u) });
   if (chemin === 'DELETE appareils' && duo) return json({ ok: true }, 200, await A.retirer(env, u, b!) ? C.oublier : {});

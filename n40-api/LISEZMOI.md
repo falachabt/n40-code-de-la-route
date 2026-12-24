@@ -16,6 +16,7 @@ Service Cloudflare (Worker + D1 + Durable Objects, offre gratuite). Le contrat a
 - Google : code d'autorisation avec PKCE, `state` et `nonce`. Gardés : identifiant Google, pseudo, adresse de la photo (relayée par nous, montrée à la personne et à ses amis). Ni e-mail, ni nom, ni jeton Google.
 - Connexion par code, pour un ordinateur sans Google : code de 8 signes valable 10 minutes et une fois, secret à part dans un cookie, confirmation obligatoire sur un appareil connecté avec Google. Une session ouverte ainsi ne peut ni supprimer le compte, ni gérer les autres appareils.
 - Amis : on le devient en terminant un défi ensemble ; pseudo et photo seulement. Retirer et bloquer coupent les deux sens. Les questions et réponses d'un défi partent après 90 jours, le résultat reste jusqu'à la suppression des deux comptes.
+- RGPD : export de toutes ses données (`src/export.ts`), photo masquable, comptes sans visite depuis 24 mois effacés (3 par jour au plus, jamais avec une session ouverte ; `users.vu` vaut la date de la migration 0004 pour les comptes d'avant).
 - Direct : ticket d'usage unique, 30 s, lié à la partie et au joueur ; origine vérifiée.
 - Limites : débit par personne, 10 invitations ouvertes et 30 défis par jour, tailles de corps. Le débit des visiteurs non connectés est indicatif (adresse transmise par le site).
 - Connu et assumé : la banque est publique dans le site, donc quelqu'un peut y chercher une réponse pendant le temps d'une question.

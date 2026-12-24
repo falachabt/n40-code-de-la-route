@@ -10,7 +10,7 @@ const AMIS = `FROM amities x JOIN amities y ON y.user_id = x.ami_id AND y.ami_id
 
 export async function lister(env: Env, u: User) {
   const [A, B, S] = await env.DB.batch([
-    env.DB.prepare(`SELECT u.id, u.pseudo, u.photo ${AMIS} LIMIT 200`).bind(u.id),
+    env.DB.prepare(`SELECT u.id, u.pseudo, CASE WHEN u.photo_visible THEN u.photo END photo ${AMIS} LIMIT 200`).bind(u.id),
     env.DB.prepare(`SELECT u.id, u.pseudo FROM amities x JOIN users u ON u.id = x.ami_id WHERE x.user_id = ? AND x.etat = 'bloque' LIMIT 200`).bind(u.id),
     env.DB.prepare(`SELECT CASE WHEN hote_id = ?1 THEN invite_id ELSE hote_id END autre, COUNT(*) joues, SUM(gagnant = CASE WHEN hote_id = ?1 THEN 'a' ELSE 'b' END) gagnes, SUM(gagnant = CASE WHEN hote_id = ?1 THEN 'b' ELSE 'a' END) perdus, SUM(gagnant = 'nul') egalites, MAX(fini_le) dernier
       FROM defis WHERE (hote_id = ?1 OR invite_id = ?1) AND statut = 'termine' GROUP BY 1`).bind(u.id),
@@ -21,7 +21,7 @@ export async function lister(env: Env, u: User) {
     bloques: B.results,
   };
 }
-export async function photoDe(env: Env, u: User, id: string) { return photo((await env.DB.prepare(`SELECT u.photo ${AMIS} AND x.ami_id = ?`).bind(u.id, id).first<{ photo: string | null }>())?.photo ?? null, env); }
+export async function photoDe(env: Env, u: User, id: string) { return photo((await env.DB.prepare(`SELECT u.photo ${AMIS} AND x.ami_id = ? AND u.photo_visible`).bind(u.id, id).first<{ photo: string | null }>())?.photo ?? null, env); }
 
 export async function changer(env: Env, u: User, id: string, action: unknown) {
   const A: Record<string, [string, string]> = { retirer: ['retire', `= 'ami'`], bloquer: ['bloque', `<> 'bloque'`], debloquer: ['ami', `= 'bloque'`] }; if (typeof action !== 'string' || !Object.hasOwn(A, action)) throw new Refus('requete_invalide');

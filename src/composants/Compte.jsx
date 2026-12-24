@@ -2,11 +2,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import * as E from '../lib/etat.js';
-import { COMPTES, PAR_CODE, api, useCompte, renommer, deconnecter, envoyerAvantDePartir, oublierIci, supprimerCompte } from '../lib/compte.js';
+import { COMPTES, PAR_CODE, api, useCompte, renommer, montrerPhoto, deconnecter, envoyerAvantDePartir, oublierIci, supprimerCompte } from '../lib/compte.js';
 import Connexion from './Connexion.jsx';
 import Portrait from './Portrait.jsx';
 import Reglages from './Reglages.jsx';
-import { EDITEUR } from '../lib/legal.js';
+import { EDITEUR, FAIT } from '../lib/legal.js';
 import MesDonnees from './MesDonnees.jsx';
 const NUAGE = { envoi: 'Envoi de ta progression…', ok: 'Ta progression est à jour sur tous tes appareils.', erreur: 'Pas de réseau : ta progression partira plus tard.', '': '' };
 const quand = t => { const j = E.jourDe(new Date(t)); return j === E.jourDe() ? 'aujourd’hui' : j === E.jourDe(E.plusJours(-1)) ? 'hier' : 'le ' + new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
@@ -31,6 +31,7 @@ export default function Compte() {
   return <div className="page compte-page"><div className="titre"><h1>Profil et réglages</h1></div>
     <div className="carte-compte"><Portrait moi={moi} grand /><div><h2>{moi.pseudo}</h2><p role="status">{NUAGE[nuage]}</p></div>
       <form onSubmit={ev => { ev.preventDefault(); faire(() => renommer(pseudo.trim()), 'Pseudo enregistré.'); }}><label htmlFor="c-pseudo">Mon pseudo, le seul nom que voit un adversaire</label><div className="recherche-ligne"><input type="text" id="c-pseudo" value={pseudo} onChange={ev => setPseudo(ev.target.value)} minLength={2} maxLength={20} required autoComplete="nickname" /><button className="pan" disabled={occupe || pseudo.trim() === moi.pseudo}>Enregistrer</button></div></form>
+      {FAIT.photo && moi.photo && <label className="inter" htmlFor="c-photo"><span>Mes amis voient ma photo</span><input type="checkbox" id="c-photo" checked={moi.photo_visible !== false} disabled={occupe} onChange={ev => { const v = ev.target.checked; faire(() => montrerPhoto(v)); }} /></label>}
       <p className="petit" role="alert">{dit}</p></div>
     {PAR_CODE && <Appareils google={google} />}
     <Reglages compte />

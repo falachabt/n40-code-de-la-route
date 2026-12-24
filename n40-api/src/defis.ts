@@ -1,20 +1,20 @@
 import { correction, publique, THEMES, tirer, type QDefi } from './banque.ts'; import { issue, type Rep, type Role } from './jeu.ts'; import type { Servi, Vue } from './jeu.ts'; import type { User } from './compte.ts';
 import { photoAmi } from './amis.ts'; import { aleatoire, phrase, Refus, type Code, type Env, type Resultat } from './outils.ts';
 
-const H = 36e5, INVITATION = { direct: 24 * H, differe: 7 * 24 * H }, PARTIE = INVITATION, MAX_ATTENTE = 10, MAX_JOUR = 30, MAX_AMI_HEURE = 6, DETAIL = 90 * 24 * H, PAGE = 20;
+const H = 36e5, INVITATION = { direct: 24 * H, differe: 7 * 24 * H }, PARTIE = INVITATION, MAX_ATTENTE = 10, MAX_JOUR = 30, MAX_AMI_HEURE = 6, DETAIL = 90 * 24 * H, PAGE = 20, INACTIF = 731 * 24 * H, EFFACES = 3;
 interface Ligne {
   id: string; code: string; mode: 'direct' | 'differe'; nb: number; theme: string; statut: string; hote_id: string | null; invite_id: string | null; hote: string | null; invite: string | null;
   cree: number; expire: number; a_repondu: number; a_score: number; a_fini: number; b_repondu: number; b_score: number; b_fini: number; gagnant: string | null; motif: string | null;
   pour: string | null; cible: string | null; fini_le: number | null; hote_photo: string | null; autre_photo: string | null; amis: number;
 }
-const COLONNES = `d.id, d.code, d.mode, d.nb, d.theme, d.statut, d.hote_id, d.invite_id, d.cree, d.expire, d.a_repondu, d.a_score, d.a_fini, d.b_repondu, d.b_score, d.b_fini, d.gagnant, d.motif, d.pour, d.fini_le, h.pseudo hote, i.pseudo invite, p.pseudo cible, h.photo hote_photo, COALESCE(i.photo, p.photo) autre_photo,
+const COLONNES = `d.id, d.code, d.mode, d.nb, d.theme, d.statut, d.hote_id, d.invite_id, d.cree, d.expire, d.a_repondu, d.a_score, d.a_fini, d.b_repondu, d.b_score, d.b_fini, d.gagnant, d.motif, d.pour, d.fini_le, h.pseudo hote, i.pseudo invite, p.pseudo cible, CASE WHEN h.photo_visible THEN h.photo END hote_photo, CASE WHEN COALESCE(i.photo_visible, p.photo_visible) THEN COALESCE(i.photo, p.photo) END autre_photo,
   EXISTS (SELECT 1 FROM amities x JOIN amities y ON y.user_id = x.ami_id AND y.ami_id = x.user_id AND y.etat = 'ami' WHERE x.user_id = d.hote_id AND x.ami_id = COALESCE(d.invite_id, d.pour) AND x.etat = 'ami') amis`,
   DE = 'FROM defis d LEFT JOIN users h ON h.id = d.hote_id LEFT JOIN users i ON i.id = d.invite_id LEFT JOIN users p ON p.id = d.pour', FINIS = ['termine', 'refuse', 'annule', 'expire'];
 export const partie = (env: Env, id: string) => env.PARTIES.get(env.PARTIES.idFromName(id));
 const ouvrir = <T>(r: Resultat<T>): T => { if ('code' in r) throw new Refus(r.code); return r.ok; };
 const statut = (l: Ligne) => l.statut === 'attente' && l.expire <= Date.now() ? 'expire' : l.statut;
 
-const SUPPRIME = 'Joueur supprimé';
+export const SUPPRIME = 'Joueur supprimé';
 function vue(l: Ligne, r: Role) {
   const s = statut(l), fini = s === 'termine' || s === 'expire', o: Role = r === 'a' ? 'b' : 'a', monFini = !!l[`${r}_fini`], autreId = r === 'b' ? l.hote_id : l.invite_id ?? l.pour, ami = !!l.amis && !!autreId;
   return {
@@ -113,7 +113,7 @@ export async function detail(env: Env, id: string, u: User) {
 }
 
 /** Avant d'effacer un compte : ses parties ouvertes se terminent, puis son nom et ses réponses quittent les anciennes. */
-export async function effacerDe(env: Env, u: User) {
+export async function effacerDe(env: Env, u: { id: string }) {
   for (;;) {
     const L = await env.DB.prepare(`SELECT id, statut FROM defis WHERE (hote_id = ?1 OR invite_id = ?1 OR pour = ?1) AND statut IN ('attente', 'accepte', 'en_cours') LIMIT 20`).bind(u.id).all<{ id: string; statut: string }>(); if (!L.results.length) break;
     for (const l of L.results) {
@@ -139,4 +139,8 @@ export async function menage(env: Env) {                   // une fois par jour
   ]);
   const L = await env.DB.prepare(`SELECT id FROM defis WHERE statut IN ('accepte', 'en_cours') AND expire < ? LIMIT 50`).bind(t - H).all<{ id: string }>();                    // réveil manqué : on le provoque
   for (const l of L.results) await partie(env, l.id).reveiller(l.id);
+  // Comptes sans visite depuis 24 mois. Définitif, donc prudent : jamais avec une session encore ouverte, jamais sans date connue, et par petits lots.
+  await env.DB.prepare('UPDATE users SET vu = ? WHERE vu IS NULL').bind(t).run();
+  const V = await env.DB.prepare('SELECT id FROM users WHERE vu < ?1 AND cree < ?1 AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = users.id AND s.expire > ?2) ORDER BY vu LIMIT ?3').bind(t - INACTIF, t, EFFACES).all<{ id: string }>();
+  for (const v of V.results) await env.DB.batch(await effacerDe(env, v));
 }
