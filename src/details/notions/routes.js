@@ -1,7 +1,7 @@
 // Nuit, mauvais temps, autoroute, tunnel, passage à niveau, animaux. R412-8, R412-11-1, R414-4, R416-4 à R416-19, R421-2 à R421-9, R422-3.
 import { source } from '../sources.js';
 import { film, images } from '../signes.js';
-import { svg, t, tr, re, ro, auto as voit, C } from '../dessins.js';
+import { svg, t, tr, re, ro, pl, auto as voit, C } from '../dessins.js';
 const camp = { r: 'r', env: 'camp', face: 0, dev: 0 }, nuit = { ...camp, w: 'nuit', vie: 0 }, ville = { r: 'r', env: 'ville', face: 0, dev: 0 }, A = { r: 'r', env: 'auto', dev: 0, face: 0 };
 const tr1 = { trace: ['moi'] }, R = 0xd5202a, V = 0x1c9a50, J = 0xffd21f, B = 0x3f7fe0;
 const stop = x => ({ dit: { moi: 'stop:' + x } }), va = x => ({ dit: { moi: 'va:' + x } }), dit = (o, plus) => ({ dit: o, ...plus });
@@ -13,6 +13,13 @@ const tauxPluie = { nom: 'Quand il commence à pleuvoir, la route est la plus gl
 const borneSOS = { nom: 'Une borne d’appel d’urgence', svg: svg(300, 180, re(20, 150, 260, 8, '#8d939c', 4) + re(116, 36, 68, 114, C.O, 10) + t(150, 66, 'SOS', { s: 24, f: '#fff' }) + ro(150, 96, 13, '#fff') + ro(150, 96, 7, C.N) + [122, 130, 138].map(y => tr(`M134 ${y}h32`, '#fff', 3)).join('') + tr('M40 100h50M76 86l14 14-14 14', C.V, 6) + t(60, 76, '2 km', { s: 15 })) };
 const issue = { nom: 'Panneau vert vers l’issue de secours', svg: svg(320, 170, re(40, 26, 240, 92, C.V, 10) + `<g transform="translate(84 48)">${ro(8, 0, 8, '#fff')}${tr('M2 14l14 4 10-6M8 16l-4 18 12 8-2 16M4 34l-16 6', '#fff', 7)}</g>` + re(128, 40, 34, 64, '#fff', 2) + tr('M182 72h66M228 54l20 18-20 18', '#fff', 8) + t(160, 146, 'Issue de secours', { s: 17 })) };
 const lampe = (n, a, b, c, l) => ({ nom: a, svg: svg(320, 180, re(0, 128, 320, 12, '#5b616b') + `<g transform="translate(2 84)">${voit(0, 0, .5)}</g>` + `<path d="M74 104L${74 + n} ${n > 150 ? 70 : 118}V128H74z" fill="${n > 150 ? '#ffd21f' : '#ffe894'}" opacity=".85"/>` + tr(`M74 152h${n}M74 146v12M${74 + n} 146v12`, C.N, 3) + t(74 + n / 2, 174, b, { s: 16 }) + t(160, 34, l, { s: 16 })) });
+const mont = { r: 'r', env: 'mont', w: 'neige', face: 0, dev: 0 }, fig = (nom, c, h = 170) => ({ nom, svg: svg(320, h, c) }), g = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})">${c}</g>`;
+const phares = k => fig(k ? 'Une voiture dont un phare est grillé' : 'Un seul point blanc dans la nuit', re(0, 0, 320, 170, '#10131a') + (k === 2 ? g(222, 48, 1, ro(20, 20, 15, '#2b313d') + re(8, 32, 24, 44, '#2b313d', 10)) : k ? re(80, 46, 130, 76, '#2b313d', 22) + re(98, 56, 94, 26, '#1a1f29', 8) : '') + `<g class="det-clig">${ro(k === 2 ? 242 : 188, 92, 13, '#fff6d8')}</g>` + (k === 1 ? ro(102, 92, 11, '#0b0d12') + g(102, 92, .8, C.croix(0, 0)) : '') + t(160, 28, ['Un seul phare arrive', 'Une voiture, phare grillé ?', 'Une moto ?'][k ?? 0], { s: 16, f: '#fff' }) + (k === 1 ? t(160, 150, 'Elle prend toute sa voie', { s: 15, f: '#ffd21f' }) : ''));
+const chaine = fig('Des chaînes sur les roues qui font avancer', re(0, 140, 320, 14, '#fff', 0, 'stroke="#c9ced6" stroke-width="2"') + ro(96, 84, 58, C.N) + ro(96, 84, 28, '#c9ced6') + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<g transform="rotate(${a} 96 84)">${re(90, 20, 12, 34, '#8d939c', 5)}</g>`).join('') + ro(234, 72, 38, '#fff', `stroke="${C.R}" stroke-width="11"`) + t(234, 85, '50', { s: 34 }) + t(234, 134, 'au maximum', { s: 15 }));
+const toit = k => fig(k ? 'Le toit est dégagé' : 'La neige du toit glisse sur le pare-brise', re(0, 134, 320, 12, '#5b616b') + g(60, 52, 1.6, voit(0, 0, 1)) + (k ? C.coche(290, 30, 1.2) : `<path d="M130 53c4-20 20-26 46-26 28 0 44 6 50 22l30 26c-10 6-22 2-30-8l-24-14z" fill="#fff" stroke="#a9c9ea" stroke-width="4" stroke-linejoin="round"/>` + `<g class="det-souffle">${tr('M262 92l22 22M284 100v14h-14', C.R, 5)}</g>` + C.croix(290, 30, 1.2)));
+const aireRepos = k => fig(k ? 'Je suis les flèches jusqu’à l’autoroute' : 'La voie d’entrée à contresens', re(0, 118, 320, 44, '#5b616b') + tr('M0 140h320', '#fff', 3, 'stroke-dasharray="18 14"') + tr('M20 118C54 92 62 66 104 58h112c42 8 50 34 84 60', '#5b616b', 22) + re(104, 22, 112, 48, '#5b616b', 6) + t(160, 16, 'Aire de repos', { s: 13 }) + [116, 138, 160, 182].map(x => tr(`M${x} 28v18`, '#fff', 2)).join('') + re(142, 28, 14, 22, C.B, 3) + `<g class="det-clig">${k ? tr('M160 60h52c30 6 44 28 66 48M262 104l18 6 2-18', C.V, 6) : tr('M142 60h-34C74 66 62 92 40 108M42 92l-4 18 18 0', C.R, 6)}</g>` + tr('M180 152h70M240 145l10 7-10 7', '#fff', 4) + (k ? C.coche(296, 40, 1.2) : C.croix(24, 40, 1.2)));
+const freinTrain = fig('Un train a besoin d’environ 800 mètres pour s’arrêter', t(10, 34, 'Ma voiture, à 90 km/h', { s: 15, a: 'start' }) + `<g class="det-pousse">${re(10, 44, 27, 24, C.B, 4)}</g>` + t(46, 62, '70 m', { s: 16, a: 'start' }) + t(10, 104, 'Un train, à 90 km/h', { s: 15, a: 'start' }) + `<g class="det-pousse">${re(10, 114, 300, 24, C.R, 4)}</g>` + t(160, 160, '800 m', { s: 18, f: C.R }));
+const stopHS = k => fig(k ? 'Un feu stop sur deux ne marche plus' : 'Deux feux stop allumés', pl('M46 128V84c0-10 6-16 16-18l22-32c4-6 8-8 16-8h120c8 0 12 2 16 8l22 32c10 2 16 8 16 18v44z', '#c5d3e6') + pl('M100 38h120l16 26H84z', '#dce8f5') + [60, 224].map((x, i) => re(x, 80, 36, 22, k && i ? '#6f1c20' : C.R, 5) + (k && i ? '' : `<g class="det-clig">${tr(i ? 'M268 82l16-6M270 92h18M268 102l16 6' : 'M52 82l-16-6M50 92H32M52 102l-16 6', C.R, 4)}</g>`)).join('') + re(70, 128, 30, 22, C.N, 5) + re(220, 128, 30, 22, C.N, 5) + (k ? C.croix(296, 60, 1.1) : ''));
 export default {
   /* ---- Nuit ---- */
   nuit: {
@@ -47,7 +54,8 @@ export default {
       ]),
       derriere: film('Ébloui par l’arrière', { ...nuit, v: [['voiture', 'noir', 1, -9]] }, [
         ['Ses phares remplissent mon rétroviseur', 'La lumière me gêne à chaque regard.', 'retro', { moi: [[1.75, 8]], 0: [[1.75, -1]] }],
-        ['Je bascule le rétroviseur', 'Une petite languette en dessous le met en position nuit. Certains le font tout seuls.', 'p', { moi: [[1.75, 22]], 0: [[1.75, 13]] }]
+        ['Je bascule le rétroviseur', 'Une petite languette en dessous le met en position nuit. Certains le font tout seuls.', 'p', { moi: [[1.75, 22]], 0: [[1.75, 13]] }],
+        ['Je le laisse passer', 'Dès que la route le permet, je serre un peu à droite. Je n’accélère pas pour le fuir.', 'd', { moi: [[2.3, 34], [2.3, 52]], 0: [[-1.4, 28], [-1.75, 52], [-1, 66]] }, { trace: [0] }]
       ]),
       ville: film('En ville, sous les lampadaires', { ...ville, w: 'nuit', zb: 30 }, [
         ['La rue est éclairée', 'Je vois assez loin sans pleins phares.', 'p', 6],
@@ -68,6 +76,12 @@ export default {
         ['Je vois moins loin', '30 mètres en feux de croisement, contre plusieurs centaines le jour.', lampe(66, 'Portée des feux de croisement', '30 m', 0, 'Tout ce que j’éclaire')],
         ['Je suis fatigué', 'Mon corps veut dormir, surtout entre 2 h et 5 h du matin.', C.horloge([[2, 5], [13, 15]])],
         ['D’autres ont bu', 'La nuit et le week-end, je me méfie des voitures qui zigzaguent.', 'f:verres']
+      ]),
+      borgne: film('Un seul phare en face', { ...nuit, v: [['moto', 'noir', -1, 70]] }, [
+        ['Un point blanc arrive', 'Une moto ? Peut-être. Mais je ne vois pas ce qu’il y a derrière.', 'p', { moi: [[1.75, 6]], 0: [[-1.75, 34]] }, { img: phares(0) }], ['Ou une voiture au phare grillé', 'Elle est **trois fois plus large** qu’une moto. Si je me place au milieu, je la touche.', 'p', undefined, { img: phares(1) }], ['Je serre à droite', 'Je me prépare au plus large des deux. Et je ralentis.', 'p', { moi: [[2.1, 12]], 0: [[-1.75, 22]] }]
+      ]),
+      lueur: film('Une lueur après le virage', { ...nuit, vir: [-45, 26], phares: 'route', v: [['voiture', 'gris', -1, 74]] }, [
+        ['Je suis en pleins phares', 'La route est noire et je crois être seul. Mais une lueur bouge au loin.', 'p', 5], ['Quelqu’un arrive, encore caché', 'Sa lumière éclaire les arbres avant que je voie ses phares.', 'p', { moi: [[1.75, 10]], 0: [[-1.75, 58]] }], ['Je baisse mes feux tout de suite', 'Si j’attends de le voir, je l’aurai déjà ébloui, en plein virage.', 'p', { moi: [[1.75, 16]], 0: [[-1.75, 40]] }, { phares: 'croisement' }], ['Nous nous croisons', 'Je serre un peu à droite. Puis je remets les feux de route.', 'p', { moi: [[1.9, 26]], 0: [[-1.75, 10]] }]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Les feux de croisement s’appellent ainsi parce que je les mets quand je **croise** quelqu’un.'],
@@ -110,6 +124,9 @@ export default {
       ]),
       stop: film('Les feux stop', { ...camp, v: [['voiture', 'rouge', 1, 14, { f: 'c' }], ['voiture', 'rouge', 1, -40, { f: 'c', stop: 1 }]] }, [
         ['Elle roule devant moi', 'Ses feux stop sont éteints.', 'p', { moi: [[1.75, 8]], 0: [[1.75, 18]] }, { de: { 1: [60, -40] } }], ['Elle appuie sur le frein', 'Trois lumières rouges vives s’allument. Je lève le pied tout de suite.', 'p', { moi: [[1.75, 12]], 0: [[60, -40]], 1: [[1.75, 21]] }, { ms: { 0: 1, 1: 1 } }], ['Blanc, c’est autre chose', 'Une lumière blanche à l’arrière veut dire : elle recule.', 'p']
+      ]),
+      stopGrille: images('Un feu stop grillé', [
+        ['Je freine, on ne le voit pas bien', 'Avec une seule lumière, celui de derrière comprend moins vite que je ralentis.', stopHS(1)], ['Il freine trop tard', 'Une demi-seconde de retard, à 80 km/h, c’est 11 mètres.', C.arret([['Feux qui marchent, 80 km/h', 22, 35], ['Feu stop grillé', 33, 35]], 90)], ['Je change l’ampoule tout de suite', 'Sinon, 68 € d’amende. Une fois par mois, je regarde le reflet dans une vitrine.', stopHS(0)]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Brouillard **a**rrière : jamais sous l’**a**verse.'], source: source('articles R416-4 à R416-18', 'guide')
@@ -140,7 +157,7 @@ export default {
       buee: images('De la buée sur le pare-brise', [['L’air intérieur est humide', 'Il se colle au verre froid. Je ne vois plus.', 'v:brouAV'], ['Air chaud vers le pare-brise', 'Je tourne la commande de désembuage, ventilation à fond.', C.air], ['J’ajoute la climatisation', 'Même en hiver : elle sèche l’air, et la buée part bien plus vite.', C.air]]),
       essuie: images('Mes essuie-glaces laissent des traces', [['Le caoutchouc est usé', 'La nuit, sous la pluie, chaque trace brille dans les phares et me cache la route.', C.essuie(1)], ['Je change les balais', 'Environ une fois par an. C’est peu cher et ça se clipse à la main.', C.essuie(0)]])
     },
-    astuce: ['Pour m’en souvenir', 'Pluie : 2 secondes d’écart ne suffisent plus, j’en compte 4.'], pieges: [['L’erreur classique', 'Freiner ou tourner pendant l’aquaplanage. Quand les pneus retrouvent la route, la voiture part d’un coup sur le côté.']], source: source('articles R413-2, R416-6 et R416-7', 'guide')
+    astuce: ['Pour m’en souvenir', 'Pluie : 2 secondes d’écart ne suffisent plus, j’en compte au moins 3.'], pieges: [['L’erreur classique', 'Freiner ou tourner pendant l’aquaplanage. Quand les pneus retrouvent la route, la voiture part d’un coup sur le côté.']], source: source('articles R413-2, R416-6 et R416-7', 'guide')
   },
   brouillard: {
     titre: 'Rouler dans le brouillard', resume: 'Je ralentis, j’allume croisement et brouillard, et je garde mes distances. Si je vois à moins de 50 mètres : 50 km/h au plus.',
@@ -167,7 +184,19 @@ export default {
       vent: film('Le vent de côté', { ...A, sg: [['A24', 16]], v: [['camion', 'gris', 1, 40]] }, [
         ['La manche à air est gonflée', 'Le vent souffle de côté. Une caravane ou un coffre de toit lui donne encore plus de prise.', 'p', { moi: [[1.75, 8]], 0: [[1.75, 46]] }], ['Je double un camion', 'Tant que je suis à côté, il me cache du vent.', 'd', { moi: [[.5, 22], [-1.75, 34], [-1.75, 58]], 0: [[1.75, 60]] }], ['Je sors de son abri', 'Le vent me pousse d’un coup. Je m’y attends et je tiens le volant à deux mains.', 'd', { moi: [[-1.75, 74], [-2.4, 82], [-1.75, 90]], 0: [[1.75, 72]] }, { trace: ['moi'], dit: { moi: 'stop:Coup de vent' } }]
       ]),
-      givre: images('Du givre sur les vitres', [['Un petit trou ne suffit pas', 'Je dois voir partout : pare-brise, vitres avant et rétroviseurs.', C.givre(1)], ['Je gratte tout avant de partir', 'Avec une raclette ou un produit dégivrant. Jamais d’eau bouillante : le verre peut se fendre.', C.givre(0)]])
+      givre: images('Du givre sur les vitres', [['Un petit trou ne suffit pas', 'Je dois voir partout : pare-brise, vitres avant et rétroviseurs.', C.givre(1)], ['Je gratte tout avant de partir', 'Avec une raclette ou un produit dégivrant. Jamais d’eau bouillante : le verre peut se fendre.', C.givre(0)]]),
+      glisse: film('L’arrière glisse', mont, [
+        ['L’arrière part sur le côté', 'Une plaque de verglas. Mon réflexe serait de freiner à fond : **surtout pas**.', 'c', [[1.75, 8], [2.3, 14]], stop('Ça glisse')], ['Je lâche l’accélérateur', 'Les roues retrouvent un peu d’adhérence en tournant librement.', 'c', [[2, 20]]], ['Je regarde où je veux aller', 'Et je tourne le volant dans cette direction, doucement. La voiture me suit.', 'c', [[1.6, 30], [1.75, 42]], { ...tr1, ...va('Vers ma route') }]
+      ]),
+      chaines: images('Rouler avec des chaînes', [
+        ['Sur les roues qui font avancer', 'Souvent à l’avant. C’est écrit dans la notice de ma voiture.', chaine], ['50 km/h au maximum', 'C’est ce qu’indiquent les fabricants. Plus vite, elles peuvent casser et abîmer la voiture.', chaine], ['Plus de neige : je les enlève', 'Sur la route nue, elles s’usent et je freine mal.', C.coches(['Je les essaie une fois avant', 'Gants et lampe dans le coffre', 'Je les retire sur route nue'])]
+      ]),
+      engin: film('Derrière un engin de déneigement', { ...mont, v: [['camion', 'orange', 1, 24, { sel: 1, disque: 0 }]] }, [
+        ['Il dégage la neige et jette du sel', 'Il roule lentement. J’ai envie de passer.', 'p', { moi: [[1.75, 6]], 0: [[1.75, 28]] }], ['Devant lui, rien n’est fait', 'Neige et verglas. Derrière lui, la route est propre : je suis à la **meilleure** place.', { p: [-9, 12, 6], v: [.5, 0, -34], f: 44 }, { moi: [[1.75, 14]], 0: [[1.75, 40]] }, { sol: [[-3.4, 3.4, 46, 64, R, 'Pas dégagé']] }], ['Le dépasser est interdit', 'Quand il travaille, gyrophare allumé : 135 €. Je reste loin derrière : le sel et la neige volent.', 'd', { moi: [[1.75, 22]], 0: [[1.75, 56]] }, stop('Je reste derrière')]
+      ]),
+      toit: images('De la neige sur le toit', [
+        ['J’ai dégagé les vitres, ça suffit ?', 'Il reste une grosse couche au-dessus de ma tête.', toit(0)], ['Au premier freinage, elle glisse', 'Elle tombe d’un bloc sur mon pare-brise. Je ne vois plus rien.', toit(0)], ['Ou elle s’envole', 'Sur la voiture qui me suit. Je l’enlève donc aussi, avant de partir.', toit(1)]
+      ])
     },
     astuce: ['Pour m’en souvenir', 'Je conduis comme si j’avais un verre plein posé sur le tableau de bord.'], source: source('articles R413-17 et R316-3', 'guide')
   },
@@ -185,6 +214,9 @@ export default {
         ['Une voiture à ma droite', 'Son clignotant me dit qu’elle veut entrer.', 'p', { moi: [[1.75, 8]], 0: [[5.25, 32]] }],
         ['J’ai la priorité', 'Mais nous arrivons ensemble au même endroit.', 'd', { moi: [[1.75, 18]], 0: [[5.25, 42]] }, dit({ moi: 'Priorité', 0: 'Doit céder' })],
         ['Je l’aide', 'La voie de gauche est libre : je regarde derrière, je mets le clignotant et je lui laisse la place.', 'd', { moi: [[1, 30], [-1.75, 44], [-1.75, 60]], 0: [[4.6, 56], [1.75, 72], [1.75, 80]] }, { trace: ['moi'], ms: { moi: 3400, 0: 4200 } }]
+      ]),
+      bout: film('Personne ne me laisse entrer', { ...A, ins: 1, el: 0, v: [['camion', 'gris', 1, 6], ['voiture', 'rouge', 1, -8], ['voiture', 'noir', 1, -20], ['voiture', 'blanc', 1, -58]] }, [
+        ['La file est serrée', 'Mon clignotant prévient. Il ne me donne **pas** la priorité.', 'd', { moi: [[5.25, 20]], 0: [[1.75, 34]], 1: [[1.75, 20]], 2: [[1.75, 6]], 3: [[1.75, -36]] }], ['J’arrive au bout de la voie', 'Je ne force pas, et je ne continue pas sur la bande d’arrêt d’urgence. Je ralentis, et je m’arrête s’il le faut.', 'd', { moi: [[5.25, 44]], 0: [[1.75, 84]], 1: [[1.75, 70]], 2: [[1.75, 56]], 3: [[1.75, 0]] }, stop('J’attends')], ['Un espace se présente', 'Je regarde derrière, longtemps, puis j’accélère franchement.', 'd', { moi: [[4.4, 54], [2, 68], [1.75, 80]], 0: [[1.75, 140]], 1: [[1.75, 126]], 2: [[1.75, 112]], 3: [[1.75, 34]] }, { trace: ['moi'], dit: { moi: 'va:J’y vais' } }], ['C’est rare, heureusement', 'Le plus souvent, en prenant de la vitesse et en regardant tôt, je trouve une place avant la fin.', 'd']
       ])
     },
     astuce: ['Pour m’en souvenir', 'J’accélère **d’abord**, je m’insère ensuite.'], pieges: [['L’erreur classique', 'S’arrêter au bout de la voie. Repartir de zéro au milieu de voitures à 130 est très dangereux.']], source: source('article R421-3')
@@ -196,7 +228,7 @@ export default {
         ['Je suis déjà à droite', 'Les panneaux annoncent la sortie longtemps avant.', 'p', 8], ['Clignotant, sans ralentir', 'Tant que je suis sur l’autoroute, je garde ma vitesse. Sinon, on me rentre dedans.', 'd', [[1.75, 30], [3.2, 42], [5.25, 56]], tr1], ['Je freine sur la voie de sortie', 'C’est à cela qu’elle sert.', 'd', 76, va('Je freine')]
       ]),
       rate: film('J’ai raté ma sortie', { ...A, sortie: 20, v: [['voiture', 'rouge', 1, -34]] }, [
-        ['Je m’en rends compte trop tard', 'La sortie est déjà à ma droite.', 'd', { moi: [[1.75, 50]], 0: [[1.75, 14]] }], ['Je ne freine pas, je ne recule pas', 'Derrière, on arrive à 130, soit 36 mètres par seconde. Demi-tour et marche arrière sont interdits : au moins 135 € et 4 points.', 'd', { moi: [[1.75, 66]], 0: [[1.75, 34]] }, stop('Surtout pas')], ['Je prends la sortie suivante', 'Je perds quelques minutes. C’est tout.', 'd', { moi: [[1.75, 100]], 0: [[1.75, 66]] }, va('Je continue')]
+        ['Je m’en rends compte trop tard', 'La sortie est déjà à ma droite.', 'd', { moi: [[1.75, 50]], 0: [[1.75, 14]] }], ['Je ne freine pas, je ne recule pas', 'Derrière, on arrive à 130, soit 36 mètres par seconde. Demi-tour et marche arrière sont interdits : au moins 135 € et 4 points.', 'd', { moi: [[1.75, 66]], 0: [[1.75, 34]] }, stop('Surtout pas')], ['Je prends la sortie suivante', 'Le GPS recalcule tout seul, je n’y touche pas. Je perds quelques minutes. C’est tout.', 'd', { moi: [[1.75, 100]], 0: [[1.75, 66]] }, va('Je continue')]
       ]),
       vitesse: film('L’illusion de lenteur', { ...A, sortie: 30, sg: [['B14_70', 80, { lat: 9.4 }]] }, [
         ['Des heures à 130', 'Mes yeux se sont habitués. À 90, j’ai l’impression d’être presque à l’arrêt.', 'p', 12], ['Le virage arrive vite', 'Beaucoup de voitures sortent de la route ici.', 'd', [[1.75, 24], [3.4, 36], [5.25, 50]]], ['Je regarde le compteur', 'Pas mes sensations : lui ne se trompe pas.', 'p', [[5.25, 66]], { img: 'f:regul' }]
@@ -221,6 +253,12 @@ export default {
       ]),
       radio: film('107.7 FM', A, [
         ['Une seule fréquence, partout', '107.7 sur toutes les autoroutes de France.', 'p', 10], ['Elle me prévient avant', 'Bouchon, accident, objet sur la route, contresens : je ralentis avant de voir le danger.', 'd', 40]
+      ]),
+      croix: film('Une croix rouge au-dessus de ma voie', { ...A, portique: 40, voies: ['X', 'V', 'V'], nl: 2 }, [
+        ['Des signaux au-dessus des voies', 'Une flèche verte : voie ouverte. Une croix rouge : voie **fermée**.', 'p', 8], ['La croix est sur ma voie', 'Plus loin, il y a un accident, un chantier ou une voiture arrêtée.', 'p', 16], ['Je change de voie', 'Rétroviseur, clignotant, angle mort. Je ne m’arrête pas sous la croix et je ne continue pas dessous.', 'd', [[1.2, 22], [-1.75, 34], [-1.75, 58]], tr1]
+      ]),
+      aire: images('Repartir d’une aire de repos', [
+        ['Je suis arrivé fatigué', 'Je me suis garé n’importe comment. Au moment de repartir, je ne sais plus par où je suis entré.', aireRepos(0)], ['La voie d’entrée est un piège', 'Si je la reprends, j’arrive sur l’autoroute **à l’envers**, face aux voitures.', aireRepos(0)], ['Je suis les flèches', 'Au sol et sur les panneaux, jusqu’à la voie d’accélération. Un panneau sens interdit : je m’arrête et je fais demi-tour sur l’aire.', aireRepos(1)]
       ])
     },
     astuce: ['Pour m’en souvenir', 'La droite pour rouler, la gauche pour doubler.'], source: source('articles R412-23, R412-25, R416-18 et R421-9', 'guide')
@@ -261,6 +299,9 @@ export default {
       ]),
       bloque: film('Bloqué sur les rails', { ...camp, rail: { d: 14, b: 1, f: 1 } }, [
         ['Les barrières se ferment sur moi', 'Je suis coincé entre les deux.', haut, { moi: [[1.75, 14]] }, { ...stop('Bloqué'), ms: { moi: 2600 } }], ['Je force la barrière', 'Elle est **faite pour casser**. J’avance, je la pousse avec la voiture.', haut, { moi: [[1.75, 26]] }, va('Je sors')], ['Si la voiture ne démarre pas', 'Tout le monde sort et s’éloigne. J’appelle avec le téléphone placé au passage à niveau, ou le 112.', haut, undefined, { img: C.tel112 }]
+      ]),
+      train: images('Un train ne freine pas comme moi', [
+        ['À 90, je m’arrête en 70 mètres', 'Mes pneus accrochent bien la route.', freinTrain], ['Lui, en 800 mètres', 'Acier sur acier, et des centaines de tonnes. Plus de **dix fois** plus long.', freinTrain], ['Quand il me voit, c’est trop tard', 'Le conducteur ne peut ni s’arrêter, ni tourner. C’est à moi seul de ne pas être sur les rails.', 'p:A7']
       ])
     },
     astuce: ['Pour m’en souvenir', 'Un train gagne toujours.'], sanction: 'Ne pas s’arrêter au feu clignotant ou à la barrière : 135 € et 4 points.', source: source('article R422-3', 'guide')
@@ -283,6 +324,18 @@ export default {
       ]),
       feu: film('Un incendie dans le tunnel', { ...camp, tun: 6, axe: 'c', v: [['voiture', 'rouge', 1, 34, { stop: 1, cl: 'W' }]] }, [
         ['La file s’arrête, il y a de la fumée', 'Je m’arrête loin de la voiture de devant, à droite, feux de détresse allumés.', 'p', 16], ['Je coupe le moteur, je laisse la clé', 'Les pompiers pourront ainsi déplacer ma voiture.', 'p', undefined, { img: C.cle }], ['Je pars à pied, tout de suite', 'Je suis les panneaux verts jusqu’à l’issue de secours. **La fumée tue plus vite que le feu.** Je ne reviens rien chercher.', 'p', undefined, { img: issue }]
+      ]),
+      bouchon: film('Un bouchon dans le tunnel', { ...camp, tun: 6, axe: 'c', v: [['voiture', 'rouge', 1, 42, { stop: 1 }], ['voiture', 'gris', 1, 49, { stop: 1 }]] }, [
+        ['La file est arrêtée', 'J’allume mes feux de détresse en arrivant : celui de derrière me voit de loin.', 'p', 18], ['Je garde de la place devant', 'Au moins 5 mètres, même à l’arrêt. Je pourrai m’écarter, et les secours passeront.', { p: [-1.2, 4.2, 7], v: [1.4, .6, -12], f: 50 }, 29, { sol: [[.3, 3.2, 32, 39, V, 'Libre']] }], ['Moteur coupé, radio allumée', 'Si ça dure, je coupe. J’écoute les consignes. Un feu se propage moins entre des voitures espacées.', 'p', undefined, { img: C.coches(['Distance gardée', 'Moteur coupé si ça dure', 'Radio du tunnel']) }]
+      ]),
+      panne: images('En panne dans un tunnel', [
+        ['La voiture faiblit', 'Si elle roule encore, j’essaie de **sortir** du tunnel, feux de détresse allumés.', 'v:detresse'], ['Sinon, un garage de sécurité', 'Un renfoncement à droite, signalé. Je m’y range et je coupe le moteur.', 'p:C8'], ['J’appelle avec la borne', 'Elle dit toute seule où je suis. Le téléphone, lui, capte parfois mal sous la montagne.', { nom: 'Une borne d’appel dans le tunnel', svg: borneSOS.svg.replace(/<path d="M40 100h50.*$/, '') + '</svg>' }]
+      ]),
+      jour: images('Mes feux de jour ne suffisent pas', [
+        ['Ils éclairent peu', 'Ils servent à être vu de face, en plein jour.', 'v:position'], ['Derrière, souvent rien', 'Dans un tunnel sombre, celui qui me suit ne voit pas ma voiture.', { nom: 'Des feux arrière éteints', svg: stopHS(1).svg.replace(/<g class="det-clig">.*?<\/g>/g, '').replaceAll(C.R, '#6f1c20') }], ['Je vérifie le voyant vert', 'Feux de croisement allumés. L’allumage automatique marche souvent, mais il peut réagir en retard.', 'v:croisement']
+      ]),
+      sortie: film('Sortir du tunnel par grand vent', { r: 'r', env: 'mont', face: 0, dev: 0, sg: [['C112', 14], ['A24', 26]] }, [
+        ['Je quitte le tunnel', 'Dedans, tout était calme : pas de vent, pas de pluie, peu de lumière.', 'p', 3], ['Dehors, tout change d’un coup', 'La lumière m’éblouit, et le vent pousse la voiture de côté.', 'c', [[1.75, 14], [2.5, 22], [1.75, 30]], { ...tr1, ...stop('Coup de vent') }], ['Je m’y attends', 'Deux mains sur le volant, je ralentis avant la sortie. La route peut aussi être mouillée ou gelée.', 'p', 44]
       ])
     },
     astuce: ['Pour m’en souvenir', 'La voiture se remplace. Je la laisse.'], panneaux: [['C111', 'Le début du tunnel.'], ['C112', 'La fin du tunnel.']], source: source('articles R412-12, R416-6 et R421-7 ; instruction interministérielle, 5e partie')

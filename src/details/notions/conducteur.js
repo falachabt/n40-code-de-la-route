@@ -9,7 +9,22 @@ const oreille = { nom: 'Écouteurs, oreillette et casque audio interdits', svg: 
 const bouche = { nom: 'Kit mains libres intégré autorisé', svg: svg(320, 170, C.croix(40, 36) + t(66, 42, 'Téléphone en main', { s: 17, a: 'start' }) + C.croix(40, 86) + t(66, 92, 'Tout ce qui se met à l’oreille', { s: 17, a: 'start' }) + C.coche(40, 136) + t(66, 142, 'Haut-parleur de la voiture', { s: 17, a: 'start' })) };
 const effets = (L, titre) => ({ nom: titre, svg: svg(320, 170, L.map((l, i) => ro(30, 32 + i * 42, 11, C.R) + tr(`M25 ${32 + i * 42}h10`, '#fff', 4) + t(54, 38 + i * 42, l, { s: 17, a: 'start' })).join('')) });
 const lettres = net => ({ nom: net ? 'Une vue nette' : 'Une vue floue', svg: svg(320, 170, `<defs><filter id="flou"><feGaussianBlur stdDeviation="3.2"/></filter></defs>` + re(70, 10, 180, 150, '#fff', 10, `stroke="${C.N}" stroke-width="4"`) + `<g${net ? '' : ' filter="url(#flou)"'}>` + t(160, 56, 'E', { s: 40 }) + t(160, 94, 'F  P', { s: 30 }) + t(160, 122, 'T O Z', { s: 22 }) + t(160, 146, 'L P E D', { s: 16 }) + '</g>') });
+const regard2 = { nom: 'Deux secondes sans regarder à 50 km/h : 28 mètres', svg: svg(340, 170, re(0, 104, 340, 12, '#5b616b') + voit(0, 62, .62) + tr('M84 90h96M166 78l16 12-16 12', C.R, 6, 'stroke-dasharray="12 10"') + t(170, 40, '2 secondes sur la montre', { s: 16 }) + t(150, 146, '28 m sans regarder', { s: 18, f: C.R })) };
 const secondes = { nom: 'Cinq secondes sans regarder à 50 km/h : près de 70 mètres', svg: svg(340, 170, re(0, 104, 340, 12, '#5b616b') + voit(0, 62, .62) + tr('M84 90h236M304 78l16 12-16 12', C.R, 6, 'stroke-dasharray="12 10"') + t(200, 60, '5 secondes, les yeux baissés', { s: 15 }) + t(200, 146, 'près de 70 m sans rien voir', { s: 18, f: C.R })) };
+const g = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})">${c}</g>`, fig = (nom, c, h = 170) => ({ nom, svg: svg(320, h, c) });
+const gens = fig('Le même verre, deux corps différents', g(82, 22, 1.55, C.debout(0, 0, 1, C.G)) + g(238, 46, 1.14, C.debout(0, 0, 1, C.B)) + re(20, 128, 124, 34, '#eef1f4', 8) + re(176, 128, 124, 34, '#fbe3e4', 8) + t(82, 151, '0,20', { s: 20 }) + t(238, 151, '0,35', { s: 20, f: C.R }) + tr('M160 16v146', '#c9ced6', 3));
+const bouteille = plein => { const v = (x, h, c, l, q) => pl(`M${x} 46h52l-6 78h-40z`, '#fff', `stroke="${C.N}" stroke-width="4" stroke-linejoin="round"`) + pl(`M${x + 6 - h * .07 + 1} ${120 - h}h${38 + h * .14 + 1}l-${(h * .077).toFixed(1)} ${h - 2}h-39z`, c) + t(x + 26, 146, l, { s: 14 }) + t(x + 26, 34, q, { s: 15 }); return fig('Un verre mesuré au bar, un verre rempli à la maison', v(56, 30, C.J, 'Au bar', '10 cl') + v(206, plein ? 60 : 30, plein ? C.R : C.J, 'À la maison', plein ? '20 cl' : '? cl')); };
+const montee = k => fig('Le taux monte encore après le dernier verre', tr('M36 16v118h272', C.N, 3) + tr('M40 130C70 126 84 40 128 38C190 40 240 78 300 100', C.R, 6) + (k ? ro(128, 38, 9, C.R, 'class="det-clig"') + t(142, 28, 'Le maximum', { s: 15, a: 'start', f: C.R }) : ro(66, 108, 9, C.B, 'class="det-clig"') + t(82, 116, 'Je souffle ici', { s: 15, a: 'start', f: C.B })) + t(172, 158, 'Temps depuis le dernier verre', { s: 14, w: 600 }));
+const boitier = k => fig('Je souffle, la voiture décide', g(20, 66, 1.15, voit(0, 0, 1, k ? C.R : C.V)) + re(206, 34, 84, 100, C.N, 12) + re(216, 46, 64, 38, k ? C.R : C.V, 5) + t(248, 72, k ? '0,4' : '0,0', { s: 20, f: '#fff' }) + tr('M206 104h-20', C.G, 9) + t(248, 112, 'Souffler', { s: 13, f: '#fff', w: 600 }) + (k ? C.croix(84, 40, 1.2) : C.coche(84, 40, 1.2)) + t(96, 152, k ? 'Elle ne démarre pas' : 'Elle démarre', { s: 15 }));
+const pictos = (n, c, l) => fig('Pictogramme niveau ' + n, re(20, 24, 112, 112, c, 10) + pl('M76 40l44 78H32z', '#fff', `stroke="${C.N}" stroke-width="5" stroke-linejoin="round"`) + g(46, 82, .46, voit(0, 0, 1, C.N)) + l.map((x, i) => t(150, 54 + i * 34, x, { s: 16, a: 'start', w: i ? 600 : 700 })).join(''));
+const melo = k => fig('Un cachet et un verre : l’effet grandit', re(24, 58, 76, 34, C.J, 17) + tr('M62 58v34', C.N, 3) + t(62, 122, 'Cachet', { s: 14 }) + t(120, 86, '+', { s: 28 }) + g(140, 44, .8, pl('M0 0h44l-6 70H6z', '#fff', `stroke="${C.N}" stroke-width="4" stroke-linejoin="round"`) + pl('M4 24h36l-3 42H8z', C.J)) + t(158, 122, 'Verre', { s: 14 }) + t(200, 86, '=', { s: 28 }) + re(222, 30, 34, 78, '#fff', 4, `stroke="${C.N}" stroke-width="3"`) + `<g class="det-pousse">${re(225, k ? 34 : 78, 28, k ? 71 : 27, C.R, 2)}</g>` + t(270, 74, k ? 'Zzz' : '?', { s: 19, a: 'start', f: C.R }) + t(240, 128, 'Sommeil', { s: 14 }));
+const ballon = fig('Le gaz des ballons donne des vertiges', ro(76, 58, 36, C.R) + pl('M70 92h12l5 10H65z', C.R) + tr('M76 102c-10 16 12 24 0 42', C.N, 3) + ['Vertiges', 'Gestes désordonnés', 'Malaise'].map((l, i) => g(148, 36 + i * 44, .8, C.croix(0, 0)) + t(168, 41 + i * 44, l, { s: 15, a: 'start' })).join(''));
+const causes = k => fig('Trois choses qui endorment', ['Un gros repas', 'Trop chaud dans la voiture', 'Une route toute droite'].map((l, i) => `<g opacity="${k === i ? 1 : .35}">` + re(16, 10 + i * 52, 288, 42, k === i ? '#fdeecb' : '#eef1f4', 10) + t(34, 37 + i * 52, l, { s: 17, a: 'start' }) + t(284, 37 + i * 52, 'Zzz', { s: 16, a: 'end', f: C.O }) + '</g>').join(''));
+const cafe = k => fig('Le café met vingt minutes à agir', tr('M30 96h260', '#c9ced6', 8) + `<g class="det-pousse">${tr(`M30 96h${k ? 130 : 6}`, C.O, 8)}</g>` + [[30, 'Je bois'], [160, '20 min'], [290, '']].map(([x, l]) => ro(x, 96, 9, C.N) + t(x < 60 ? 16 : x, 126, l, { s: 14, a: x < 60 ? 'start' : 'middle' })).join('') + pl('M20 34h44v22c0 12-8 18-22 18s-22-6-22-18z', C.N) + tr('M64 40c14-2 14 20 0 18', C.N, 5) + tr('M34 26c-4-8 4-10 0-18M48 26c-4-8 4-10 0-18', C.G, 3) + t(230, 64, k ? 'Il commence à agir' : 'Rien ne change', { s: 15, f: k ? C.V : C.R }) + t(160, 158, 'Il aide un peu, il ne remplace pas le sommeil', { s: 13, w: 600 }));
+const trois = k => fig('Trois secondes à 130 km/h : environ 110 mètres', re(0, 96, 320, 14, '#5b616b') + g(4, 56, .56, voit(0, 0, 1)) + [0, 1, 2].map(i => i < k ? `<g class="det-pousse">${re(80 + i * 76, 90, 72, 8, C.R, 3)}</g>` + t(116 + i * 76, 80, '36 m', { s: 15 }) + t(116 + i * 76, 132, `${i + 1} s`, { s: 14, w: 600 }) : '').join('') + t(160, 34, k === 3 ? 'Près de 110 mètres les yeux fermés' : 'Mes yeux se ferment', { s: 16, f: k === 3 ? C.R : C.N }) + (k === 3 ? t(160, 162, 'Plus long qu’un terrain de football', { s: 14, w: 600 }) : ''));
+const montre = fig('Un message sur la montre', re(66, 6, 40, 158, C.N, 8) + re(50, 44, 72, 78, C.N, 16) + re(58, 52, 56, 62, '#fff', 10) + `<g class="det-clig">${re(65, 66, 42, 22, C.B, 6)}</g>` + t(86, 106, '1 message', { s: 9 }) + C.croix(166, 50) + t(188, 56, 'Je la lis', { s: 17, a: 'start' }) + C.coche(166, 108) + t(188, 104, 'Je la lirai', { s: 17, a: 'start' }) + t(188, 124, 'une fois garé', { s: 17, a: 'start' }));
+const soleil = k => fig(k ? 'Le soleil dans le dos gêne ceux d’en face' : 'Le soleil bas en face', re(0, 130, 320, 14, '#5b616b') + ro(k ? 28 : 292, 56, 22, C.J) + g(k ? 66 : 20, 90, .74, voit(0, 0, 1)) + (k ? `<g transform="translate(300 90) scale(-.74 .74)">${voit(0, 0, 1, C.R)}</g>` : '') + `<g class="det-clig">${tr(k ? 'M58 62L214 96' : 'M262 66L96 98', C.J, 5, 'stroke-dasharray="10 8"')}</g>` + t(160, 24, k ? 'Celui d’en face est ébloui' : 'C’est moi qui suis ébloui', { s: 16 }) + (k ? t(108, 162, 'Moi', { s: 14 }) + t(256, 162, 'Il me voit mal', { s: 14 }) : ''));
+const lunettes = k => fig('Les catégories de lunettes de soleil', [0, 1, 2, 3, 4].map(i => { const x = 34 + i * 63, on = k == null || k === i || k === 'ok' && i < 4; return `<g opacity="${on ? 1 : .3}">` + ro(x - 13, 62, 13, `rgba(22,24,29,${[.06, .25, .5, .75, .97][i]})`, `stroke="${C.N}" stroke-width="3"`) + ro(x + 15, 62, 13, `rgba(22,24,29,${[.06, .25, .5, .75, .97][i]})`, `stroke="${C.N}" stroke-width="3"`) + t(x, 104, i, { s: 20 }) + (i === 4 ? g(x, 132, .9, C.croix(0, 0)) : g(x, 132, .9, C.coche(0, 0))) + '</g>'; }).join('') + t(160, 26, k === 4 ? 'Catégorie 4 : jamais au volant' : 'La catégorie est écrite sur la branche', { s: 15 }));
 export default {
   /* ---- Alcool ---- */
   alcool: {
@@ -35,6 +50,24 @@ export default {
       ]),
       accompagne: images('En conduite accompagnée', [
         ['L’élève : 0,2', 'La même limite qu’un jeune permis.', 'f:alcoolP'], ['L’adulte à côté compte aussi', 'Il peut devoir aider à tout moment. Il est contrôlé comme s’il conduisait.', C.coches(['Élève : contrôlé', 'Accompagnateur : contrôlé'])]
+      ]),
+      poids: images('Le même verre, un autre taux', [
+        ['Deux amis boivent pareil', 'La même quantité, au même moment. Pourtant leurs taux ne seront pas les mêmes.', C.verres(1)], ['Plus léger, taux plus haut', 'L’alcool se répartit dans un corps plus petit. Les chiffres du dessin sont un exemple.', gens], ['L’estomac vide aussi', 'Sans repas, l’alcool passe d’un coup dans le sang.', montee(1)], ['L’habitude n’y change rien', 'Celui qui boit souvent se **sent** mieux. Son taux, lui, est le même.', 'f:alcool']
+      ]),
+      maison: images('Le verre servi à la maison', [
+        ['Au bar, la dose est mesurée', '10 centilitres de vin : environ 0,25 gramme par litre de sang.', bouteille(0)], ['À la maison, on remplit', 'Personne ne mesure. Un seul verre peut en valoir deux.', bouteille(1)], ['Compter les verres ne suffit plus', 'Si je dois conduire, le plus simple est de ne pas boire.', C.coches(['Je conduis : je ne bois pas', 'Je bois : je dors sur place'])]
+      ]),
+      jeune: images('0,3 en permis probatoire', [
+        ['Ma limite est de 0,2', 'Avec 0,3, je suis au-dessus. Un ancien conducteur, lui, serait encore sous ses 0,5.', 'f:alcoolP'], ['135 € et 6 points', 'Exactement comme un ancien conducteur à 0,5.', C.carte('Permis probatoire, 0,3 g/l', ['135 €', '6 points en moins'], C.R)], ['La première année, je n’en ai que 6', 'Il n’en reste aucun : mon permis est perdu, et je recommence tout.', C.points(6, 6, '6 points sur 6')]
+      ]),
+      ethylotest: images('Souffler trop tôt', [
+        ['Je viens de finir mon verre', 'Le test affiche un bon chiffre. Je me crois en règle.', montee(0)], ['Le taux monte encore', 'Pendant une demi-heure à jeun, une heure après un repas.', montee(1)], ['J’attends avant de souffler', 'Au moins une heure après le dernier verre. Si c’est trop, je ne conduis pas, même « juste un peu ».', C.coches(['J’attends une heure', 'Je souffle', 'Au-dessus : je laisse la clé'])]
+      ]),
+      antidemarrage: images('L’éthylotest antidémarrage', [
+        ['Un boîtier relié au moteur', 'Je souffle avant de mettre en route. Pas d’alcool : la voiture démarre.', boitier(0)], ['J’ai bu, elle refuse', 'Le moteur reste bloqué. Il n’appelle personne.', boitier(1)], ['Qui en a un ?', 'Un juge ou un préfet peut l’imposer après une infraction. La limite est alors de 0,2.', boitier(1)]
+      ]),
+      energie: images('Alcool et boisson énergisante', [
+        ['Je me sens en pleine forme', 'La caféine cache la fatigue. Je ne sens plus que j’ai trop bu.', effets(['Fatigue cachée', 'Ivresse cachée', 'Taux identique'], 'Ce que cache la boisson énergisante')], ['Mon taux n’a pas bougé', 'Le même alcool est dans mon sang. Mes réflexes sont aussi lents.', C.arret([['Sobre, 50 km/h', 14, 14], ['Après avoir bu', 21, 14]], 45)], ['C’est un piège', 'Je me crois capable de conduire, et je bois plus.', C.croixTexte(['Je me fie à mes sensations'])]
       ])
     },
     astuce: ['Pour m’en souvenir', '0,2 jeune, 0,5 ancien, 0,8 tribunal.'], pieges: [['L’erreur classique', 'Croire qu’une nuit de sommeil efface tout. Après une grosse soirée, je peux encore être positif au petit-déjeuner.']], source: source('articles L234-1, L234-8 et R234-1', 'alcool')
@@ -46,13 +79,16 @@ export default {
         ['Pas de limite « tolérée »', 'Pour l’alcool il y a un seuil. Pour la drogue, il n’y en a pas : **zéro**.', 'f:stup'], ['On la trouve longtemps après', 'Je peux me sentir normal et être positif des heures, parfois des jours plus tard.', 'f:stup'], ['Un délit, tout de suite', 'Jusqu’à 3 ans de prison, 9 000 € d’amende et 6 points.', C.points(12, 6, '6 points perdus')]
       ]),
       melange: images('Avec de l’alcool', [
-        ['Les deux effets se multiplient', 'Le risque d’accident mortel est environ **29 fois** plus élevé.', effets(['Cannabis', 'Alcool', 'Ensemble : risque × 29'], 'Cannabis et alcool ensemble')], ['9 points d’un coup', 'Jusqu’à 5 ans de prison et 15 000 € d’amende. La voiture peut être confisquée.', C.points(12, 9, '9 points perdus')]
+        ['Les deux effets se multiplient', 'Le risque d’accident mortel est environ **29 fois** plus élevé que sans rien. C’est bien pire que l’alcool seul.', effets(['Cannabis', 'Alcool', 'Ensemble : risque × 29'], 'Cannabis et alcool ensemble')], ['9 points d’un coup', 'Jusqu’à 5 ans de prison et 15 000 € d’amende. La voiture peut être confisquée.', C.points(12, 9, '9 points perdus')]
       ]),
       test: images('Le contrôle', [
         ['Un petit bâton sur la langue', 'Le test de salive se fait au bord de la route.', 'f:stup'], ['Quelques minutes', 'S’il est positif, un deuxième prélèvement part au laboratoire. Je peux demander une contre-expertise.', 'f:stup'], ['Refuser est puni pareil', '6 points et les mêmes peines.', C.points(12, 6, 'Refus : la même chose')]
       ]),
       effets: images('Ce que ça change', [
         ['Mon temps de réaction s’allonge', 'La voiture avance pendant que je réfléchis.', C.arret([['Normal, 50 km/h', 14, 14], ['Réaction ralentie', 22, 14]], 45)], ['Je juge mal les distances', 'Je crois avoir la place, et je ne l’ai pas.', effets(['Réflexes ralentis', 'Distances mal jugées', 'Gestes imprécis'], 'Les effets de la drogue')]
+      ]),
+      gaz: images('Le gaz des ballons', [
+        ['L’effet paraît court', 'Protoxyde d’azote, ou « gaz hilarant ». On se dit que ça passe en une minute.', ballon], ['Mais il coupe tout d’un coup', 'Vertiges, bras et jambes qui n’obéissent plus, perte de connaissance.', ballon], ['Au volant, une seconde suffit', 'À 50 km/h, je fais 14 mètres par seconde. Je ne prends jamais le volant après, et je ne monte pas avec quelqu’un qui en prend.', C.croixTexte(['Conduire après', 'Monter avec lui'])]
       ])
     },
     astuce: ['Pour m’en souvenir', '6 seule, 9 avec de l’alcool.'], source: source('articles L235-1 à L235-5', 'drogue')
@@ -65,6 +101,15 @@ export default {
       ]),
       sirop: images('Même sans ordonnance', [
         ['Un sirop, un cachet contre les allergies', 'Je l’achète librement, donc je le crois sans danger.', 'f:medoc2'], ['Certains endorment', 'Je regarde le triangle sur la boîte avant de partir.', 'f:medoc2'], ['Je ne mélange pas avec l’alcool', 'Même un seul verre peut rendre l’effet beaucoup plus fort.', C.verres(1)]
+      ]),
+      orange: images('Le triangle orange', [
+        ['Niveau 2 : je demande avant', 'Au médecin ou au pharmacien : « Est-ce que je peux conduire avec ça ? »', pictos(2, C.O, ['Niveau 2', 'Je demande', 'avant de conduire'])], ['Les premiers jours, je m’observe', 'Je ne connais pas encore l’effet sur moi. J’évite de conduire.', C.coches(['Je demande', 'J’attends de voir', 'Je conduis si on me dit oui'])], ['Je ne change jamais la dose', 'Prendre la moitié pour pouvoir conduire, c’est mal me soigner **et** risquer d’être endormi.', C.croixTexte(['Demi-dose', 'Sauter une prise'])]
+      ]),
+      rouge: images('Le triangle rouge', [
+        ['Niveau 3 : je ne conduis pas', 'Même si je me sens bien.', pictos(3, C.R, ['Niveau 3', 'Je ne conduis', 'pas du tout'])], ['Mes sensations me trompent', 'Je peux être ralenti sans le remarquer, bien après la prise.', C.arret([['Normal, 50 km/h', 14, 14], ['Sous médicament', 24, 14]], 45)], ['Le médecin dit quand reprendre', 'C’est écrit nulle part sur la boîte : je pose la question.', C.coches(['Je demande la date', 'J’attends son accord'])]
+      ]),
+      alcool: images('Avec un verre d’alcool', [
+        ['Un médicament léger', 'Triangle jaune, niveau 1. Seul, il me gêne peu.', pictos(1, C.J, ['Niveau 1', 'Je lis la notice'])], ['J’ajoute un verre', 'Les deux agissent sur le cerveau. L’envie de dormir devient bien plus forte.', melo(1)], ['Je choisis : l’un ou l’autre', 'Et si j’ai pris les deux, je ne conduis pas.', C.croixTexte(['Médicament + alcool', 'puis volant'])]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Comme un feu : jaune je fais attention, rouge je m’arrête.'], source: source('arrêté du 13 mars 2017 sur le pictogramme des médicaments', 'guide')
@@ -87,6 +132,15 @@ export default {
       ]),
       vigilance: film('Une route vide', { ...A, face: 0 }, [
         ['Rien ne se passe', 'Autoroute déserte, régulateur allumé. Mes pieds ne font plus rien.', 'p', 10], ['Mon cerveau s’endort', 'Moins j’ai à faire, moins je suis attentif.', 'p', 50], ['Je me donne du travail', 'Mains sur le volant, je regarde mes rétroviseurs, je coupe le régulateur de temps en temps, je fais des pauses.', 'p', 90]
+      ]),
+      causes: images('Ce qui m’endort au volant', [
+        ['Un repas trop copieux', 'Mon corps digère, et j’ai envie de dormir, surtout entre 13 h et 15 h.', causes(0)], ['Une voiture trop chaude', 'Je baisse le chauffage. Un peu d’air frais aide.', causes(1)], ['Une route toute droite', 'Rien à faire, rien à voir : mon attention descend. Parler avec un passager aide à rester éveillé.', causes(2)]
+      ]),
+      cafe: images('Un café, et je repars ?', [
+        ['Je bois mon café', 'Pendant une vingtaine de minutes, il ne se passe rien.', cafe(0)], ['Puis il aide un peu', 'Son effet est limité. Le besoin de dormir est toujours là.', cafe(1)], ['La bonne méthode', 'Je dors d’abord 15 à 20 minutes, garé sur une aire. C’est le sommeil qui répare.', C.coches(['Je m’arrête sur une aire', 'Je dors 20 minutes', 'Je repars quand ça va'])]
+      ]),
+      trois: images('Trois secondes de sommeil', [
+        ['Mes yeux se ferment', 'Juste un instant. À 130 km/h, je fais **36 mètres** par seconde.', trois(1)], ['Un, deux, trois', '36, puis 72, puis 108 mètres. La voiture roule sans conducteur.', trois(3)], ['Je m’arrête au premier bâillement', 'Quand les yeux se ferment tout seuls, il est déjà trop tard.', C.coches(['Je bâille', 'Je prends la prochaine aire', 'Je dors un peu'])]
       ])
     },
     astuce: ['Pour m’en souvenir', '2 heures de route, 20 minutes de pause.'], source: source('sécurité routière, conseils contre la somnolence', 'guide')
@@ -114,6 +168,15 @@ export default {
       ]),
       emotion: images('Une forte émotion', [
         ['Une dispute, une mauvaise nouvelle', 'Je conduis, mais ma tête est ailleurs.', effets(['Je regarde sans voir', 'Mes gestes sont brusques', 'Je m’énerve vite'], 'Conduire sous le coup d’une émotion')], ['Je laisse le volant', 'Ou j’attends que ça passe. Dix minutes de marche changent tout.', C.coches(['J’attends un peu', 'Ou quelqu’un d’autre conduit'])]
+      ]),
+      retenu: images('Téléphone et autre infraction', [
+        ['Deux fautes en même temps', 'Téléphone en main **et** un feu grillé, un excès de vitesse ou un piéton oublié.', 'f:tel'], ['Mon permis est retenu sur place', 'Jusqu’à 72 heures. Je ne repars pas au volant.', C.carte('Permis retenu', ['72 heures', 'je ne conduis plus'], C.R)], ['Puis le préfet décide', 'Il peut le suspendre jusqu’à 6 mois. Et je perds les points des deux infractions.', C.points(12, 7, 'Feu rouge : 4. Téléphone : 3.')]
+      ]),
+      montre: images('Un message sur ma montre', [
+        ['Elle vibre', 'Je ne tiens rien en main. Est-ce que ça change quelque chose ?', montre], ['Mes yeux quittent la route', 'Lire quelques mots, c’est 2 secondes. À 50 km/h, 28 mètres sans regarder.', regard2], ['Je lirai plus tard', 'Une fois garé. Et j’active le mode conduite, sur la montre aussi.', montre]
+      ]),
+      enfant: film('Un enfant pleure derrière', { ...camp, v: [['voiture', 'rouge', 1, 44]] }, [
+        ['Il pleure, je veux me retourner', 'La route est droite. « Juste un instant. »', 'p', { moi: [[1.75, 6]], 0: [[1.75, 48]] }], ['2 secondes à 90 : 50 mètres', 'Pendant ce temps, celui de devant a pu freiner.', 'd', { moi: [[1.75, 14]], 0: [[1.75, 48]] }, { sol: [[.2, 3.3, 14, 44, R, '50 m sans voir']], ...stop('Je ne regarde plus') }], ['Un passager s’en occupe', 'Ou je m’arrête dès que je peux le faire en sécurité. Hors de la route, puis je me retourne.', 'd', { moi: [[2.6, 24], [4.9, 32], [5, 35]], 0: [[1.75, 80]] }, { trace: ['moi'], dit: { moi: 'va:Je m’arrête' } }]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Parler : risque × 3. Écrire : risque × 23.'], source: source('articles R412-6, R412-6-1 et R412-6-2', 'tel')
@@ -136,6 +199,12 @@ export default {
       ]),
       quoi: images('Ce qui allonge quoi', [
         ['Moi : la réaction', 'Alcool, fatigue, téléphone. La voiture va bien, c’est moi qui suis lent.', C.arret([['En forme', 14, 14], ['Fatigué ou distrait', 28, 14]], 45)], ['La voiture et la route : le freinage', 'Pluie, pneus usés, freins usés, descente.', C.arret([['Route sèche', 14, 14], ['Route mouillée', 14, 28]], 45)], ['La vitesse : les deux', 'C’est la seule chose que je peux changer tout de suite.', C.arret([['30 km/h', 8, 5], ['50 km/h', 14, 14]], 45)]
+      ]),
+      fatigue: images('Fatigué, je réagis plus tard', [
+        ['Reposé : 1 seconde', 'À 90 km/h, je fais 25 mètres pendant cette seconde.', C.arret([['Reposé, 90 km/h', 25, 45], ['Fatigué, 90 km/h', 50, 45]], 105)], ['Fatigué : 2 secondes', 'Donc 50 mètres avant même de toucher le frein.', C.arret([['Reposé, 90 km/h', 25, 45], ['Fatigué, 90 km/h', 50, 45]], 105)], ['25 mètres de plus', 'Le freinage, lui, n’a pas changé. C’est toute la place qui manquait pour éviter le choc.', C.arret([['Reposé, 90 km/h', 25, 45], ['Fatigué, 90 km/h', 50, 45]], 105)]
+      ]),
+      pluie: images('Freiner sur une route mouillée', [
+        ['Je réagis aussi vite', 'La partie jaune est la même, sec ou mouillé.', C.arret([['Sec, 80 km/h', 22, 35], ['Mouillé, 80 km/h', 22, 70]], 110)], ['Mais je glisse plus longtemps', 'Le pneu accroche moins. La partie rouge peut **doubler**.', C.arret([['Sec, 80 km/h', 22, 35], ['Mouillé, 80 km/h', 22, 70]], 110)], ['L’ABS ne raccourcit pas tout', 'Il me laisse tourner le volant en freinant. Il ne rend pas la route moins glissante. Je ralentis avant.', 'v:abs']
       ])
     },
     astuce: ['Pour m’en souvenir', 'Le premier chiffre de la vitesse × 3 donne la réaction : à 50, 5 × 3 = 15 mètres environ.'], pieges: [['L’erreur classique', 'Oublier la réaction. À 50, la moitié de la distance passe avant que je touche le frein.']], source: source('sécurité routière, distances d’arrêt', 'guide')
@@ -154,6 +223,18 @@ export default {
       ]),
       vue: images('Bien voir', [
         ['5 sur 10 avec les deux yeux', 'C’est le minimum pour le permis B, avec ou sans lunettes.', lettres(1)], ['Ma vue baisse sans prévenir', 'Si les panneaux deviennent flous au loin, je consulte.', lettres(0)], ['Mon permis dit « lunettes »', 'Un code l’écrit au dos (01). Conduire sans : 135 € et 3 points.', C.points(12, 3, '3 points perdus')]
+      ]),
+      indices: film('Une voiture garée va partir', { ...ville, pk: 1, v: [['voiture', 'gris', 0, 20], ['voiture', 'rouge', 0, 27, { cl: '' }], ['voiture', 'noir', 0, 34]] }, [
+        ['Je longe des voitures garées', 'Je ne regarde pas les carrosseries, je cherche des **indices**.', 'p', 4], ['Un moteur tourne, une roue est braquée', 'Une fumée, une tête au volant, des feux allumés : elle va partir, même sans clignotant.', 'c', 12, dit({ 1: 'Roue braquée' })], ['Elle sort devant moi', 'J’avais ralenti et je m’étais écarté. Une portière aurait pu s’ouvrir aussi.', 'c', { moi: [[1.2, 14]], 1: [[3.4, 31], [1.75, 38], [1.75, 46]] }, dit({ moi: 'stop:Je freine', 1: 'Elle part' })]
+      ]),
+      soleil: images('Le soleil bas en face', [
+        ['Je ne vois presque plus rien', 'Le matin et le soir, le soleil est juste au-dessus de la route.', soleil(0)], ['Pare-soleil baissé, pied levé', 'Je ralentis et je laisse plus de place. Un piéton peut être caché dans la lumière.', soleil(0)], ['Un pare-brise propre', 'Chaque trace brille et multiplie l’éblouissement. Je le lave dehors **et** dedans.', C.essuie(1)]
+      ]),
+      soleilDos: images('Le soleil dans mon dos', [
+        ['Moi, je vois très bien', 'Tout est éclairé devant moi. Je crois que les autres me voient aussi bien.', soleil(1)], ['Eux ont le soleil dans les yeux', 'Celui qui arrive en face, ou qui veut tourner, ne me distingue pas.', soleil(1)], ['J’allume mes feux', 'Croisement, même en plein jour. Et je me méfie : il peut tourner devant moi.', 'v:croisement']
+      ]),
+      lunettes: images('Quelles lunettes de soleil ?', [
+        ['Un chiffre de 0 à 4', 'Il dit combien de lumière elles arrêtent. Il est écrit à l’intérieur de la branche.', lunettes()], ['3 au maximum', 'C’est le bon choix en plein soleil.', lunettes('ok')], ['4 : jamais pour conduire', 'Faites pour la haute montagne. Elles arrêtent plus de 9 dixièmes de la lumière : je ne verrais plus un feu ou un piéton à l’ombre.', lunettes(4)]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Loin, côtés, miroirs, loin.'], source: source('articles R412-6 et R412-10 ; arrêté du 28 mars 2022', 'guide')

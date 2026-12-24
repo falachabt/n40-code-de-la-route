@@ -11,6 +11,13 @@ const poids = (a, b, tot, permis, ok) => ({ nom: `${a} kg et ${b} kg : ${permis}
 const PIECES = L => C.coches(L), def = k => ({ nom: 'Trois niveaux de défauts', svg: svg(340, 170, [['Mineur', 'Rien à refaire', C.V], ['Majeur', 'Je répare sous 2 mois', C.O], ['Critique', 'Je roule seulement ce jour-là', C.R]].map(([a, b, c], i) => `<g opacity="${k == null || k === i ? 1 : .3}">${re(10, 10 + i * 52, 98, 40, c, 8)}${t(59, 36 + i * 52, a, { s: 16, f: '#fff' })}${t(120, 36 + i * 52, b, { s: 14, a: 'start' })}</g>`).join('')) });
 const coffre = lourd => ({ nom: lourd ? 'Les objets lourds en bas, au fond' : 'Un objet sur la plage arrière', svg: svg(340, 170, `<g transform="translate(28 34) scale(2.1)">${voit(0, 0, 1, '#c5d3e6')}</g>` + (lourd ? re(44, 84, 40, 28, C.O, 3) + re(58, 70, 24, 14, C.J, 3) + C.coche(300, 30, 1.3) : re(66, 48, 26, 16, C.R, 3) + `<g class="det-souffle">${tr('M100 54h90M178 44l14 10-14 10', C.R, 5)}</g>` + C.croix(300, 30, 1.3))) });
 const point = (titre, scene, E, perdus, texte) => film(titre, scene, [...E, [`Je perds ${perdus} point${perdus > 1 ? 's' : ''}`, texte, 'd', undefined, { img: C.points(12, perdus, `${perdus} point${perdus > 1 ? 's' : ''} perdu${perdus > 1 ? 's' : ''}`) }]]);
+const fig = (nom, c, h = 170) => ({ nom, svg: svg(320, h, c) }), g = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})">${c}</g>`;
+const attelage = k => fig(k ? 'Le poids au-dessus des roues' : 'Tout le poids à l’arrière', re(0, 132, 320, 10, '#5b616b') + `<g transform="rotate(${k ? 0 : 4} 112 124)">${re(24, 84, 122, 34, '#eef1f4', 4, `stroke="${C.N}" stroke-width="4"`) + re(k ? 66 : 28, 62, 46, 40, C.O, 3) + tr('M146 112h28', C.N, 5)}</g>` + ro(88, 122, 11, C.N) + `<g transform="rotate(${k ? 0 : 5} 290 120)">${g(170, 84, 1.05, voit(0, 0, 1))}</g>` + (k ? C.coche(290, 34, 1.3) + t(90, 40, 'Au-dessus des roues', { s: 15 }) : tr('M186 74V46M176 56l10-11 10 11', C.R, 5) + tr('M50 30v22M41 43l9 10 9-10', C.R, 5) + C.croix(296, 34, 1.2) + t(200, 32, 'L’arrière se lève', { s: 14, f: C.R })));
+const ondule = fig('La remorque oscille de gauche à droite', re(0, 40, 320, 90, '#5b616b') + tr('M0 85h320', '#fff', 3, 'stroke-dasharray="20 16"') + g(220, 62, 1, re(0, 0, 78, 34, C.B, 9) + re(50, 5, 12, 24, '#dce8f5', 3)) + `<g class="det-clig"><g transform="rotate(-20 214 79)">${re(112, 60, 88, 38, C.O, 4) + tr('M200 79h18', C.N, 5)}</g></g><g opacity=".35" transform="rotate(20 214 79)">${re(112, 60, 88, 38, C.O, 4)}</g>` + t(160, 156, 'Elle peut entraîner la voiture', { s: 15 }));
+const velosAr = k => fig(k ? 'Une deuxième plaque et des feux à l’arrière' : 'Les vélos cachent la plaque et les feux', pl('M60 118V78c0-10 6-14 16-16l20-28c4-6 8-8 14-8h100c6 0 10 2 14 8l20 28c10 2 16 6 16 16v40z', '#c5d3e6') + ro(112, 92, 30, 'none', `stroke="${C.N}" stroke-width="5"`) + ro(208, 92, 30, 'none', `stroke="${C.N}" stroke-width="5"`) + tr('M112 92l28-44h42l26 44M140 48l24 44h-52M182 48l-18 44M134 48h14M178 40h18', C.O, 6) + (k ? re(84, 126, 152, 26, C.N, 6) + re(118, 129, 84, 20, '#fff', 3) + t(160, 145, 'AB-123-CD', { s: 13 }) + `<g class="det-clig">${re(90, 131, 20, 16, C.R, 3) + re(210, 131, 20, 16, C.R, 3)}</g>` + C.coche(296, 30, 1.2) : t(160, 148, 'Plaque ? Feux ?', { s: 16, f: C.R }) + C.croix(296, 30, 1.2)));
+const surToit = k => fig(k === 1 ? 'Les fixations d’un coffre de toit' : 'Le lourd dans le coffre, le léger sur le toit', re(0, 142, 320, 10, '#5b616b') + g(50, 62, 1.7, voit(0, 0, 1, '#c5d3e6')) + pl('M112 40c4-14 16-18 40-18h36c20 0 34 8 40 20z', C.N) + [130, 206].map(x => tr(`M${x} 42v18`, C.N, 5) + (k === 1 ? `<g class="det-clig">${ro(x, 52, 11, 'none', `stroke="${C.V}" stroke-width="4"`)}</g>` : '')).join('') + (k === 1 ? '' : re(62, 92, 34, 24, C.O, 3) + t(38, 82, 'Lourd', { s: 14 }) + t(268, 34, 'Léger', { s: 14 })) + (k === 2 ? t(160, 165, 'Je ne dépasse pas le poids de la notice', { s: 13, w: 600 }) : ''));
+const lunetteAR = k => fig(k ? 'Un rétroviseur de chaque côté' : 'Les bagages cachent la vitre arrière', re(84, 14, 152, 60, C.N, 16) + re(92, 22, 136, 44, '#cfe0f5', 10) + re(98, 30, 40, 36, C.O, 3) + re(134, 26, 44, 40, '#7a5a3a', 3) + re(176, 32, 44, 34, C.G, 3) + [[14, 'Gauche'], [236, 'Droite']].map(([x, l]) => re(x, 90, 70, 48, C.N, 12) + re(x + 6, 96, 58, 36, '#cfe0f5', 8) + pl(`M${x + 24} 132l8-22h8l8 22z`, '#5b616b') + t(x + 35, 158, l, { s: 14 })).join('') + (k ? C.coche(110, 114) + C.coche(210, 114) + t(160, 120, 'Les deux', { s: 15 }) : C.croix(256, 44)));
+const suspendu = k => frise([['Suspension', '4 mois'], ['Visite', 'parfois'], ['Permis rendu']], k);
 export default {
   /* ---- Permis ---- */
   permis: {
@@ -30,6 +37,9 @@ export default {
       ]),
       vehicules: images('Ce que je peux conduire', [
         ['9 places au plus', 'Avec celle du conducteur. Au-delà, c’est un bus.', PIECES(['9 places au plus', '3,5 tonnes au plus'])], ['3,5 tonnes au plus', 'C’est le poids maximal autorisé, chargé. Au-delà, c’est un poids lourd et un autre permis.', PIECES(['9 places au plus', '3,5 tonnes au plus'])]
+      ]),
+      suspendu: images('Mon permis est suspendu', [
+        ['4 mois sans conduire', 'Ni pour travailler, ni pour un trajet de cinq minutes.', suspendu(0)], ['Conduire quand même est un délit', '6 points en moins, jusqu’à 2 ans de prison et 4 500 € d’amende. L’assurance peut refuser de payer mes dégâts.', C.points(12, 6, '6 points perdus')], ['À la fin, il m’est rendu', 'Parfois après une visite médicale. **Annulé**, ce serait autre chose : il faudrait repasser l’examen.', suspendu(2)]
       ])
     },
     astuce: ['Pour m’en souvenir', '15 j’apprends, 17 je conduis, 5 ans de validité.'], source: source('articles R221-4 et R221-5', 'aac')
@@ -94,6 +104,9 @@ export default {
       petit: images('Moins de 5 km/h de trop', [['54 au lieu de 50', 'Après la marge du radar.', 'f:regul'], ['Une amende, mais plus de point', 'Depuis le 1er janvier 2024. L’amende reste due : 135 € en ville, 68 € ailleurs.', C.points(12, 0, '0 point perdu')]]),
       radar: images('Les détecteurs de radars', [
         ['Un appareil qui repère les radars', 'L’avoir dans ma voiture suffit, même éteint.', 'p:SR3a'], ['1 500 € et 6 points', 'L’appareil est saisi.', C.points(12, 6, '6 points perdus')], ['Et les applications ?', 'Elles signalent des **zones de danger**, sans la position exacte du radar : c’est permis.', 'f:tel']
+      ]),
+      prete: images('J’ai prêté ma voiture', [
+        ['Un radar flashe la plaque', 'La lettre arrive chez le titulaire de la carte grise : chez moi.', C.carte('Avis de contravention', ['À mon nom', 'mais je ne conduisais pas'], C.R)], ['Je dis qui conduisait', 'J’ai 45 jours. Je le fais en ligne ou avec le papier joint, sans payer l’amende.', C.frise([['Je reçois', 'l’avis'], ['Je désigne', '45 jours'], ['Il reçoit', 'l’amende']], 1)], ['Les points suivent le conducteur', 'Mon ami paie et perd ses points. Pas moi.', C.points(12, 0, 'Mes points ne bougent pas')]
       ])
     },
     astuce: ['Pour m’en souvenir', '3 pour la ligne et la distance, 4 pour le stop et le feu, 6 pour la vie des autres.'], source: source('articles R412-10, R412-12, R412-19, R413-14 et R415-6', 'points')
@@ -137,6 +150,9 @@ export default {
       ]),
       sans: images('Rouler sans assurance', [
         ['C’est un délit', 'Jusqu’à 3 750 € d’amende. La voiture peut être confisquée.', C.carte('Sans assurance', ['Délit', 'jusqu’à 3 750 €'], C.R)], ['Et je rembourse la victime', 'Un fonds l’indemnise, puis se retourne contre moi. Parfois toute ma vie.', C.carte('Sans assurance', ['Je rembourse', 'tout, des années'], C.R)]
+      ]),
+      alcool: images('Un accident après avoir bu', [
+        ['Les victimes sont payées', 'L’assurance indemnise toujours ceux que j’ai blessés.', C.coches(['Les blessures des autres', 'Les dégâts des autres'])], ['Ma voiture, non', 'Même assuré « tous risques ». L’alcool est exclu de presque tous les contrats.', C.croixTexte(['Ma voiture', 'Souvent mes propres soins'])], ['Et elle peut me renvoyer', 'Mon contrat est résilié. Retrouver une assurance coûte ensuite beaucoup plus cher.', C.carte('Contrat résilié', ['0,9 g/l au moment', 'de l’accident'], C.R)]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Tiers = l’autre.'], source: ['Code des assurances, article L211-1 ; code de la route, article L324-2', 'Service-public, assurance obligatoire', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2628']
@@ -155,6 +171,9 @@ export default {
       ]),
       garee: film('J’ai rayé une voiture garée', { ...ville, pk: 1, v: [['voiture', 'rouge', 0, 22]] }, [
         ['Crac', 'Son conducteur n’est pas là. Personne ne m’a vu.', 'c', [[2.3, 12], [2.5, 18]], stop('Aïe')], ['Je laisse un mot', 'Nom, téléphone, plaque, sous son essuie-glace.', 'c', undefined, { img: C.carte('Bonjour', ['J’ai rayé votre voiture', 'Voici mon numéro'], C.V) }], ['Partir, c’est un délit de fuite', 'Jusqu’à 3 ans de prison, 75 000 € d’amende et 6 points. Pour une rayure que mon assurance aurait payée.', 'c', undefined, { img: C.points(12, 6, '6 points, et le tribunal') }]
+      ]),
+      appli: images('Le constat sur téléphone', [
+        ['e-constat auto, l’application officielle', 'Gratuite, faite par les assureurs. Elle vaut autant que le papier.', C.duo(re(54, 34, 54, 78, '#fff', 4, `stroke="${C.N}" stroke-width="4"`) + tr('M64 52h34M64 66h34M64 80h22', C.G, 4), re(214, 28, 50, 92, C.N, 9) + re(220, 38, 38, 68, '#fff', 3) + C.coche(239, 72, .8), 'Papier', 'Téléphone', 1, 1)], ['Un seul téléphone suffit', 'Chacun remplit sa partie, prend des photos et signe avec le doigt. L’envoi est immédiat.', C.frise([['Chacun', 'remplit'], ['Photos'], ['On signe'], ['Envoyé']], 2)], ['Quelqu’un est blessé ?', 'Même légèrement : j’appelle d’abord les secours. Le constat attendra.', C.tel112]
       ])
     },
     astuce: ['Pour m’en souvenir', '5 jours pour un choc, 2 jours pour un vol.'], source: ['Code des assurances, article L113-2 ; code de la route, article L231-1', 'Service-public, constat amiable', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2149']
@@ -186,6 +205,15 @@ export default {
       ]),
       toit: film('Un coffre de toit', { r: 'r', env: 'camp', face: 0, dev: 0, vir: [55, 34], moi: ['voiture', 'bleu', { coffre: 1 }] }, [
         ['La voiture est plus haute et plus lourde du haut', 'Elle penche plus dans les virages.', { p: [-4.5, 2.7, 4], v: [1.7, .7, 0], f: 40 }, 0], ['Le vent la pousse', 'Je ralentis avant les virages et sur les ponts.', 'd', 40, dit({ moi: 'Moins vite' })], ['Elle consomme plus', '10 à 20 % en plus. Et je pense à la hauteur des parkings.', 'd', undefined]
+      ]),
+      velos: images('Un porte-vélos à l’arrière', [
+        ['Les vélos cachent tout', 'On ne lit plus ma plaque, et on ne voit plus quand je freine.', velosAr(0)], ['J’ajoute une plaque et des feux', 'Au bout du chargement, bien visibles. Beaucoup de porte-vélos sont vendus avec.', velosAr(1)], ['Je vérifie avant de partir', 'Clignotants, stops et feux du porte-vélos : quelqu’un regarde pendant que j’appuie.', C.coches(['Plaque lisible', 'Feux branchés', 'Vélos bien attachés'])]
+      ]),
+      fixer: images('Un coffre de toit', [
+        ['Bien fixé, bien fermé', 'Je tire dessus à la main. Il ne doit pas bouger du tout.', surToit(1)], ['Le lourd reste en bas', 'Dans le coffre de la voiture. Sur le toit : couettes, vêtements.', surToit(0)], ['Un poids à ne pas dépasser', 'Celui de la notice, **coffre compris**. Je revérifie les fixations à la première pause.', surToit(2)]
+      ]),
+      lunette: images('Je ne vois plus par la vitre arrière', [
+        ['Les bagages montent jusqu’au toit', 'Mon rétroviseur du milieu ne sert plus à rien.', lunetteAR(0)], ['J’ai le droit de rouler si…', 'J’ai un rétroviseur extérieur **de chaque côté**. Les deux font tout le travail.', lunetteAR(1)], ['Le mieux, c’est de charger plus bas', 'Je vois mieux, et rien ne vole vers l’avant quand je freine.', coffre(1)]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Avant 0, arrière 3, un panneau dès 1.'], source: source('articles R312-19 à R312-21 et R313-21')
@@ -201,6 +229,9 @@ export default {
       ]),
       plaque: film('Sa plaque', { ...camp, att: 'utilitaire' }, [
         ['Jusqu’à 500 kg', 'Elle porte la même plaque que ma voiture.', cote, 0], ['Plus de 500 kg', 'Elle a sa propre carte grise, sa propre plaque et sa propre assurance.', 'd', 24, dit({ moi: 'Plus longue, plus lourde' })]
+      ]),
+      poids: images('Bien charger une remorque', [
+        ['Tout à l’arrière : danger', 'Elle bascule et soulève l’arrière de ma voiture. Mes roues arrière accrochent moins.', attelage(0)], ['Elle se met à osciller', 'De gauche à droite, de plus en plus fort. Je lève le pied, je tiens droit, sans coup de frein.', ondule], ['Le lourd au-dessus des roues', 'Et un tout petit peu vers l’avant. Je répartis bien à gauche et à droite.', attelage(1)]
       ])
     },
     astuce: ['Pour m’en souvenir', '500 : sa carte grise. 750 : je commence à additionner. 3 500 : la limite du B.'], source: source('articles R221-4, R311-1 et R322-1', 'permisb')

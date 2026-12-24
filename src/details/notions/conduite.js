@@ -7,6 +7,7 @@ const stop = x => ({ dit: { moi: 'stop:' + x } }), va = x => ({ dit: { moi: 'va:
 const gare = [['voiture', 'gris', 0, 16], ['voiture', 'noir', 0, 37]], place = [[1.75, 17], [4.2, 25], [4.6, 28], [4.6, 29]], ZOOM = { p: [-3.5, 3.6, -9], v: [4.4, .7, .5], f: 40 };
 // Un dépassement complet : je me décale, je longe, je me rabats. d : distance du véhicule dépassé au départ.
 const double = (a, b, l = -1.75) => [[1.2, a + 4], [l, a + 12], [l, b - 12], [1.2, b - 4], [1.75, b], [1.75, b + 4]];
+
 export default {
   /* ---- Lignes ---- */
   ligne: {
@@ -82,7 +83,7 @@ export default {
       separee: film('Avec un terre-plein : 110', { r: 'r', env: 'camp', nl: 2, opp: 2, sep: 1, dev: 0 }, [['Un muret ou de l’herbe au milieu', 'Personne ne peut arriver en face sur ma chaussée.', 'p', 4], ['110 km/h au plus', 'Ce n’est pas le nombre de voies qui compte, c’est la **séparation** au milieu.', 'd', 34, dit({ moi: '110' })]]),
       autoroute: film('Sur autoroute : 130', auto, [['Le panneau bleu avec le pont', 'Pas de croisement, pas de piétons, pas de vélos.', 'p', 4], ['130 km/h au plus', 'Par beau temps, avec plus de trois ans de permis.', 'd', 40, dit({ moi: '130' })]]),
       pluie: film('Quand il pleut', { ...auto, w: 'pluie' }, [['Mes essuie-glaces tournent', 'La route est mouillée : je freine moins bien et je vois moins loin.', 'p', 4], ['110 au lieu de 130', 'Et 100 au lieu de 110 sur les routes avec un terre-plein.', 'd', 40, dit({ moi: '110' })], ['80 reste 80, 50 reste 50', 'Là, la limite ne baisse pas. Mais je ralentis quand même si l’eau s’accumule.', 'p', 52]]),
-      brouillard: film('Moins de 50 mètres', { ...auto, w: 'brouillard', vis: 48 }, [['Je ne vois plus loin', 'Si je vois à peine un trait et demi de la bande de droite, c’est moins de 50 mètres.', 'p', 4], ['50 km/h partout', 'En ville, sur route, et même sur autoroute.', 'd', 22, dit({ moi: '50' })]]),
+      brouillard: film('Moins de 50 mètres', { ...auto, w: 'brouillard', vis: 48 }, [['Je ne vois plus loin', 'Si je vois à peine un trait et demi de la bande de droite, c’est moins de 50 mètres.', 'p', 4], ['50 km/h partout', 'En ville, sur route, et même sur autoroute.', 'd', 22, dit({ moi: '50' })], ['J’allume le brouillard arrière', 'Avec les feux de croisement. Ce feu rouge très fort me rend visible de loin. Je l’éteins dès que je revois bien.', 'd', undefined, { img: 'v:brouAR' }]]),
       probatoire: film('Jeune permis', { ...auto, moi: ['voiture', 'bleu', { A: 1 }] }, [['Le A à l’arrière de ma voiture', 'Je suis en période probatoire : trois ans, ou deux après la conduite accompagnée.', { p: [-1.6, 2.6, 7], v: [1.7, .7, 0], f: 40 }, 2], ['110 au lieu de 130', '100 au lieu de 110, et 80 là où les autres roulent à 90.', 'd', 40, dit({ moi: '110' })]]),
       lent: film('Trop lent, c’est interdit', { ...auto, el: 3, v: [['voiture', 'rouge', 3, -30]] }, [['Je roule à 60 sur la voie de gauche', 'Ceux qui arrivent derrière sont deux fois plus rapides.', 'd', { moi: [[-5.25, 14]], 0: [[-5.25, -3]] }, stop('Trop lent')], ['80 km/h au moins à gauche', 'Quand ça roule bien et qu’il fait beau. Sinon, je reviens à droite.', 'd', { moi: [[-4, 22], [-1.75, 34], [-1.75, 40]], 0: [[-5.25, 60]] }, tr]])
     },
@@ -238,6 +239,9 @@ export default {
       cote: film('Près d’un sommet', { ...camp, cote: 1, axe: 'c', v: [['voiture', 'rouge', 1, 30, { lat: 2.5 }]] }, [
         ['On ne voit pas après la côte', 'Même chose près d’un virage, d’un croisement ou d’un passage à niveau.', 'p', 0],
         ['Une voiture garée là', 'Je la découvre au dernier moment. C’est du stationnement **dangereux** : 3 points.', 'p', 14, dit({ 0: 'stop:Dangereux' })]
+      ]),
+      bus: film('M’arrêter sur la voie des bus', { ...ville, nl: 2, vr: 'BUS', el: 2, v: [['bus', 'blanc', 1, -30]] }, [
+        ['La voie de droite est vide', 'BUS est peint au sol. J’ai juste quelqu’un à déposer.', 'p', [[-1.75, 8]]], ['Je n’y roule pas, même vide', 'Elle est réservée aux bus, et à ceux qu’une plaque autorise : taxis, vélos.', 'd', { moi: [[-1.75, 16]], 0: [[1.75, -12]] }, stop('Je reste à gauche')], ['Et je ne m’y arrête pas', 'Un bus arrive : cinquante personnes attendraient derrière moi. C’est très gênant : **135 €**.', 'd', { 0: [[1.75, 12]] }, dit({ 0: 'va:Il passe' })], ['Je dépose plus loin', 'Dans une rue à côté ou sur une vraie place d’arrêt.', 'd', { moi: [[-1.75, 40]], 0: [[1.75, 40]] }]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Avant de fermer ma porte, je me demande : qui va devoir descendre sur la route à cause de moi ?'],

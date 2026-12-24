@@ -11,6 +11,8 @@ const yeux = { nom: 'Un enfant ne voit pas par-dessus une voiture', svg: svg(320
 const main = { nom: 'J’ouvre avec la main la plus éloignée', svg: svg(320, 170, re(20, 20, 118, 130, C.B, 22) + re(34, 52, 90, 40, '#dce8f5', 8) + ro(58, 108, 15, C.N) + tr('M66 120C84 134 44 146 22 104', C.V, 7) + tr('M22 94v26', C.N, 8) + t(80, 14, 'Voiture vue d’en haut', { s: 13, w: 600 }) + tr('M50 98C20 70 6 60 0 40', C.V, 3, 'stroke-dasharray="6 6"') + t(230, 60, 'Conducteur :', { s: 16 }) + t(230, 84, 'main droite', { s: 18, f: C.V }) + t(230, 116, 'Passager à droite :', { s: 16 }) + t(230, 140, 'main gauche', { s: 18, f: C.V })) };
 const equip = L => ({ nom: L.join(', '), svg: svg(320, 170, L.map((l, i) => re(24, 14 + i * 38, 272, 30, C.V, 8) + t(44, 35 + i * 38, l, { s: 16, a: 'start', f: '#fff' })).join('')) });
 const zones = { nom: 'Les quatre zones où le conducteur du camion ne me voit pas', svg: svg(340, 180, pl('M214 66h70v48h-70z', C.R, 'opacity=".28"') + pl('M20 66h50v48H20z', C.R, 'opacity=".28"') + pl('M74 62L206 62L150 14H60z', C.R, 'opacity=".28"') + pl('M74 118L210 118L230 172H40z', C.R, 'opacity=".28"') + re(74, 66, 92, 48, C.V, 4) + re(170, 68, 38, 44, C.N, 8) + re(192, 72, 10, 36, '#dce8f5', 3) + tr('M296 90h30M314 80l12 10-12 10', C.N, 5) + t(248, 96, 'Devant', { s: 13 }) + t(45, 96, 'Derrière', { s: 12 }) + t(130, 44, 'À gauche', { s: 13 }) + t(136, 150, 'À droite : la plus grande', { s: 13 })) };
+const fig = (nom, c, h = 170) => ({ nom, svg: svg(320, h, c) }), g = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})">${c}</g>`, tete = { ...ville, pi: 0 };
+const portD = k => fig(k ? 'La portière s’ouvre devant un cycliste' : 'La piste passe entre la voiture et le trottoir', re(0, 0, 100, 170, '#5b616b') + re(100, 0, 60, 170, '#cfe9d8') + re(160, 0, 160, 170, '#e3e6ea') + tr('M130 14v20M130 60v0', C.V, 5) + re(28, 30, 62, 108, C.B, 16) + re(36, 56, 46, 18, '#dce8f5', 4) + re(36, 100, 46, 14, '#dce8f5', 4) + (k ? pl('M88 62l44 30-4 7-42-27z', C.R) : '') + `<g class="det-pousse">${tr('M130 124v32', C.N, 5) + ro(130, 122, 7, C.N) + ro(130, 158, 7, C.N) + ro(130, 140, 10, C.V)}</g>` + tr('M112 118v-16M106 110l6-9 6 9', C.V, 4) + t(238, 60, 'Trottoir', { s: 16 }) + t(238, 98, 'Piste cyclable', { s: 14, f: C.V }) + t(238, 118, 'juste à côté', { s: 14, w: 600 }) + (k ? C.croix(148, 88, .9) : ''));
 export default {
   /* ---- Piétons ---- */
   pieton: {
@@ -36,6 +38,24 @@ export default {
       ]),
       cote: film('Au bord d’une route de campagne', { ...camp, v: [['pieton', 'noir', -1, 40, { lat: 2.9 }]] }, [
         ['Il marche vers moi', 'Un piéton seul marche du côté **gauche** de la route. Pour lui, c’est le mien : il me voit arriver.', 'p', { moi: [[1.75, 8]], 0: [[2.9, 30]] }], ['De l’autre côté, il me tournerait le dos', 'Il ne verrait pas la voiture qui passe près de lui.', 'c', { moi: [[1.75, 14]], 0: [[2.9, 27]] }, dit({ 0: 'Il me voit' })], ['Je lui laisse 1,50 mètre', 'Je ralentis et je m’écarte. S’il n’y a pas la place, j’attends que la voie d’en face soit libre.', 'c', { moi: [[.4, 20], [-.6, 25], [-.6, 32], [1.4, 40]], 0: [[2.9, 22]] }, tr1]
+      ]),
+      zone: film('Tout l’endroit où il peut être', { ...tete, o: [['pieton', 'orange', 4.4, -26, 180, { tel: 1 }]] }, [
+        ['Il marche, les yeux sur l’écran', 'Il est sur le trottoir. Mais où sera-t-il dans trois secondes ?', 'p', 8], ['Sa zone d’incertitude', 'Tout l’endroit où il **peut** aller. Il ne regarde pas, donc elle est grande, et elle déborde sur ma voie.', 'c', 16, { sol: [[-1.2, 5.4, 21, 32, R]], dit: { o0: 'Il peut aller partout là' } }], ['J’y entre au pas, ou pas du tout', 'Je ralentis et je m’écarte. S’il descend, je peux m’arrêter.', 'c', { moi: [[1.3, 19]], o0: [[3, -27], [.4, -28]] }, dit({ moi: 'stop:Je m’arrête', o0: 'Il descend' })]
+      ]),
+      tourner: { nom: 'Je tourne, il traverse sans passage', scene: { r: 't', no: 'N', cg: 'D', mvS: 'D', o: [['pieton', 'orange', 8.2, 4.6, 0, { n: 4 }]] }, etapes: [
+        { t: 'Je tourne à droite', x: 'Pas de feu, pas de passage piéton. Je regarde quand même la rue où je vais.', cam: 'pov', va: { S: 15 } },
+        { t: 'Il est déjà sur la chaussée', x: 'Quand je tourne, le piéton engagé passe avant moi, avec ou sans bandes blanches.', cam: 'drone', trace: ['S'], va: { S: 11, o0: [[8.2, .8]] }, dit: { S: 'stop:J’attends', o0: 'va:1' } },
+        { t: 'Je le laisse finir', x: 'Sans klaxonner et sans avancer par petits coups. Il pourrait reculer, ou tomber.', cam: 'drone', va: { o0: [[8.2, -5.6]] }, dit: { S: 'stop:J’attends', o0: 'va:1' } },
+        { t: 'Je tourne', x: 'Il est sur le trottoir d’en face.', cam: 'drone', trace: ['S'], va: { S: 'passe' }, dit: { S: 'va:2' } }
+      ] },
+      rollers: images('Rollers, planche, trottinette sans moteur', [
+        ['Pour la loi, c’est un piéton', 'Pas de moteur : la personne va sur le trottoir et prend les passages piétons.', C.coches(['Rollers', 'Planche à roulettes', 'Trottinette sans moteur'])], ['À l’allure du pas', 'C’est la règle. Mais il peut aller plus vite que prévu, et ne pas savoir s’arrêter.', 'p:C20a'], ['Au passage, je m’arrête', 'Exactement comme pour quelqu’un à pied. Avec un moteur, c’est autre chose : piste cyclable ou chaussée.', C.croixTexte(['Trottinette électrique', 'Vélo'])]
+      ]),
+      fauteuil: film('Un fauteuil roulant sur la chaussée', { ...tete, v: [['fauteuil', 'orange', 1, 22, { lat: 2.5 }]] }, [
+        ['Elle roule sur la route', 'Elle en a le droit. C’est une piétonne, et un trottoir est souvent trop étroit, encombré, ou sans rampe.', 'p', { moi: [[1.75, 8]], 0: [[2.5, 24]] }], ['Je ralentis et je reste derrière', 'Elle roule à l’allure du pas. Je ne klaxonne pas.', 'c', { moi: [[1.75, 19]], 0: [[2.5, 28]] }, dit({ moi: 'stop:Je patiente', 0: 'Au pas' })], ['Je passe large, lentement', '1 mètre au moins en ville, quand personne n’arrive en face.', 'c', { moi: [[.8, 22], [-.8, 27], [-.8, 31]], 0: [[2.5, 34]] }, tr1]
+      ]),
+      travaux: film('Le trottoir est barré', { ...ville, pi: 0, nu: 1, sg: [['AK5', 10]], o: [['eq', '', 5.4, -23, 0, { t: 'K2', y: .13 }], ['eq', '', 5.4, -32, 0, { t: 'K2', y: .13 }], ['eq', '', 5.6, -27, 0, { t: 'terre', y: .13 }], ['ouvrier', '', 5, -29, 200, { arret: 1, y: .13 }], ['pieton', 'violet', 4.6, -18.6, 0, { n: 4 }]] }, [
+        ['Des travaux sur le trottoir', 'Une barrière, un tas de terre : on ne peut plus passer à pied.', 'p', 5], ['Les piétons descendent sur la route', 'Ils n’ont pas d’autre choix, et ils ne me voient pas forcément.', 'c', { moi: [[1.75, 11]], o4: [[3, -20], [2.7, -24], [2.7, -28]] }, { ms: { o4: 4200 }, dit: { moi: 'stop:Je ralentis', o4: 'va:1' } }], ['Je leur laisse la place', 'Je ralentis, je m’écarte si la voie d’en face est libre, ou j’attends derrière.', 'c', { o4: [[2.7, -32], [4.8, -35]] }, { ms: { o4: 3600 }, dit: { moi: 'stop:J’attends' } }]
       ])
     },
     astuce: ['Pour m’en souvenir', 'S’il hésite, je m’arrête. S’il court, je m’arrête. S’il ne me voit pas, je m’arrête.'], pieges: [['L’erreur classique', 'Attendre qu’il soit engagé. S’il montre qu’il veut traverser, c’est déjà à lui.']], sanction: 'Refuser le passage à un piéton : 135 € et 6 points.', source: source('articles R412-37 et R415-11', 'points')
@@ -66,6 +86,9 @@ export default {
       ]),
       descendre: film('Des passagers descendent', { ...ville, pk: 1, abri: 24, v: [['bus', 'blanc', 0, 26, { cl: 'W' }]], o: [['pieton', 'orange', 6.4, -33.5, 90]] }, [
         ['Le bus me cache la rue', 'Je ne vois pas ce qu’il y a devant lui.', 'p', 8], ['Je passe lentement, à distance', 'Au pas, le pied sur le frein.', 'c', [[.4, 14], [.2, 18]], dit({ moi: 'Au pas' })], ['Quelqu’un sort de devant le bus', 'Il court vers le trottoir d’en face. Il ne m’a pas vu.', 'c', { moi: [[.2, 24]], o0: [[2, -33.8], [-4.8, -33.8]] }, dit({ moi: 'stop:Je m’arrête', o0: 'va:1' })]
+      ]),
+      court: film('Quelqu’un court vers son bus', { r: 'r', env: 'ville', pk: 1, pkG: 0, abri: 24, face: 0, dev: 0, v: [['bus', 'blanc', 0, 26, { cl: 'W' }]], o: [['pieton', 'orange', -6.6, -21, -90, { vite: 1, n: 4, robe: false, long: false, sac: false }]] }, [
+        ['Le bus est à son arrêt', 'Sur le trottoir d’en face, quelqu’un se met à courir.', 'p', 6], ['Il a peur de le rater', 'Il regarde le bus, plus du tout les voitures. Il va traverser.', 'c', { moi: [[1.75, 11]], o0: [[-4.4, -21]] }, dit({ moi: 'stop:Je ralentis', o0: 'Il court' })], ['Il traverse devant moi', 'J’avais déjà le pied sur le frein.', 'c', { o0: [[3.6, -20.4]] }, { ms: { o0: 2200 }, dit: { moi: 'stop:Arrêté', o0: 'va:1' } }]
       ])
     },
     astuce: ['Pour m’en souvenir', 'En ville, le bus passe. À la campagne, le bus attend.'], source: source('article R412-11')
@@ -98,6 +121,27 @@ export default {
       casque: images('Le casque à vélo', [['Moins de 12 ans : obligatoire', 'Pour l’enfant qui pédale et pour celui qui est sur le siège arrière.', equip(['Moins de 12 ans : obligatoire'])], ['Ensuite : très conseillé', 'Il protège la tête, la partie la plus touchée dans une chute.', equip(['Moins de 12 ans : obligatoire', 'Après : conseillé'])], ['C’est l’adulte qui paie', 'Transporter ou accompagner un enfant sans casque coûte 135 €.', equip(['Moins de 12 ans : obligatoire', 'Après : conseillé', 'Sinon : 135 € pour l’adulte'])]]),
       gilet: film('La nuit, le gilet', { ...camp, w: 'nuit', vie: 0, v: [['velo', 'vert', 1, 34, { lat: 2.8, gilet: 1 }]] }, [
         ['Un point brillant devant', 'Son gilet renvoie la lumière de mes phares.', 'p', { moi: [[1.75, 6]], 0: [[2.8, 34]] }], ['Je le vois à plus de 150 mètres', 'Sans gilet, je le verrais à 30 mètres. Le gilet est obligatoire pour lui la nuit, hors agglomération.', 'p', { moi: [[1.75, 16]], 0: [[2.8, 34]] }]
+      ]),
+      queue: film('Le dépasser, puis tourner devant lui', { r: 'x', cg: 'D', mvS: 'D', v: [['velo', 'vert', 'P', 2.9, 15]] }, [
+        ['Je l’ai rattrapé juste avant ma rue', 'Je pourrais le doubler et tourner aussitôt. Je lui couperais la route.', 'p', 24], ['Je reste derrière lui', 'Clignotant assez tôt, et je ralentis. Je perds trois secondes.', 'd', { S: 13, v0: [[2.9, 5]] }, { dit: { S: 'stop:J’attends', v0: 'va:1' } }], ['Il traverse', 'Il va tout droit, sans freiner à cause de moi.', 'd', { v0: [[2.9, -14]] }, { dit: { S: 'stop:J’attends', v0: 'va:1' } }], ['Puis je tourne', 'Je vérifie qu’un deuxième vélo n’arrive pas.', 'd', 'passe', { trace: ['S'], dit: { S: 'va:2' } }]
+      ]),
+      piste: film('Je coupe une piste cyclable', { r: 'x', cg: 'D', mvS: 'D', v: [['velo', 'vert', 'P', 3.3, 24], ['velo', 'rouge', 'P', 4.1, -18, { rot: 180 }]] }, [
+        ['Je tourne à droite', 'Pour entrer dans la rue, je traverse la piste.', 'p', 15], ['Un vélo vient de derrière moi', 'Je le vois dans le rétroviseur droit, s’il n’est pas dans l’angle mort.', 'd', { S: 'ligne', v0: [[3.3, 13]], v1: [[4.1, -9]] }, dit({ S: 'stop:J’attends', v0: 'va:1' })], ['Un autre arrive en face', 'Beaucoup de pistes ont deux sens. C’est lui qu’on oublie.', 'd', { v0: [[3.3, -6]], v1: [[4.1, 14]] }, { ms: { v0: 3200, v1: 3600 }, dit: { S: 'stop:J’attends', v1: 'va:1' } }], ['Plus personne : je tourne', 'J’ai regardé à droite **des deux côtés**.', 'd', 'passe', { trace: ['S'], dit: { S: 'va:2' } }]
+      ]),
+      electrique: { nom: 'Un vélo électrique à droite', scene: { r: 'x', v: [['velo', 'vert', 'E', 'T']] }, etapes: [
+        { t: 'Un vélo, à ma droite', x: 'Il paraît loin. Avec un vélo ordinaire, j’aurais peut-être le temps.', cam: 'pov', de: { E: 28 }, va: { S: 16 } },
+        { t: 'Mais il est électrique', x: 'Son moteur l’aide jusqu’à 25 km/h, même en montée, sans effort visible. Il arrive bien plus vite.', cam: 'drone', va: { S: 'ligne', E: 13 }, ms: { E: 1500 }, dit: { S: 'stop:J’attends', E: '25 km/h' } },
+        { t: 'Il passe d’abord', x: 'Il vient de droite : la règle est la même pour tous les vélos.', cam: 'drone', trace: ['E'], va: { E: 'passe' }, ms: { E: 2600 }, dit: { S: 'stop:J’attends', E: 'va:1' } },
+        { t: 'Je passe ensuite', x: 'Dans le doute, je crois toujours un vélo plus rapide qu’il n’en a l’air.', cam: 'drone', trace: ['S'], va: { S: 'passe' }, dit: { S: 'va:2' } }
+      ] },
+      remorque: film('Un vélo avec une remorque', { ...camp, axe: 'c', v: [['velo', 'vert', 1, 24, { lat: 2.5, remorque: 1 }]] }, [
+        ['Il tire une remorque', 'Un enfant est souvent dedans. Elle est basse et plus **large** que le vélo.', 'p', { moi: [[1.75, 8]], 0: [[2.5, 22]] }], ['Je mesure à partir de la remorque', '1,50 mètre hors agglomération, 1 mètre en ville. Pas la place ? J’attends.', 'c', { moi: [[1.75, 18]], 0: [[2.5, 29]] }, stop('Je patiente')], ['Je me décale vraiment', 'Et je me rabats plus loin : l’ensemble est long.', 'c', { moi: double(18, 70, -1.6), 0: [[2.5, 44]] }, tr1]
+      ]),
+      vent: film('Dépasser un cycliste par grand vent', { ...camp, axe: 'c', sg: [['A24', 9]], v: [['velo', 'vert', 1, 24, { lat: 2.7 }]] }, [
+        ['Le vent souffle', 'Le minimum est de 1,50 mètre. Aujourd’hui, il ne suffit pas.', 'p', { moi: [[1.75, 6]], 0: [[2.7, 26]] }], ['Une rafale le pousse', 'D’un coup, il est à plus d’un mètre de sa ligne. Le souffle de ma voiture fait pareil.', 'c', { moi: [[1.75, 16]], 0: [[2.7, 32], [1.3, 36], [1.9, 40]] }, { trace: [0], dit: { 0: 'stop:Écart' } }], ['Je laisse bien plus que le minimum', 'Je change complètement de voie, ou je ne dépasse pas.', 'c', { moi: double(16, 72, -1.9), 0: [[2.5, 50]] }, tr1]
+      ]),
+      passager: images('La portière du passager', [
+        ['Il est du côté du trottoir', 'Il se croit tranquille. Mais une piste cyclable passe entre la voiture et le trottoir.', portD(0)], ['Un vélo arrive', 'La portière s’ouvre devant lui : il ne peut rien faire. Ça peut le tuer.', portD(1)], ['Lui aussi doit regarder', 'La règle vaut pour **tous** les occupants. Passager à droite, il ouvre avec la main gauche.', main]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Ville, 1 mètre. Campagne, 1 mètre 50. Si je n’ai pas la place, j’attends.'], source: source('articles R412-7, R412-9, R414-4, R417-7, R431-1-3 et R431-7', 'guide')
@@ -108,6 +152,9 @@ export default {
       regles: images('Qui et comment', [['À partir de 14 ans', 'Depuis septembre 2023. Avant, c’est interdit.', equip(['14 ans minimum'])], ['Une seule personne', 'À deux, l’amende est de 135 €.', equip(['14 ans minimum', 'Une seule personne'])], ['25 km/h au maximum', 'L’engin ne doit pas pouvoir aller plus vite.', equip(['14 ans minimum', 'Une seule personne', '25 km/h au plus'])], ['Pas d’écouteurs, et une assurance', 'Comme pour une voiture, il faut être assuré pour les dégâts causés aux autres.', equip(['14 ans minimum', 'Une seule personne', '25 km/h au plus', 'Assurance obligatoire'])]]),
       ou: film('Où elle roule', { ...ville, bc: 'v', v: [['trottinette', 'violet', 'C', 18]] }, [
         ['Une bande cyclable à droite', 'Quand il y en a une, elle doit la prendre.', 'p', { moi: [[1.75, 6]], 0: [[4.4, 26]] }], ['Sinon, la rue', 'Si elle est limitée à 50 km/h ou moins. Le trottoir lui est interdit, sauf si le maire l’autorise, au pas.', 'c', { moi: [[1.75, 16]], 0: [[4.4, 36]] }], ['Je la dépasse comme un vélo', '1 mètre d’écart en ville. Ses petites roues supportent mal les trous.', 'c', { moi: [[1.2, 30], [1.2, 50]], 0: [[4.4, 44]] }, tr1]
+      ]),
+      ecouteurs: images('Des écouteurs à vélo ou en trottinette', [
+        ['C’est interdit', 'Même une seule oreille, même à faible volume. Comme en voiture.', C.croixTexte(['Écouteurs', 'Une seule oreille', 'Casque audio'])], ['Il n’entend rien arriver', 'Ni ma voiture, ni une sirène.', C.croixTexte(['Le moteur', 'Le klaxon', 'La sirène'])], ['Moi, j’en tiens compte', 'S’il porte quelque chose aux oreilles, je pense qu’il ne sait pas que je suis là. Je passe plus large.', C.coches(['Je ralentis', '1 mètre au moins'])]
       ])
     },
     astuce: ['Pour m’en souvenir', '14 ans, 25 km/h, 1 personne.'], pieges: [['Une règle locale', 'À Paris, en petite couronne et dans quelques départements, le casque est obligatoire.']], source: ['Code de la route, articles R311-1 et R412-43-1 à R412-43-3', 'Service-public, trottinette électrique', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F308']
@@ -131,6 +178,18 @@ export default {
       ]),
       zigzag: film('Elle zigzague', { ...camp, axe: 'c', v: [['moto', 'noir', 1, 24, { lat: 2.4 }]], o: [['boule', 'gris', 2.7, -42, 0], ['boule', 'gris', 2.4, -43, 0]] }, [
         ['Elle change de place dans sa voie', 'Ce n’est pas un jeu.', 'p', { moi: [[1.75, 8]], 0: [[2.4, 32]] }], ['Elle évite un piège', 'Gravillons, trou, huile, plaque : ce qui ne me gêne pas peut la faire tomber.', 'c', { moi: [[1.75, 18]], 0: [[1.2, 40], [.9, 46], [2.2, 54]] }, dit({ 0: 'Elle évite' })], ['Je lui laisse toute sa voie', 'Même si elle n’en occupe qu’un bout.', 'c', { moi: [[1.75, 28]], 0: [[2, 66]] }, { sol: [[.2, 3.3, 34, 66, V, 'Sa voie']] }]
+      ]),
+      bouchon: film('Des motos remontent la file', { ...A, el: 1, v: [['voiture', 'gris', 1, 9, { stop: 1 }], ['voiture', 'blanc', 1, 17, { stop: 1 }], ['voiture', 'noir', 2, 4, { stop: 1 }], ['voiture', 'vert', 2, 12, { stop: 1 }], ['moto', 'rouge', 1, -26, { lat: 0 }], ['moto', 'noir', 1, -60, { lat: 0 }]] }, [
+        ['Le trafic est presque arrêté', 'Entre ma file et celle de gauche, il reste un couloir.', 'd', { 4: [[0, -16]] }], ['Une moto y passe', 'Je reste bien dans ma voie, sans zigzaguer. Je ne la bloque pas en me décalant.', 'd', { 4: [[0, 10], [0, 32]] }, { ms: { 4: 4200 }, dit: { moi: 'Je reste droit', 4: 'Moto' } }], ['Avant le moindre écart', 'Rétroviseur, clignotant, angle mort. Une deuxième suit souvent la première.', 'retroG', { 5: [[-.3, -6]] }]
+      ]),
+      virage: film('Une moto penchée arrive en face', { ...camp, vir: [-55, 14], axe: 'c', v: [['moto', 'noir', -1, 46, { pen: -.42 }]] }, [
+        ['Un virage à gauche', 'Une moto arrive. Elle se penche pour tourner.', 'p', { moi: [[1.75, 6]], 0: [[-1.2, 36]] }], ['Sa tête dépasse la ligne', 'Ses roues sont dans sa voie, mais son casque et ses épaules sont au-dessus de la mienne.', 'p', { moi: [[2.1, 10]], 0: [[-.9, 24]] }, dit({ 0: 'Penchée' })], ['Je serre à droite', 'Loin de la ligne du milieu, sans freiner fort dans le virage.', 'c', { moi: [[2.5, 16], [2.5, 22]], 0: [[-.9, 4]] }, tr1]
+      ]),
+      freine: film('Elle ralentit sans feu stop', { ...camp, v: [['moto', 'noir', 1, 20]] }, [
+        ['Je la suis', 'Je surveille son feu stop. Il est éteint.', 'p', { moi: [[1.75, 8]], 0: [[1.75, 27]] }], ['Elle ralentit quand même', 'Le motard a juste lâché l’accélérateur. Son moteur la freine fort, et **rien ne s’allume**.', 'p', { moi: [[1.75, 18]], 0: [[1.75, 29]] }, dit({ 0: 'Feu éteint' })], ['Je garde plus de distance', 'Je regarde l’écart entre nous, pas seulement sa lumière. 3 secondes, c’est bien.', 'd', { 0: [[1.75, 56]] }, { sol: [[.2, 3.3, 22, 52, V, '3 secondes']] }]
+      ]),
+      cinquante: film('Je rattrape un cyclomoteur', { ...camp, axe: 'c', v: [['moto', 'vert', 1, 40, { lat: 2.3 }]] }, [
+        ['Une petite moto, loin devant', 'Je roule à 80. Elle, un « 50 », fait 45 au maximum. C’est la loi.', 'p', { moi: [[1.75, 8]], 0: [[2.3, 44]] }], ['Je la rattrape très vite', 'Presque 10 mètres de moins entre nous, chaque seconde.', 'c', { moi: [[1.75, 34]], 0: [[2.3, 56]] }, stop('Je lève le pied')], ['Je prépare tôt mon dépassement', 'Si la voie d’en face est libre, je me décale largement : 1,50 mètre.', 'c', { moi: double(34, 90, -1.6), 0: [[2.3, 68]] }, tr1]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Je regarde à gauche, à droite, puis encore à gauche. La moto arrive au deuxième coup d’œil.'], source: source('articles R412-10, R412-11-3, R431-1 et R431-1-2', 'guide')
@@ -154,6 +213,15 @@ export default {
       ]),
       probatoire: film('Le « A » rouge', { ...camp, v: [['voiture', 'rouge', 1, 16, { A: 1 }]] }, [
         ['Un disque blanc avec un A rouge', 'Son conducteur a le permis depuis peu. Il a encore des réflexes à apprendre.', 'p', { moi: [[1.75, 8]], 0: [[1.75, 16]] }], ['Il roule moins vite', '80 là où les autres sont à 90, 100 au lieu de 110, 110 au lieu de 130. C’est la loi.', 'c', { moi: [[1.75, 16]], 0: [[1.75, 32]] }], ['Je lui laisse de la place', 'Je ne le colle pas : la pression fait faire des erreurs.', 'c', { moi: [[1.75, 26]], 0: [[1.75, 60]] }, { sol: [[.2, 3.3, 29, 57, V, 'Distance']] }]
+      ]),
+      champ: film('Le tracteur va tourner', { ...camp, axe: 'c', v: [['tracteur', 'vert', 1, 24]] }, [
+        ['Il ralentit et se met à gauche', 'On dirait qu’il me laisse passer.', 'p', { moi: [[1.75, 8]], 0: [[1.2, 28]] }], ['Je cherche l’entrée d’un champ', 'Il y en a une à gauche. Son clignotant est sale, ou caché par la remorque.', 'c', { moi: [[1.75, 16]], 0: [[.5, 33]] }, stop('Je reste derrière')], ['Il tourne d’un coup', 'Si j’avais dépassé, il m’aurait percuté.', 'c', { 0: [[-.8, 37], [-4.5, 39.5], [-9, 40]] }, { trace: [0], dit: { moi: 'stop:J’attends', 0: 'Il tourne' } }]
+      ]),
+      recule: film('Un camion recule', { ...ville, vie: 0, nu: 1, vide: [14, 30], v: [['camion', 'bleu', 1, 24, { rot: 48, recul: 1, cl: 'W', disque: 0 }], ['voiture', 'rouge', 1, -26]] }, [
+        ['Il se met en travers', 'Feux blancs, « bip bip » : il recule pour entrer dans une cour.', 'p', { moi: [[1.75, 5]] }], ['Il ne voit rien derrière lui', 'Juste derrière sa remorque, il n’a ni vitre, ni rétroviseur.', 'c', 9, { sol: [[3.4, 8.4, 13.5, 20, R, 'Il ne voit pas ici']] }], ['Je m’arrête loin et je préviens', 'Feux de détresse pour ceux qui me suivent. Je ne passe pas derrière lui, et je n’essaie pas de le guider.', 'd', { 0: [[3.6, 22.2], [6.4, 19.6]], 1: [[1.75, -3]] }, { recule: ['0'], ms: { 0: 4200 }, dit: { moi: 'stop:J’attends', 0: 'Il recule' } }]
+      ]),
+      convoi: film('Un convoi exceptionnel en face', { ...camp, axe: 'n', v: [['voiture', 'blanc', -1, 40, { pilote: 1, lat: -2.2 }], ['camion', 'bleu', -1, 56, { convoi: 1, disque: 0, lat: -1 }]] }, [
+        ['Une voiture avec un gyrophare orange', 'C’est la voiture pilote. Elle annonce un véhicule très large ou très long.', 'p', { moi: [[1.75, 5]], 0: [[-2.2, 26]], 1: [[-1, 46]] }], ['Je ralentis et je serre à droite', 'Si le pilote me fait signe, je m’arrête, sur le côté.', 'c', { moi: [[2.3, 12]], 0: [[-2.2, 10]], 1: [[-1, 34]] }, stop('Je serre')], ['Il prend une partie de ma voie', 'Il ne peut pas faire autrement. Je repars quand tout le convoi est passé.', 'd', { 0: [[-2.2, -4]], 1: [[-1, 16]] }, dit({ moi: 'stop:J’attends', 1: 'va:1' })]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Je cherche le visage du conducteur dans son rétroviseur. Pas de visage : il ne me voit pas.'], source: source('articles R313-28, R313-32-1, R412-19 et R413-5', 'guide')
@@ -171,7 +239,16 @@ export default {
       rouge: film('Je suis bloqué au feu rouge', { ...feu({ fx: { S: 'rouge' } }), v: [['pompiers', 'rouge', 'P', -.6, 40]] }, [
         ['Ils sont derrière moi, mon feu est rouge', 'Je leur bloque le passage.', 'retro', 'ligne'], ['J’avance un peu, en serrant à droite', 'Très lentement, juste ce qu’il faut. Je n’entre pas dans le croisement.', 'd', { S: 9.4 }, { dit: { S: 'Un peu' } }], ['Je ne traverse pas', 'Ceux qui ont le vert ne s’attendent pas à me voir. Je facilite, je ne prends pas de risque.', 'd', { v0: [[-1.2, 22], [-1.6, 6], [-.4, -14]] }, { dit: { v0: 'va:1', S: 'stop:Je reste là' } }]
       ]),
-      qui: images('Qui est prioritaire', [['Les bleus qui passent d’abord', 'Police, gendarmerie, pompiers, SAMU, quand la sirène **et** la lumière bleue marchent.', equip(['Police et gendarmerie', 'Pompiers', 'SAMU'])], ['Sans sirène, comme tout le monde', 'S’ils roulent normalement, ils respectent les mêmes règles que moi.', equip(['Police et gendarmerie', 'Pompiers', 'SAMU'])], ['Orange, ce n’est pas une priorité', 'Dépanneuse, engin de chantier, tracteur : je me méfie, mais je garde ma priorité.', C.feu(C.O, 1)]])
+      qui: images('Qui est prioritaire', [['Les bleus qui passent d’abord', 'Police, gendarmerie, pompiers, SAMU, quand la sirène **et** la lumière bleue marchent.', equip(['Police et gendarmerie', 'Pompiers', 'SAMU'])], ['Sans sirène, comme tout le monde', 'S’ils roulent normalement, ils respectent les mêmes règles que moi.', equip(['Police et gendarmerie', 'Pompiers', 'SAMU'])], ['Orange, ce n’est pas une priorité', 'Dépanneuse, engin de chantier, tracteur : je me méfie, mais je garde ma priorité.', C.feu(C.O, 1)]]),
+      face: film('Ils arrivent en face, sur ma voie', { ...ville, v: [['pompiers', 'rouge', -1, 60, { lat: -.5 }]] }, [
+        ['Une sirène, droit devant', 'Les pompiers doublent une file. Ils prennent une partie de ma voie.', 'p', { moi: [[1.75, 6]], 0: [[-.5, 40]] }], ['Ils ont le droit', 'En intervention, ils peuvent sortir des règles habituelles. Ce n’est pas à eux de se rabattre.', 'c', { moi: [[2.3, 12]], 0: [[-.3, 26]] }, dit({ moi: 'Je serre à droite', 0: 'va:1' })], ['Je ralentis, et je m’arrête', 'Tout à droite, s’il le faut. Ils passent, puis je repars.', 'c', { moi: [[2.7, 15]], 0: [[-.3, -8]] }, dit({ moi: 'stop:Arrêté', 0: 'va:1' })]
+      ]),
+      anneau: { nom: 'Une sirène dans le giratoire', scene: { r: 'o', sg: [['AB3a', 'S']], lg: { S: 'cede', E: 'cede', N: 'cede', W: 'cede' }, v: [['ambulance', 'blanc', 'W', 'T']], chemins: { S: { vers: 'N' }, W: { vers: 'E' } } }, etapes: [
+        { t: 'Je suis sur l’anneau', x: 'J’entends une sirène. Mon réflexe serait de m’arrêter là.', cam: 'drone', va: { S: -52 }, clig: 'D', dit: { S: 'Moi' } },
+        { t: 'Arrêté ici, je bloque tout', x: 'L’anneau est étroit : l’ambulance ne pourrait plus passer.', cam: 'drone', va: { W: 24 }, dit: { S: 'stop:Pas ici', W: 'Secours' } },
+        { t: 'Je sors d’abord', x: 'Je prends la sortie la plus proche, sans m’affoler.', cam: 'drone', trace: ['S'], va: { S: -36 }, clig: 'D', dit: { S: 'va:Je dégage' } },
+        { t: 'Ensuite, je me range', x: 'À droite, après la sortie. L’ambulance a tout l’anneau pour elle.', cam: 'drone', va: { W: 'passe' }, ms: { W: 4200 }, dit: { S: 'stop:Rangé', W: 'va:1' } }
+      ] }
     },
     astuce: ['Pour m’en souvenir', 'Bleu qui hurle, je m’écarte. Orange qui tourne, je me méfie.'], sanction: 'Ne pas laisser passer un véhicule de secours : 135 € et 4 points.', source: source('articles R311-1, R414-9, R415-12 et R416-2', 'points')
   },
@@ -198,6 +275,9 @@ export default {
       ]),
       colere: film('Je suis en colère', { ...camp, v: [['voiture', 'rouge', 1, 16]] }, [
         ['Il vient de me couper la route', 'Mon cœur bat vite. J’ai envie de le rattraper.', 'p', { moi: [[1.75, 8]], 0: [[1.75, 18]] }], ['Je le laisse partir', 'Plus de distance, moins de colère. Je ne le reverrai jamais.', 'c', { moi: [[1.75, 18]], 0: [[1.75, 62]] }, { sol: [[.2, 3.3, 21, 58, V, 'Je lâche']] }], ['Je respire lentement', 'Si ça ne passe pas, je m’arrête quelques minutes sur un parking.', 'p', { moi: [[1.75, 26]] }]
+      ]),
+      laisse: film('On me laisse traverser la file', { r: 'x', sg: [['AB3a', 'S']], lg: { S: 'cede' }, v: [['voiture', 'gris', 'P', -6.6, 1.75, { rot: -90, stop: 1 }], ['voiture', 'blanc', 'P', 7.6, 1.75, { rot: -90, stop: 1 }], ['voiture', 'noir', 'P', 14, 1.75, { rot: -90, stop: 1 }], ['moto', 'rouge', 'P', -30, 3.4, { rot: -90 }]] }, [
+        ['La file est arrêtée', 'Une voiture me fait signe : « Vas-y ». Merci, mais…', 'd', { S: 'ligne' }, dit({ v0: 'Elle me laisse passer' })], ['Son geste ne vaut que pour elle', 'Une moto remonte la file. Elle ne m’a pas vu, et je ne la vois pas.', 'd', { v3: [[-12, 3.4]] }, { ms: { v3: 2600 }, dit: { S: 'stop:J’attends', v3: 'Cachée' } }], ['J’avance par petits bouts', 'Je m’arrête dès que mon capot dépasse, je regarde, puis je continue.', 'd', { v3: [[22, 3.4]] }, { ms: { v3: 2600 }, dit: { S: 'stop:Je regarde', v3: 'va:1' } }], ['Libre des deux côtés', 'Là, je traverse.', 'd', 'passe', { trace: ['S'], dit: { S: 'va:2' } }]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Je préfère arriver deux minutes plus tard qu’avoir raison à l’hôpital.'], source: source('article R412-6', 'guide')

@@ -20,27 +20,27 @@ p.droite L3.2jxpzc L3.147w5e5 L3.12ukmr3 L3.mziig3 L3.drbc5k
 p.droite/gauche L3.hyjylo U5.1x70lqt
 p.droite/velo L3.ir0c2x
 p.droite/trot L3.7caol0
-p.stop L3.1j6e338 L2.1e0i2x D3.19o08xg
+p.stop L3.1j6e338 L2.1e0i2x D3.19o08xg L3.g1pw04
 p.cede L3.hjb6m0
 p.cede/vide L3.59wmpe L2.ntxivn
-p.prioritaire L3.1lsa88r L3.1mw8n0n
+p.prioritaire L3.1lsa88r L3.1mw8n0n L3.g4jlg0
 p.gauche L3.dblanq L3.130h9hp L4.9jijyq
 p.gauche/moto U3.1t118cc
-p.adroite L3.149of3r L4.1lwkars
+p.adroite L3.149of3r L4.1lwkars L4.1dok8fx
 p.sortie L3.1rfh69r
 p.sortie/chemin L3.1dginon
 p.tram L3.17f5qvy
 p.pente L3.4qvkj0 R4.lknhfk
 p.degager L3.ldgpfw L4.pys5n3
-f.tricolore L4.1ijl90 L4.1mmuw8v
+f.tricolore L4.1ijl90 L4.1mmuw8v C4.1n8n6dq
 f.tricolore/pres L4.iscse6
-f.panne L4.1nklxsi L4.kypiub
+f.panne L4.1nklxsi L4.kypiub L4.o0077w
 f.fleche L4.zcvfzd
 f.m12 L4.1a8jdzp
 f.agent L4.1tud85d L1.1acielk
 f.agent/passe L4.82towc
 f.vertPieton L4.7k4azo U1.dvfct5
-f.sas L4.1y1l7di L2.1roqxqd
+f.sas L4.1y1l7di L2.1roqxqd L2.1m9obqi
 g.entrer L5.eup5or L5.1vqqj85 L5.1yrcg94
 g.entrer/velo L5.o1slkp
 g.entrer/place L5.ighhk3
@@ -60,7 +60,7 @@ l.chantier/priorite L9.1e290kw
 l.chantier/lignes L9.1i1es28
 l.chantier/=AK22 L9.6lfsj
 l.chantier/=AK30 L9.kuzfh2
-l.chantier/=AK17 L9.1txvxxk L9.1pspott
+l.chantier/=AK17 L9.1txvxxk L9.1pspott L9.xrx2js
 l.chantier/=K10 L9.qaeq96
 l.chantier/=KD22D L9.18kn5bt
 l.chantier/=K5c L9.1gjb4aj
@@ -80,7 +80,7 @@ c.ligne/fleches L2.10bhxu8
 c.traits L2.1dxccy5
 c.traits/deux L2.1caqqeu
 c.jaune L2.zvvz1a
-c.jaune/trous L2.8707r
+c.jaune/trous L2.8707r L8.k47vlt
 i.obligation/=B27a L2.1li0m5n
 l.info/=C27 L2.193xrll
 c.limites L6.1q8b7bo
@@ -88,9 +88,9 @@ c.limites/route L6.aisogk
 c.limites/separee L6.1tn8f23
 c.limites/autoroute L6.1omp3sn
 c.limites/pluie L6.txby4e
-c.limites/brouillard L6.15272el
+c.limites/brouillard L6.15272el L6.1xka01x
 c.limites/probatoire L6.e1vmip
-c.limites/lent L6.1jjhutv
+c.limites/lent L6.1jjhutv R3.ktlkwd
 l.zone/=B52 L6.1q6vgi1
 c.distance L6.hf1ovn
 c.distance/centtrente L6.8s75r6
@@ -103,14 +103,14 @@ c.depasser L7.1gt1sf1
 c.depasser/face L7.9doyjk
 c.depasser/velo L7.1rbuczk
 c.depasser/veloVille L7.j4bapc
-c.depasser/cote L7.1mqj83p
+c.depasser/cote L7.1mqj83p L7.14ct6hs
 c.depasser/droite L7.1l1ngck
-c.depasser/retour L7.9i2f3r
+c.depasser/retour L7.9i2f3r U4.4k9btm
 c.depasser/autoroute L7.ehs0lt
 c.depasser/trois L7.e2tt2g
 c.depasser/pieton L7.ydwgfw
 c.onMeDepasse L7.xziom1
-i.interdit/=B3 L7.jt2zwv
+i.interdit/=B3 L7.jt2zwv L7.1neeb8o
 i.interdit/=B3a L7.14t9r4u
 c.croiser L7.1x78917
 c.croiser/obstacle L7.1gqndz8
@@ -140,9 +140,9 @@ k.alcool/temps C1.rnthd6 C1.1gkvhcq C1.goqbyb
 k.alcool/effets C1.1n3sakl
 k.alcool/ami C1.171rjhd
 k.alcool/accompagne C1.jvvq30
-k.drogue C2.br332u C2.dt21we
+k.drogue C2.br332u C2.dt21we C2.1fm8nfq
 k.drogue/melange C2.85rhtn C2.7l8pu1
-k.drogue/test C2.1f1ddtp
+k.drogue/test C2.1f1ddtp C2.1n5dym8
 k.drogue/effets C2.x73i9g
 k.medicament C2.1jnmhwc C2.1go4pml C2.17su0sn
 k.medicament/sirop C2.122qlyn
@@ -151,7 +151,7 @@ k.fatigue/signes C3.1y1yhk5 C3.1vm1byd
 k.fatigue/heures C3.189qdui
 k.fatigue/alcool C3.b31350
 k.fatigue/vigilance C3.4wgcxb
-k.telephone C3.rix09i
+k.telephone C3.rix09i C3.nw46xi
 k.telephone/oreilles C3.16x5o0a C3.lsvrpq
 k.telephone/message C3.l5e35b
 k.telephone/gps C3.pjg192
@@ -179,7 +179,7 @@ r.brouillard/feux R1.5kugwl
 r.brouillard R1.1dg2j42
 r.neige R1.1dgnlc1
 r.neige/gestes R1.1to4gsi
-r.neige/ou R1.njiuep
+r.neige/ou R1.njiuep R1.tj1cpp
 r.neige/vent R1.1shxf3o
 r.nuit/portees R2.1t18p0e R2.k4c8hw
 r.nuit R2.x3olee
@@ -233,8 +233,8 @@ a.pieton/telephone U1.1hsbzm3
 a.pieton/cote U1.fjv0xi U1.14bn7qi
 a.enfant U1.1iupyqx
 a.enfant/ecole U1.1hc4vzf
-a.enfant/monde U1.ecligb
-a.bus/descendre U1.1e1rcbt
+a.enfant/monde U1.ecligb U1.1v1q5pb
+a.bus/descendre U1.1e1rcbt U4.16yg9gr
 a.bus U4.17gk516
 a.bus/route U4.1he2on3
 l.zone/=B54 U1.1wbg1n6
@@ -250,10 +250,10 @@ a.velo/bande U2.jhle4h
 a.velo/casque U2.oc4cju
 a.velo/gilet U2.1swgqto
 c.depasser/veloVille U2.janmft
-a.trottinette U2.107nkzz U2.1vrelb9
+a.trottinette U2.107nkzz U2.1vrelb9 U2.qt4wvj
 a.trottinette/ou U2.1i8bojt
-a.moto U3.1uhh61
-a.moto/pluie U3.1fk14sz
+a.moto U3.1uhh61 U3.1vlv00x
+a.moto/pluie U3.1fk14sz U3.my0wre
 a.moto/files U3.13l7aat U3.awqtlc U3.1b3jrvc
 a.moto/nuit U3.13rwic8
 a.moto/equipement U3.3at6eo
@@ -269,7 +269,7 @@ r.pluie/camion U4.q0bsws
 a.secours U5.1q26kvq U5.3e1g4s
 a.secours/derriere U5.1uxj9eo
 a.secours/rouge U5.i4n7pu
-a.secours/qui U5.d6rrar
+a.secours/qui U5.d6rrar U5.1facsro
 a.klaxon U5.17rkz02
 r.feux/appel U5.1j1ka94
 a.courtoisie U5.1iyihkx
@@ -314,13 +314,13 @@ e.technique D4.vt3n6i
 e.technique/defauts D4.1e3txax D4.kio8ml
 e.charger D4.9lsmeb
 e.charger/signaler D4.1njae0b
-e.charger/coffre D4.14uwa42
+e.charger/coffre D4.14uwa42 P1.147ehtn
 e.charger/toit D4.xueqtd
 e.remorque D4.uqsa5v
 e.remorque/ptac D4.nxoer0
 e.remorque/plaque D4.qzz3hh
 s.accident A1.17vqfer
-s.accident/proteger A1.nphid6
+s.accident/proteger A1.nphid6 A1.1jnwc4a
 s.accident/triangle A1.1311fn9
 s.accident/passe A1.w9r4fh
 s.accident/feu A1.epfqes
@@ -328,26 +328,26 @@ s.alerter A1.1wrho0y A1.1mml3ii A1.1tt3ja8
 s.alerter/dire A1.h4iqos
 s.alerter/devoir A1.1o75qn8
 s.saigner A2.bo1rq9
-s.saigner/garrot A2.azsuj5
-s.inconscient/verifier A2.liwgzj
+s.saigner/garrot A2.azsuj5 A2.znjcx4
+s.inconscient/verifier A2.liwgzj A2.q42clc
 s.inconscient/cote A2.1d9seiy
-s.inconscient/masser A2.18lyuq4 A2.1oa6ac5
-s.inconscient/choc A2.eqq3kj
+s.inconscient/masser A2.18lyuq4 A2.1oa6ac5 A2.154gdq4
+s.inconscient/choc A2.eqq3kj A2.1r5jluz
 s.victime A2.gmt6pp
 s.victime/boire A2.16owtum
 s.victime/deplacer A2.1uv3qyg
 s.victime/choc A2.husgco
 v.tour P1.bxzvs4
 v.tour/verifier P1.zjm9u2
-v.installer P1.1ozewug
-v.installer/tete P1.h5gn17
+v.installer P1.1ozewug P1.1ytenad
+v.installer/tete P1.h5gn17 P1.za0ynh
 v.installer/ordre P1.11v0bef
-v.installer/retros P1.ft0cvj
+v.installer/retros P1.ft0cvj P1.s9vrsg
 v.installer/volant P1.18euw63
 v.installer/chaussures P1.1ujatsl
 v.installer/commandes M3.3g8cz2
 r.neige/givre P1.zwfh6
-v.manoeuvre/cote P1.wwmmpi
+v.manoeuvre/cote P1.wwmmpi P2.1y6yw5v
 v.manoeuvre P2.bbb0yu
 v.manoeuvre/reculer P2.13a09db P2.o5jpwb
 v.manoeuvre/creneau P2.cmymjw
@@ -366,7 +366,7 @@ v.voyants/frein M1.d2pthx
 v.voyants/abs M1.o0c89l
 v.voyants/moteur M1.j22x4n
 v.voyants/pneu M1.ktlt0t
-v.voyants/brouAR M1.13irt2j
+v.voyants/brouAR M1.13irt2j R1.3qo3ec
 v.voyants/route M1.or5avv
 v.voyants/croisement M1.18mz798 M3.1900hg7
 v.voyants/ceinture M1.1hzx8cs
@@ -375,8 +375,8 @@ v.voyants/airbag M1.1wz9zfy
 v.voyants/esp M1.6qdjtd
 v.voyants/clignotant M3.aqaq2l
 v.voyants/carburant M3.dzdumz
-v.pneus M2.hy589e M2.8a1mk7
-v.pneus/pression M2.968wxe M2.j6fey8
+v.pneus M2.hy589e M2.8a1mk7 M2.16c7cgd
+v.pneus/pression M2.968wxe M2.j6fey8 M2.1mj3hr6
 v.pneus/sous M2.vuybd E1.vuybd
 v.capot M2.e83ogq
 v.capot/frein M2.1odja2r
@@ -398,7 +398,7 @@ v.ceinture/mettre S1.1eo9gv6
 v.ceinture/airbag S1.1iafrb5
 v.ceinture/choc S1.6jgum5
 v.enfants S1.1fcyznx
-v.enfants/avant S1.1gcuh2m
+v.enfants/avant S1.1gcuh2m S1.zypjw3
 v.enfants/bebe S1.n61xzm S1.1ovfzef
 v.gilet S1.1592h3k
 v.gilet/ou S1.d8kdap
@@ -406,29 +406,154 @@ v.aides S2.v1owo9 S2.1r3ksfy
 v.aides/esp S2.gf5l2t
 v.aides/limiteur S2.1hv7wde
 v.aides/regulateur S2.w0xe5
-v.aides/adaptatif S2.clcdwj
+v.aides/adaptatif S2.clcdwj S2.8508rp
 v.aides/urgence S2.1h03d43
 v.aides/ligne S2.oncuje
 v.aides/ecall S2.56bhlb
 v.aides/responsable S2.m3zmv5
 v.aides/auto S2.1856y02
 v.aides/angle S2.6ma6a1
-v.eco/gestes E1.o2a7pk E1.kh4svn
+v.eco/gestes E1.o2a7pk E1.kh4svn E1.j1neh E1.dtjal4
 v.eco E1.1pr2023
 v.eco/arret E1.1dd3ier
 v.eco/vitesse E1.1f45yhd
 v.eco/coffre E1.3jdzrh
-v.eco/clim E1.1by6vm3
+v.eco/clim E1.1by6vm3 E1.yu9pzu
 v.eco/electrique E1.1hc3dpt
 v.eco/court E1.1vpaacd
 v.air E2.1n0fxz3
 v.air/coller E2.1u3nh16
 l.zone/=B56 E2.1kfzjs
-v.air/pic E2.sket0e
+v.air/pic E2.sket0e E2.mpdoa1
 v.air/covoiturage E2.7bb6zb E2.192xspr
 v.air/megot E2.b3jvwc
 v.air/silence E2.1r2lvym
-l.info/=C1a E2.13ss7ic`;
+l.info/=C1a E2.13ss7ic
+c.gener/bus L2.780pqx
+g.entrer/deux L5.2uoah2
+k.alcool/poids C1.1hitvq
+k.alcool/maison C1.10cw8ym
+k.alcool/jeune C1.1e985gu
+k.alcool/ethylotest C1.17obl33
+k.alcool/antidemarrage C1.1azo9sg
+k.alcool/energie C1.1rh2xz0
+e.assurance/alcool C1.19ixwj8
+k.drogue/gaz C2.1136qna
+k.medicament/orange C2.drwguz
+k.medicament/alcool C2.1gtloyw
+k.medicament/rouge C2.1m4asdo
+k.fatigue/causes C3.19x9m8w
+k.fatigue/cafe C3.2q5y0c
+k.telephone/retenu C3.16y4e6v
+k.fatigue/trois C3.futgdx
+k.telephone/enfant C3.1e3lpcj
+k.telephone/montre C3.1ie31of
+a.pieton/zone C4.1mkfvvt
+k.regard/indices C4.i1261c
+k.regard/soleilDos C4.1kyofmz
+k.regard/soleil C4.vb45c7
+k.regard/lunettes C4.ublljv
+k.arret/fatigue C4.10zpk1k
+k.arret/pluie C4.1jcacrt
+r.neige/glisse R1.x52md
+r.neige/chaines R1.1f19iwi
+r.nuit/borgne R2.3jk44u
+r.nuit/lueur R2.hmm66j
+r.autoroute/croix R3.ak5pc
+r.inserer/bout R3.hho4sx
+r.autoroute/aire R3.ssmxva
+r.tunnel/bouchon R4.1f7if2h
+r.tunnel/panne R4.ghu5f5
+p.pente/camion R4.sldiiw
+r.niveau/train R4.18ye8jx
+r.tunnel/sortie R4.1m7ac0k
+a.pieton/tourner U1.1xbw7wm
+a.pieton/rollers U1.16d33r8
+a.pieton/fauteuil U1.1bbxw2q
+a.bus/court U1.1oz3scq
+a.pieton/travaux U1.1ik8ld0
+a.velo/queue U2.1b8seir
+a.velo/piste U2.1bj59il
+a.trottinette/ecouteurs U2.1h9itgp
+a.velo/electrique U2.15g3wf8
+a.velo/remorque U2.hm7bya
+a.velo/vent U2.eo09yr
+l.info/=C24c U2.gj338d
+a.moto/virage U3.l8by5v
+a.moto/freine U3.1qhookh
+a.moto/cinquante U3.11bwqxx
+a.moto/bouchon U3.b8p5yd
+a.camion/champ U4.13p3lxj
+p.tram/derriere U4.1qkhwbn
+a.camion/convoi U4.snfgun
+r.neige/engin U4.1g2pp8q
+a.camion/recule U4.svs0kq
+p.gauche/phares U5.18que0b
+a.courtoisie/laisse U5.i5djmk
+a.secours/face U5.mzl6s4
+a.secours/anneau U5.y04gl7
+e.permis/suspendu D1.abv55d D3.qzdts4
+e.sanctions/prete D2.n747tn
+e.constat/appli D2.v0cduy
+e.charger/velos D4.1qtd5wv
+e.remorque/poids D4.g8r8ry
+s.alerter/raccrocher A1.1djs5te
+s.alerter/ou A1.1bmwulx
+s.accident/glissiere A1.qr6ynz
+s.saigner/objet A2.17sqxle
+s.victime/brulure A2.k128nf
+s.victime/cou A2.btb237
+s.saigner/sansGants A2.vljff1
+v.tour/complet P1.ercw70
+v.tour/flaque P1.1b9k68d
+v.tour/eau P1.n56qly
+v.tour/boue P1.1xyvt7j
+r.neige/toit P1.ylejqy
+v.installer/dossier P1.rfw3b5
+v.installer/airbag P1.15haggz
+v.installer/nouvelle P1.1r93vip
+v.tour/tapis P1.2cmk8m
+v.tour/vitre P1.1looajv
+e.charger/fixer P1.1pucli5
+e.charger/lunette P1.nynw6x
+v.ceinture/chien P2.1qzr261
+v.manoeuvre/cachee P2.19mh7xo
+v.manoeuvre/arriere P2.m1t0ma
+v.manoeuvre/embrayage P2.1m3eey7
+v.manoeuvre/automatique P2.waqjsl
+v.quitter/pente P2.1bsktdg
+a.velo/passager P2.9qhd3f
+v.quitter/signal P2.yzdr6c
+v.manoeuvre/troisfois P2.icawu9
+v.voyants/contact M1.1t3s8e6
+v.pneus/bosse M2.w01vby
+v.pneus/etiquette M2.1u1b8xk
+v.pneus/charge M2.1q9kft9
+v.pneus/bords M2.1cu8cgl
+v.pneus/galette M2.w2vtql
+v.pneus/eclate M2.1k3pm2u
+v.pneus/deux M2.18jrmg
+v.capot/trop M2.11b6ik8
+v.capot/laveglace M2.vq4j6c
+v.capot/erreur M2.1cz9tbm
+v.capot/carburants M2.1c3l0n4
+r.tunnel/jour M3.1u2mz2s
+r.feux/stopGrille M3.1sore8g
+v.ceinture/manteau S1.nbzkrr
+v.ceinture/enceinte S1.1igywt2
+v.ceinture/car S1.1ao5x75
+v.enfants/accident S1.ecysdd
+v.aides/alerte S2.1803ojk
+v.aides/seule S2.126gt0k
+v.aides/regulPluie S2.1f7nw45
+v.eco/froid E1.lzmeqb
+v.eco/autonomie E1.1afcrpf
+v.eco/filtre E1.18x23f6
+v.air/bruit E2.13vc0vq
+v.air/autopartage E2.1sbgoum
+v.air/recycler E2.uee30n
+v.air/seul E2.49qbr2
+v.air/occasion E2.1gj696z`;
 const PANNEAUX = `
 i.interdit B0 B1 B2a B2b B2c B3 B3a B4 B5a B5b B5c B7a B7b B8 B9a B9b B9c B9d B9e B9f B9g B9h B9i B10a B11 B12 B13 B13a B14 B16 B17 B18a B18b B18c
 i.statPanneau B6a1 B6a2 B6a3 B6d

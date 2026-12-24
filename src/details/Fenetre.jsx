@@ -13,7 +13,7 @@ const Trait = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d}
 
 /* L'explication complète d'une notion : une feuille sur téléphone, une fenêtre sur ordinateur. La question reste en place dessous. */
 export default function Fenetre({ notion: N, depart, fermer }) {
-  const d = useRef(null), corps = useRef(null), geste = useRef(null), cles = Object.keys(N.films ?? {}), [cle, setCle] = useState(cles.includes(depart) ? depart : cles[0]);
+  const d = useRef(null), corps = useRef(null), geste = useRef(null), tous = Object.keys(N.films ?? {}), cles = tous.includes(depart) ? [depart, ...tous.filter(c => c !== depart)] : tous, [cle, setCle] = useState(cles[0]), [tout, setTout] = useState(cles.length < 6);
   useEffect(() => {
     const e = d.current, H = document.documentElement, deja = H.classList.contains('fige'); e.showModal(); corps.current.scrollTop = 0; H.classList.add('fige');
     const touche = ev => ev.stopPropagation(); e.addEventListener('keydown', touche);    // les raccourcis de la question restent endormis
@@ -28,7 +28,7 @@ export default function Fenetre({ notion: N, depart, fermer }) {
     <header onPointerDown={prendre} onPointerMove={tirer} onPointerUp={lacher} onPointerCancel={lacher}><i aria-hidden="true" /><h2 id="det-titre">{N.titre}</h2><button type="button" onClick={partir} aria-label="Fermer le détail"><Ico n="fermer" /></button></header>
     <div className="feuille-corps det-corps" ref={corps}>
       <p className="det-resume"><Gras>{N.resume}</Gras></p>
-      {cles.length > 1 && <div className="det-choix" role="group" aria-label="Exemples">{cles.map(c => <button key={c} type="button" className="puce" aria-pressed={c === cle} onClick={() => setCle(c)}>{N.films[c].nom}</button>)}</div>}
+      {cles.length > 1 && <div className="det-choix" role="group" aria-label="Exemples">{(tout ? cles : cles.slice(0, 4)).map(c => <button key={c} type="button" className="puce" aria-pressed={c === cle} onClick={() => setCle(c)}>{N.films[c].nom}</button>)}{!tout && <button type="button" className="puce" onClick={e => { const g = e.currentTarget.parentNode; setTout(true); requestAnimationFrame(() => g.children[4]?.focus()); }}>{cles.length - 4} autres exemples</button>}</div>}
       {F && <Film key={cle} film={F} corps={corps} />}
       <div className="det-suite">
         {N.astuce && <section className="det-astuce"><h3>{N.astuce[0]}</h3><p><Gras>{N.astuce[1]}</Gras></p></section>}

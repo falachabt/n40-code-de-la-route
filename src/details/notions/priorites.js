@@ -1,6 +1,7 @@
 // Priorités aux intersections. R415-4 à R415-9, R422-3, R414-3. Sources dans sources.js.
 import droite from './droite.js'; import { source } from '../sources.js';
 const S4 = { S: 'stop' }, C4 = { S: 'cede' }, rouge = (b, mv = 'T') => ['voiture', 'rouge', b, mv], jaune = (b, mv = 'T') => ['voiture', 'jaune', b, mv];
+
 export default {
   droite,
 
@@ -81,6 +82,12 @@ export default {
         { t: 'Si je tourne maintenant…', x: 'Nos chemins se coupent, et elle arrive avant que j’aie fini de tourner.', cam: 'drone', trace: ['S', 'N'], croise: ['S', 'N'], va: { N: 13 }, dit: { S: 'Moi', N: 'Moto' } },
         { t: 'J’attends qu’elle passe', x: 'Dans le doute, j’attends toujours.', cam: 'drone', trace: ['N'], va: { N: 'passe' }, dit: { S: 'stop:J’attends', N: 'va:1' } },
         { t: 'Je tourne', x: 'La voie est libre.', cam: 'drone', trace: ['S'], va: { S: 'passe' }, dit: { S: 'va:2' } }
+      ] },
+      phares: { nom: 'On me fait un appel de phares', scene: { r: 'x', cg: 'G', mvS: 'G', sg: [['AB2', 'S'], ['AB2', 'N']], v: [rouge('N')] }, etapes: [
+        { t: 'Elle me fait un appel de phares', x: 'Est-ce qu’elle me laisse tourner ? Ou est-ce qu’elle prévient : « attention, j’arrive » ?', cam: 'pov', de: { N: 28 }, va: { S: 'ligne', N: 24 }, dit: { N: 'Appel de phares' } },
+        { t: 'Il ne donne pas la priorité', x: 'Aucun texte ne le dit. Nos chemins se coupent, et c’est toujours à moi d’attendre.', cam: 'drone', trace: ['S', 'N'], croise: ['S', 'N'], va: { N: 15 }, dit: { S: 'stop:J’attends', N: 'La rouge' } },
+        { t: 'Je regarde ses roues', x: 'Elle ralentit vraiment, elle s’arrête ? Alors je peux y aller. Là, elle continue.', cam: 'drone', trace: ['N'], va: { N: 'passe' }, dit: { S: 'stop:J’attends', N: 'va:1' } },
+        { t: 'Je tourne', x: 'La voie est libre, je ne me suis fié qu’à ce que j’ai vu.', cam: 'drone', trace: ['S'], va: { S: 'passe' }, dit: { S: 'va:2' } }
       ] }
     },
     astuce: ['Pour m’en souvenir', 'Je coupe la route de l’autre ? Alors c’est moi qui attends.'],
@@ -131,7 +138,14 @@ export default {
       { t: 'Il vient de ma gauche', x: 'Avec une voiture, ce serait à elle d’attendre. Avec un tram, c’est l’inverse : c’est toujours moi qui cède.', cam: 'drone', va: { S: 'ligne', W: 22 }, dit: { S: 'stop:J’attends', W: 'Tram' } },
       { t: 'Il passe', x: 'J’attends avant les rails, jamais dessus.', cam: 'drone', trace: ['W'], va: { W: 'passe' }, ms: { W: 4600 }, dit: { S: 'stop:J’attends', W: 'va:1' } },
       { t: 'Je regarde s’il y en a un autre', x: 'Un tram peut en cacher un second, dans l’autre sens. Rien ? Je passe.', cam: 'drone', trace: ['S'], va: { S: 'passe' }, dit: { S: 'va:2' } }
-    ] } },
+    ] },
+      derriere: { nom: 'Un tram me suit', scene: { r: 'r', env: 'ville', rails: 1, pk: 1, nu: 1, face: 0, dev: 0, v: [['tram', 'vert', 1, -52], ['voiture', 'rouge', 1, 78, { stop: 1 }]] }, etapes: [
+        { t: 'Je roule sur les rails', x: 'C’est permis ici. Un tram arrive derrière moi.', cam: { p: [8.5, 8, -13], v: [-.5, .6, 12], f: 50 }, va: { moi: [[1.75, 8]], 0: [[1.75, -30]] }, dit: { 0: 'Tram' } },
+        { t: 'Il ne peut pas m’éviter', x: 'Il est guidé par ses rails. Et il lui faut bien plus de mètres que moi pour s’arrêter.', cam: { p: [8.5, 8, -13], v: [-.5, .6, 12], f: 50 }, va: { moi: [[1.75, 18]], 0: [[1.75, -16]] }, dit: { moi: 'stop:Je ne freine pas d’un coup' } },
+        { t: 'Je ne m’arrête jamais dessus', x: 'Ça bouche devant ? Je me range à droite, hors des rails, et je le laisse passer.', cam: 'drone', trace: ['moi'], va: { moi: [[2.6, 26], [4.6, 33], [4.6, 37]] }, dit: { moi: 'va:Je dégage' } },
+        { t: 'Il passe', x: 'Puis je repars, clignotant et coup d’œil derrière.', cam: 'drone', va: { 0: [[1.75, 56]] }, ms: { 0: 4200 }, dit: { moi: 'stop:J’attends', 0: 'va:1' } }
+      ] }
+    },
     astuce: ['Pour m’en souvenir', 'Rails au sol : je cède, je ne m’arrête jamais dessus.'],
     pieges: [['Pourquoi lui', 'Il pèse plusieurs dizaines de tonnes et glisse sur des rails. Il lui faut bien plus de distance qu’une voiture pour s’arrêter.'], ['L’exception', 'Le tram respecte lui aussi les feux et les panneaux qui lui sont destinés.']],
     panneaux: [['A9b', 'Traversée de voies de tramway.']], sanction: 'Ne pas céder le passage à un tram coûte 135 € et 4 points.', source: source('article R422-3', 'points')
@@ -144,7 +158,14 @@ export default {
       { t: 'Je m’arrête le premier', x: 'Repartir en montée est difficile. En descente, c’est facile : c’est donc à moi de m’arrêter, bien à droite.', cam: 'drone', va: { moi: [[2.1, 12]], 0: [[-1.75, 24]] }, dit: { moi: 'stop:Je m’arrête', 0: 'Elle monte' } },
       { t: 'Elle passe', x: 'Elle garde son élan.', cam: 'drone', va: { 0: [[-1.9, -14]] }, ms: { 0: 3400 }, dit: { moi: 'stop:J’attends', 0: 'va:1' } },
       { t: 'Je repars', x: 'Je lâche le frein, la pente fait le reste.', cam: 'drone', va: { moi: [[1.75, 34]] }, dit: { moi: 'va:2' } }
-    ] } },
+    ] },
+      camion: { nom: 'Face à un camion', scene: { r: 'r', env: 'mont', axe: 'n', cote: 1, face: 0, v: [['camion', 'bleu', -1, 44, { disque: 0, lat: -1.2 }]] }, etapes: [
+        { t: 'Impossible de se croiser', x: 'La route est trop étroite. L’un de nous deux doit reculer.', cam: 'pov', va: { moi: [[1.75, 14]], 0: [[-.9, 32]] }, dit: { 0: 'Camion' } },
+        { t: 'C’est moi, la voiture', x: 'Je suis plus légère et plus courte. La règle : voiture avant camion, camion avant autocar, et un véhicule seul avant celui qui tire une remorque.', cam: 'drone', dit: { moi: 'stop:À moi de reculer', 0: 'va:1' } },
+        { t: 'Je recule lentement', x: 'Jusqu’à un endroit plus large. Je me retourne pour bien voir le bord.', cam: 'drone', trace: ['moi'], recule: ['moi'], va: { moi: [[2.2, 9], [3.2, 2], [3.3, 0]] }, ms: { moi: 3600 } },
+        { t: 'Il passe', x: 'Entre deux voitures, c’est en général celle qui descend qui recule.', cam: 'drone', va: { 0: [[-1.3, 14], [-1.5, -12]] }, ms: { 0: 4000 }, dit: { moi: 'stop:J’attends', 0: 'va:1' } }
+      ] }
+    },
     astuce: ['Pour m’en souvenir', 'Celui qui monte garde son élan.'],
     pieges: [['Si on ne peut vraiment pas se croiser', 'L’un des deux recule. Entre deux voitures, c’est en principe celle qui descend, sauf si c’est nettement plus facile pour l’autre, par exemple avec un élargissement juste derrière lui.'], ['Avec un gros véhicule', 'Le véhicule seul recule devant celui qui a une remorque. La voiture recule devant le camion, et le camion devant le car.']],
     source: source('article R414-3')

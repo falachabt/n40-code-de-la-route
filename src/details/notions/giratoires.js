@@ -2,6 +2,7 @@
 import { source } from '../sources.js';
 const C = { S: 'cede', E: 'cede', N: 'cede', W: 'cede' }, base = { r: 'o', sg: [['AB3a', 'S']], lg: C }, anneau = (a, k = 'voiture', c = 'rouge', ra) => [k, c, 'A', a, ra];
 const sortie = (vers, cg, nom, E) => ({ nom, scene: { ...base, chemins: { S: { vers, ra: vers === 'E' ? 11.4 : 10.4 } } }, etapes: E.map((e, i) => ({ ...e, clig: i < E.length - 1 ? cg : 'D', ...(i ? { trace: ['S'] } : {}) })) });
+
 export default {
   entrer: {
     titre: 'Entrer dans un giratoire', resume: 'Ceux qui tournent déjà passent d’abord. Ils arrivent toujours de ma gauche.',
@@ -23,6 +24,13 @@ export default {
         { t: 'C’est la priorité à droite', x: 'Je tourne sur la place. La rouge arrive par la rue à ma droite : elle passe avant moi.', cam: 'drone', trace: ['E'], va: { S: 11, E: 'ligne' }, dit: { S: 'Moi', E: 'À ma droite' } },
         { t: 'Elle entre', x: 'Je m’arrête sur l’anneau pour la laisser entrer.', cam: 'drone', va: { E: 'passe' }, ms: { E: 4600 }, dit: { S: 'stop:J’attends', E: 'va:1' } },
         { t: 'Je continue', x: 'Je fais pareil à chaque rue qui arrive sur ma droite.', cam: 'drone', trace: ['S'], va: { S: 'passe' }, ms: { S: 4600 }, dit: { S: 'va:2' } }
+      ] },
+      deux: { nom: 'Une voiture et un vélo', scene: { ...base, v: [anneau(-62), anneau(-112, 'velo', 'vert', 11.8)], chemins: { S: { vers: 'N' }, 0: { vers: 'N' }, 1: { vers: 'E' } } }, etapes: [
+        { t: 'Ils sont deux sur l’anneau', x: 'Une voiture, puis un cycliste. Je ralentis à l’entrée.', cam: 'pov', va: { S: 21 } },
+        { t: 'Les deux passent avant moi', x: 'La règle ne regarde pas le véhicule : ceux qui tournent déjà ont la priorité.', cam: 'drone', trace: [0, 1], va: { S: 'ligne' }, dit: { S: 'stop:J’attends', 0: 'Voiture', 1: 'Vélo' } },
+        { t: 'La voiture passe', x: 'Le piège est là : je la vois partir et j’ai envie d’entrer. Le vélo arrive juste derrière.', cam: 'drone', va: { 0: 'passe', 1: .3 }, ms: { 0: 4200, 1: 3000 }, dit: { S: 'stop:J’attends', 0: 'va:1', 1: 'Vélo' } },
+        { t: 'Le vélo passe aussi', x: 'Je lui laisse le temps.', cam: 'drone', va: { 1: 'passe' }, ms: { 1: 4200 }, dit: { S: 'stop:J’attends', 1: 'va:2' } },
+        { t: 'J’entre', x: 'Plus personne à gauche.', cam: 'drone', trace: ['S'], va: { S: 'passe' }, ms: { S: 5200 }, dit: { S: 'va:3' } }
       ] }
     },
     astuce: ['Pour m’en souvenir', 'Je regarde à gauche, et j’entre par la droite.'],

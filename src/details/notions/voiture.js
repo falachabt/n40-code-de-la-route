@@ -19,6 +19,37 @@ const poubelle = { nom: 'L’huile usée va à la déchèterie, pas à l’égou
 const crit = { nom: 'La vignette se colle en bas à droite du pare-brise', svg: svg(320, 180, pl('M52 26c70-12 146-12 216 0l34 118c-90-14-194-14-284 0z', '#dfeaf5', `stroke="${C.N}" stroke-width="6" stroke-linejoin="round"`) + `<g class="det-clig">${ro(264, 116, 15, C.V)}</g>` + t(160, 90, 'Vue depuis mon siège', { s: 14, w: 600 }) + t(160, 172, 'En bas à droite, visible de dehors', { s: 14 })) };
 const cable = { nom: 'Un câble orange : haute tension', svg: svg(320, 170, re(30, 24, 260, 110, '#dfe5ee', 14) + tr('M50 100c40-70 80 40 120-20s60 30 100-20', C.O, 13) + pl('M150 40l22 38h-44z', C.J, `stroke="${C.N}" stroke-width="4" stroke-linejoin="round"`) + pl('M152 50l-8 15h7l-3 9 9-14h-7l4-10z') + t(160, 158, 'Orange : je ne touche pas', { s: 16 })) };
 const voyant = (code, nom, dit, faire, plus) => images(nom, [['Je le vois s’allumer', dit, 'v:' + code], ['Ce que je fais', faire, 'v:' + code], ...(plus ? [[...plus, 'v:' + code]] : [])]);
+const fig = (nom, c, h = 170) => ({ nom, svg: svg(320, h, c) }), flotte = (n, c) => `<g class="det-${n}">${c}</g>`, CONTROLE = k => C.frise([['Pneus'], ['Vitres'], ['Feux'], ['Sol']], k, 'Pneus, vitres, feux, sol');
+const etat = (ok, x = 292, y = 28) => ok ? C.coche(x, y, 1.2) : C.croix(x, y, 1.2), SOL = y => re(0, y, 320, 12, '#5b616b');
+const flaque = (c, l, d) => fig(l, SOL(128) + g(78, 62, 1.28, voit(0, 0, 1)) + `<ellipse cx="206" cy="132" rx="40" ry="8" fill="${c}"/>` + flotte('clig', pl('M206 108c5 7 7 9 7 13a7 7 0 0 1-14 0c0-4 2-6 7-13z', c)) + t(160, 26, l, { s: 16 }) + t(160, 162, d, { s: 14, w: 600 }));
+const feuSale = sale => fig(sale ? 'Des feux et une plaque couverts de boue' : 'Des feux et une plaque propres', pl('M46 118V74c0-10 6-16 16-18l22-32c4-6 8-8 16-8h120c8 0 12 2 16 8l22 32c10 2 16 8 16 18v44z', C.B) + pl('M100 28h120l16 26H84z', '#dce8f5') + [60, 224].map(x => re(x, 70, 36, 20, C.R, 5)).join('') + re(116, 82, 88, 24, '#fff', 3, `stroke="${C.N}" stroke-width="3"`) + t(160, 100, 'AB-123-CD', { s: 14 }) + (sale ? [[74, 82, 15], [240, 78, 16], [150, 96, 13], [176, 92, 15], [120, 100, 9], [92, 96, 10], [222, 102, 11]].map(([x, y, r]) => ro(x, y, r, '#7a5a3a')).join('') : '') + re(70, 118, 30, 24, C.N, 5) + re(220, 118, 30, 24, C.N, 5) + etat(!sale, 296, 26));
+const tapis = ok => fig(ok ? 'Le tapis est fixé, loin des pédales' : 'Le tapis remonte et bloque la pédale', tr('M20 142h196l60-104', C.G, 9) + tr('M206 40l-24 66', C.N, 6) + pl('M168 100l28 12-6 14-28-12z', C.N) + (ok ? pl('M30 128h108v10H30z', C.O) + ro(42, 133, 4, C.N) + t(84, 118, 'fixé', { s: 14, w: 600 }) : pl('M60 128h74c20 0 26-22 44-14l10 5c-16 2-22 22-50 22H60z', C.O)) + t(150, 76, 'Pédale', { s: 14, w: 600 }) + etat(ok));
+const dossier = (k, l) => fig(l, tr(k ? 'M104 24l12 92h70' : 'M70 30l32 86h70', C.G, 18) + (k ? ro(132, 26, 15, C.B) + tr('M136 50l10 58', C.B, 24) + tr('M140 60L184 78L214 58', C.B, 10) : ro(112, 28, 15, C.B) + tr('M112 52L116 108', C.B, 24) + tr('M116 60L212 60', C.B, 10)) + tr('M208 36l18 40', C.N, 8) + tr('M146 110L206 100L250 128', C.B, 15) + (k ? '' : tr('M92 70h14', C.R, 5)) + t(160, 160, k ? 'Coudes un peu pliés' : 'Bras tendus, dos décollé', { s: 15 }) + etat(k));
+const ecart = ok => fig(ok ? 'Au moins 25 cm entre le volant et ma poitrine' : 'Trop près du volant', tr('M70 26l18 90h68', C.G, 18) + ro(ok ? 104 : 136, 28, 15, C.B) + tr(ok ? 'M108 52l10 56' : 'M142 52l4 56', C.B, 24) + tr('M214 40l20 40', C.N, 8) + (ok ? '' : flotte('clig', ro(190, 62, 22, C.J))) + tr(ok ? 'M126 88h88' : 'M162 88h48', ok ? C.V : C.R, 4) + tr(ok ? 'M126 80v16M214 80v16' : 'M162 80v16M210 80v16', ok ? C.V : C.R, 4) + t(ok ? 170 : 236, ok ? 78 : 112, ok ? '25 cm' : '10 cm', { s: 16, f: ok ? C.V : C.R }) + t(160, 160, ok ? 'L’airbag a la place de se gonfler' : 'L’airbag me frappe', { s: 15 }) + etat(ok));
+const chien = ok => fig(ok ? 'Un chien dans une caisse, derrière' : 'Un chien libre dans la voiture', g(26, 30, 2.05, voit(0, 0, 1, '#c5d3e6')) + g(ok ? 62 : 150, ok ? 66 : 48, .8, pl('M0 22c0-8 6-12 14-12h22l8-12 10 6 10 2-2 8-10 3v25h-7V28H18v14h-7V28c-6 0-11 0-11-6z', '#7a5a3a')) + (ok ? tr('M56 58h64v44H56zM72 58v44M88 58v44M104 58v44', C.N, 3) : flotte('souffle', tr('M208 62h44M242 54l10 8-10 8', C.R, 5))) + etat(ok));
+const manteau = k => fig(k ? 'Un gros manteau laisse du jeu' : 'La ceinture touche le corps', ro(120, 26, 17, '#e9b48e') + (k ? pl('M78 50c20-10 64-10 84 0l14 96H64z', '#8fb0d6') : '') + pl('M96 50c14-6 34-6 48 0l6 96H90z', C.B) + tr(k ? 'M150 46L78 122M68 130h104' : 'M140 48L92 122M90 130h60', C.N, 8) + (k ? tr('M196 84h-24M182 76l-10 8 10 8', C.R, 4) + t(204, 80, 'De l’air :', { s: 15, a: 'start', f: C.R }) + t(204, 100, 'je glisse', { s: 15, a: 'start', f: C.R }) : t(186, 84, 'Bien', { s: 15, a: 'start', f: C.V }) + t(186, 104, 'plaquée', { s: 15, a: 'start', f: C.V })) + etat(!k));
+const enceinte = fig('La sangle du bas passe sous le ventre', ro(130, 24, 16, '#e9b48e') + pl('M112 46c14-6 26-4 34 4 4 10 4 16 4 20 26 4 36 40 10 54l-6 22h-44z', C.B) + tr('M144 46C126 70 116 90 112 118', C.N, 8) + tr('M108 134h56', C.V, 9) + t(188, 60, 'Entre les seins,', { s: 14, a: 'start' }) + t(188, 78, 'à côté du ventre', { s: 14, a: 'start' }) + t(188, 132, 'Sous le ventre', { s: 16, a: 'start', f: C.V }));
+const pneuUse = (k, l, d) => fig(l, pl(k === 0 ? 'M84 30h152v98H84z' : k === 1 ? 'M84 30h152v82c-10 14-24 16-36 16h-80c-12 0-26-2-36-16z' : 'M84 30h152v98c-26 0-40-14-76-14s-50 14-76 14z', C.N) + [104, 134, 164, 194].map(x => re(x + 4, k === 1 ? 108 : k === 2 ? 98 : 104, 14, k === 1 ? 20 : k === 2 ? 18 : 24, '#c9ced6')).join('') + (k === 1 ? tr('M70 122l12-10M250 122l-12-10', C.R, 6) : k === 2 ? tr('M160 142v-18M152 132l8-8 8 8', C.R, 5) : '') + re(60, 132, 200, 6, '#5b616b') + t(160, 20, l, { s: 16 }) + t(160, 162, d, { s: 14, w: 600 }), 172);
+const bosse = fig('Une bosse sur le côté du pneu : une hernie', ro(150, 84, 66, C.N) + flotte('clig', ro(206, 46, 16, C.R)) + ro(150, 84, 34, '#c9ced6') + ro(150, 84, 9, C.N) + tr('M240 28l-18 10', C.R, 5) + t(244, 26, 'Bosse', { s: 16, a: 'start', f: C.R }));
+const etiquette = k => fig('L’étiquette donne deux pressions', re(24, 12, 272, 146, '#fff', 10, `stroke="${C.N}" stroke-width="4"`) + t(160, 38, 'Pression à froid, en bars', { s: 15 }) + [['Vide', '2,2', '2,1'], ['Chargée', '2,5', '2,9']].map(([a, b, c], i) => re(34, 50 + i * 52, 252, 44, k === i ? '#fdeecb' : '#eef1f4', 8) + g(44, 56 + i * 52, .5, voit(0, 0, 1) + (i ? re(22, -10, 62, 10, C.O, 2) : '')) + t(122, 77 + i * 52, a, { s: 15, a: 'start', w: 600 }) + t(276, 79 + i * 52, `${b} / ${c}`, { s: 16, a: 'end' })).join(''));
+const flanc = fig('Le chiffre sur le pneu est un maximum', ro(110, 86, 70, C.N) + ro(110, 86, 38, '#c9ced6') + t(110, 36, 'MAX 3,5', { s: 13, f: '#fff' }) + C.croix(206, 42) + t(226, 48, 'Pas ce chiffre', { s: 14, a: 'start' }) + C.coche(206, 96) + t(226, 92, 'Celui de', { s: 14, a: 'start' }) + t(226, 110, 'l’étiquette', { s: 14, a: 'start' }));
+const galette = fig('La galette est plus étroite', SOL(140) + re(58, 44, 56, 96, C.N, 14) + t(86, 32, 'Mon pneu', { s: 14 }) + re(196, 54, 30, 86, C.N, 10) + re(202, 84, 18, 26, C.J, 3) + t(211, 32, 'La galette', { s: 14 }) + ro(276, 92, 24, '#fff', `stroke="${C.R}" stroke-width="7"`) + t(276, 99, '80', { s: 20 }));
+const deuxNeufs = fig('Les deux pneus les plus neufs à l’arrière', pl('M70 50h166c24 0 40 14 40 35s-16 35-40 35H70c-14 0-22-14-22-35s8-35 22-35z', '#c5d3e6') + pl('M196 60h20c8 0 12 12 12 25s-4 25-12 25h-20z', '#fff') + [[84, 38], [84, 118]].map(([x, y]) => re(x, y, 38, 15, C.V, 4)).join('') + [[206, 38], [206, 118]].map(([x, y]) => re(x, y, 38, 15, C.N, 4)).join('') + t(103, 28, 'Neufs', { s: 16, f: C.V }) + t(225, 28, 'Plus usés', { s: 15 }) + tr('M286 85h22M300 76l10 9-10 9', C.N, 4) + t(160, 160, 'Avant de la voiture à droite', { s: 13, w: 600 }));
+const forme = k => fig('Rond : essence. Carré : gazole. Losange : gaz', [['E10', 'Essence'], ['B7', 'Gazole'], ['LPG', 'Gaz']].map(([a, b], i) => `<g opacity="${k == null || k === i ? 1 : .3}">` + (i === 0 ? ro(58, 70, 34, '#fff', `stroke="${C.N}" stroke-width="5"`) : i === 1 ? re(126, 36, 68, 68, '#fff', 0, `stroke="${C.N}" stroke-width="5"`) : pl('M262 26l44 44-44 44-44-44z', '#fff', `stroke="${C.N}" stroke-width="5"`)) + t([58, 160, 262][i], 77, a, { s: 20 }) + t([58, 160, 262][i], 142, b, { s: 17 }) + '</g>').join(''));
+const erreur = k => fig('Le mauvais carburant dans le réservoir', re(30, 40, 84, 100, C.V, 10) + re(42, 52, 60, 30, '#fff', 4) + t(72, 74, 'SP95', { s: 16 }) + tr('M114 64c26 0 14 46 34 46s16-30 34-30', C.N, 6) + re(186, 60, 104, 72, '#fff', 12, `stroke="${C.N}" stroke-width="5"`) + re(191, 96, 94, 31, C.J, 6) + t(238, 86, 'Diesel', { s: 16 }) + (k ? re(110, 8, 180, 34, C.R, 8) + t(200, 31, 'Je ne démarre pas', { s: 16, f: '#fff' }) : C.croix(166, 34, 1.2)));
+const gelee = k => fig(k ? 'Un produit antigel : le liquide coule' : 'De l’eau : elle gèle', pl('M60 40h70l10 96H50z', '#fff', `stroke="${C.N}" stroke-width="4"`) + pl('M56 76h78l5 56H52z', k ? '#7db4ea' : '#d9ebfb') + (k ? '' : [74, 112].map(x => tr(`M${x} 88v30M${x - 13} 95l26 16M${x + 13} 95l-26 16`, C.B, 4)).join('')) + t(95, 28, k ? 'Antigel' : 'Eau du robinet', { s: 15 }) + tr('M156 104h40M184 94l12 10-12 10', C.N, 5) + (k ? tr('M226 126C230 70 250 56 286 54M226 126C224 90 226 66 214 46', '#5a9fdc', 6) + C.coche(280, 122, 1.2) : re(212, 66, 84, 60, '#d9ebfb', 6, `stroke="${C.N}" stroke-width="4"`) + t(254, 102, 'Bouché', { s: 16, f: C.R })));
+const recul = k => fig(k ? 'Garé en marche arrière, je vois en repartant' : 'Garé en marche avant, je recule sans voir', [0, 1, 2, 3].map(i => tr(`M${24 + i * 90} 14v74`, '#c9ced6', 5)).join('') + re(38, 18, 60, 64, C.G, 10) + re(222, 18, 60, 64, C.G, 10) + re(130, 18, 60, 64, C.B, 10) + re(138, k ? 58 : 28, 44, 11, '#dce8f5', 3) + (k ? pl('M160 72L70 160h180z', '#cfe9d8') : pl('M150 84L138 104h44l-12-20z', '#f7d2d4')) + g(258, 108, .8, C.debout(0, 0, 1, C.O)) + tr('M160 92v44M150 126l10 12 10-12', k ? C.V : C.R, 6) + (k ? C.coche(40, 134, 1.2) : C.croix(40, 134, 1.2)));
+const garee = desc => fig(desc ? 'En descente : marche arrière' : 'En montée : première', pl(desc ? 'M0 60L320 150V170H0z' : 'M0 150L320 60V170H0z', '#5b616b') + `<g transform="translate(${desc ? 104 : 92} ${desc ? 34 : 72}) rotate(${desc ? 15.7 : -15.7})">${voit(0, 0, 1)}</g>` + ro(desc ? 268 : 52, desc ? 46 : 46, 30, '#fff', `stroke="${C.N}" stroke-width="5"`) + t(desc ? 268 : 52, 57, desc ? 'R' : '1', { s: 30, f: C.V }));
+const neutre = k => fig('Le levier au point mort', re(36, 14, 116, 132, '#eef1f4', 14, `stroke="${C.N}" stroke-width="4"`) + tr('M62 44v72M94 44v72M126 44v72M62 80h64', C.N, 5) + [[62, 36, '1'], [62, 136, '2'], [94, 36, '3'], [94, 136, '4'], [126, 36, '5'], [126, 136, 'R']].map(([x, y, l]) => t(x, y, l, { s: 14 })).join('') + ro(k ? 94 : 62, k ? 80 : 50, 14, k ? C.V : C.R) + (k ? t(180, 72, 'Point mort :', { s: 16, a: 'start' }) + t(180, 94, 'la voiture', { s: 16, a: 'start' }) + t(180, 116, 'ne bouge pas', { s: 16, a: 'start' }) : t(180, 72, 'Première :', { s: 16, a: 'start' }) + t(180, 94, 'elle bondit', { s: 16, a: 'start', f: C.R })));
+const levier = k => fig('Le levier est sur ' + 'PRND'[k], re(96, 8, 128, 154, C.N, 16) + ['P', 'R', 'N', 'D'].map((l, i) => t(134, 42 + i * 34, l, { s: 24, f: i === k ? C.J : '#8d939c' })).join('') + re(172, 22, 14, 126, '#3a3f49', 7) + ro(179, 34 + k * 34, 15, C.J));
+const cachette = k => fig('Une camionnette me cache l’allée', [0, 1, 2, 3].map(i => tr(`M${24 + i * 90} 8v84`, '#c9ced6', 5)).join('') + re(38, 14, 60, 64, C.G, 10) + re(126, k ? 26 : 14, 68, 64, C.B, 10) + re(134, k ? 74 : 62, 52, 10, '#dce8f5', 3) + re(218, 8, 68, 108, '#fff', 6, `stroke="${C.N}" stroke-width="4"`) + t(252, 66, 'Fourgon', { s: 15, w: 600 }) + (k === 1 ? pl('M126 92L60 160H190L194 118z', '#cfe9d8', 'opacity=".8"') : '') + (k === 0 ? t(270, 146, '?', { s: 34, f: C.R }) : '') + (k === 1 ? tr('M160 98v20M152 110l8 9 8-9', C.V, 6) : '') + (k ? `<g transform="translate(${k === 2 ? 92 : 268} 142)"><g class="det-pousse">${tr('M-22 0h44', C.N, 5) + ro(-20, 0, 8, C.N) + ro(20, 0, 8, C.N) + ro(0, 0, 9, C.V)}</g></g>` : '') + (k === 2 ? tr('M60 142H22M34 132l-12 10 12 10', C.V, 5) + g(160, 124, .9, C.croix(0, 0)) : ''));
+const filtre = sale => fig(sale ? 'Un filtre à air encrassé' : 'Un filtre à air propre', re(110, 24, 100, 112, '#fff', 6, `stroke="${C.N}" stroke-width="5"`) + [0, 1, 2, 3, 4, 5].map(i => tr(`M${122 + i * 15} 34v92`, sale ? '#7a6a55' : '#c9ced6', sale ? 11 : 5)).join('') + tr('M20 80h70M78 68l14 12-14 12', C.B, 6) + (sale ? tr('M228 80h26', C.B, 3) : tr('M228 80h70M286 68l14 12-14 12', C.B, 6)) + t(56, 60, 'Air', { s: 15 }) + t(264, 60, sale ? 'Peu d’air' : 'Air', { s: 15, f: sale ? C.R : C.N }) + t(160, 160, 'Filtre', { s: 15 }));
+const bruit = fig('Le bruit gêne les habitants', SOL(136) + g(10, 88, .9, voit(0, 0, 1)) + flotte('clig', tr('M140 78c14 12 14 34 0 46M158 66c22 20 22 50 0 70', C.R, 5)) + re(212, 40, 88, 96, '#dfe5ee', 4) + [0, 1].map(i => re(224, 54 + i * 38, 22, 22, '#8fb0d6', 2) + re(266, 54 + i * 38, 22, 22, '#8fb0d6', 2)).join('') + pl('M204 42l52-30 52 30z', C.N) + t(80, 40, 'De jour comme de nuit', { s: 14, w: 600 }));
+const partage = k => fig(k ? 'Autopartage : une voiture, chacun son tour' : 'Covoiturage : un trajet, plusieurs personnes', k ? g(98, 14, .92, voit(0, 0, 1)) + ['Lundi', 'Mardi', 'Jeudi'].map((l, i) => g(60 + i * 100, 84, .82, C.debout(0, 0, 1, [C.B, C.O, C.V][i])) + t(60 + i * 100, 160, l, { s: 14 })).join('') : g(44, 28, 1.8, voit(0, 0, 1, '#c5d3e6')) + [[134, C.B], [166, C.O], [198, C.V]].map(([x, c]) => ro(x, 48, 10, c)).join('') + t(160, 154, 'Un seul trajet, ensemble', { s: 15 }));
+const file = k => fig(k ? 'Trois personnes dans une seule voiture' : 'Trois personnes, trois voitures', SOL(106) + (k ? [0] : [0, 1, 2]).map(i => g(8 + i * 104, 66, .74, voit(0, 0, 1))).join('') + (k ? [40, 52, 64] : [54, 158, 262]).map(x => ro(x, 74, 5, C.O)).join('') + t(160, 40, k ? 'Trois personnes, une voiture' : 'Trois personnes, trois voitures', { s: 16 }) + (k ? tr('M110 96h200', C.V, 6, 'stroke-dasharray="12 9"') + t(212, 86, 'Place libérée', { s: 14, f: C.V }) : ''));
+const recycle = fig('Pneus, batterie et huile se recyclent', ro(52, 62, 34, C.N) + ro(52, 62, 16, '#fff') + t(52, 120, 'Pneus', { s: 15 }) + re(124, 40, 72, 48, C.B, 5) + re(134, 32, 14, 9, C.N) + re(172, 32, 14, 9, C.N) + t(142, 70, '+', { s: 20, f: '#fff' }) + t(178, 69, '−', { s: 20, f: '#fff' }) + t(160, 120, 'Batterie', { s: 15 }) + re(242, 34, 50, 62, C.O, 6) + re(254, 24, 18, 11, C.N, 2) + t(267, 72, 'Huile', { s: 13, f: '#fff' }) + t(267, 120, 'Huile usée', { s: 15 }) + t(160, 152, 'Garage ou déchèterie', { s: 16, f: C.V }));
+const vignette = fig('La vignette porte le numéro de la plaque', ro(86, 78, 54, C.V) + ro(86, 78, 44, '#fff') + t(86, 90, '1', { s: 38, f: C.V }) + t(86, 154, 'AB-123-CD', { s: 14 }) + re(180, 60, 120, 34, '#fff', 4, `stroke="${C.N}" stroke-width="4"`) + t(240, 84, 'AB-123-CD', { s: 18 }) + t(240, 118, 'Même numéro :', { s: 14, w: 600 }) + t(240, 138, 'toujours valable', { s: 15, f: C.V }) + tr('M146 78h24', C.V, 5));
+const alerteV = fig('La voiture lit parfois mal un panneau', ro(66, 68, 44, '#fff', `stroke="${C.R}" stroke-width="13"`) + t(66, 82, '50', { s: 38 }) + t(66, 142, 'Le vrai panneau', { s: 14 }) + re(178, 26, 124, 84, C.N, 12) + ro(240, 68, 28, '#fff', `stroke="${C.R}" stroke-width="8"`) + t(240, 77, '80', { s: 24 }) + t(240, 142, 'Ce qu’elle affiche', { s: 14 }) + C.coche(118, 30) + C.croix(296, 26));
 export default {
   /* ---- Avant de partir ---- */
   installer: {
@@ -44,6 +75,15 @@ export default {
       ]),
       commandes: images('Connaître ses commandes', [
         ['Avant de démarrer', 'Feux, essuie-glaces, clignotants, désembuage : je les cherche à l’arrêt.', C.coches(['Feux', 'Essuie-glaces', 'Désembuage'])], ['En roulant, je les trouve sans regarder', 'Surtout dans une voiture de location ou d’ami.', C.coches(['Feux', 'Essuie-glaces', 'Désembuage'])]
+      ]),
+      dossier: images('Le dossier du siège', [
+        ['Trop couché', 'Mes bras sont tendus et mon dos ne touche plus. Je tourne mal le volant, et je me fatigue.', dossier(0, 'Dossier trop couché')], ['Bien droit', 'Tout mon dos est contre le dossier. Mes coudes restent un peu pliés.', dossier(1, 'Dossier bien réglé')], ['Le test du poignet', 'Épaules contre le siège, je tends le bras : mon **poignet** arrive en haut du volant.', dossier(1, 'Dossier bien réglé')]
+      ]),
+      airbag: images('Trop près du volant', [
+        ['Je suis collé au volant', 'L’airbag sort en un clin d’œil, à près de 300 km/h.', ecart(0)], ['Il me frappe avant d’être gonflé', 'Au lieu de me retenir, il me blesse au visage et aux bras.', ecart(0)], ['25 centimètres au moins', 'Entre ma poitrine et le milieu du volant. Une feuille de papier dans la longueur fait 30 centimètres : pratique pour vérifier.', ecart(1)]
+      ]),
+      nouvelle: images('Une voiture que je ne connais pas', [
+        ['Je règle d’abord ma place', 'Siège, volant, appuie-tête, rétroviseurs. Celui d’avant n’avait pas ma taille.', C.frise([['Siège'], ['Volant'], ['Rétros'], ['Ceinture']], 2)], ['Je cherche les commandes', 'Feux, essuie-glaces, désembuage, frein à main. À l’arrêt, pas en roulant.', C.coches(['Feux', 'Essuie-glaces', 'Frein à main'])], ['Et le carburant', 'Lequel, et de quel côté est la trappe. Une petite flèche à côté de la jauge me le dit souvent.', forme()]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Je règle de bas en haut : les pieds, les mains, la tête, les yeux.'], source: source('articles R412-1 et R412-6', 'guide')
@@ -56,6 +96,28 @@ export default {
       ]),
       verifier: images('Avant de démarrer', [
         ['Tout le monde est attaché', 'Je demande à voix haute.', C.coches(['Ceintures', 'Portes fermées', 'Rien sous les pédales'])], ['Les portes sont fermées', 'Le voyant est éteint.', C.coches(['Ceintures', 'Portes fermées', 'Rien sous les pédales'])], ['Rien ne roule par terre', 'Une bouteille sous la pédale de frein m’empêche de freiner.', C.coches(['Ceintures', 'Portes fermées', 'Rien sous les pédales'])]
+      ]),
+      complet: film('Le tour complet avant un long trajet', { ...ville, pk: 1, sansmoi: 1, v: [['voiture', 'bleu', 0, 14]], o: [['pieton', 'orange', 6.5, -9, 90]] }, [
+        ['Avant de partir, je fais le tour', 'Deux minutes à pied suffisent. Je pars d’une portière et j’y reviens.', { p: [-3.4, 4.6, -6.4], v: [4.6, .5, -13.6], f: 48 }, { o0: [[6.5, -17.4], [2.4, -17.6], [2.4, -13]] }, { ms: { o0: 5200 } }],
+        ['Les pneus', 'Pas de bosse, pas de coupure, pas de pneu à plat. Pour un long trajet, je contrôle la pression à froid.', 'd', undefined, { img: CONTROLE(0) }],
+        ['Les vitres et les feux', 'Propres et entiers. J’allume les feux et je regarde qu’aucun ne manque.', 'd', undefined, { img: CONTROLE(2) }],
+        ['Le sol sous la voiture', 'Une tache fraîche peut annoncer une fuite : huile, liquide de frein ou de refroidissement.', 'd', undefined, { img: CONTROLE(3) }],
+        ['Et personne derrière', 'Un enfant accroupi ne se voit pas dans le rétroviseur.', { p: [-3.4, 4.6, -6.4], v: [4.6, .5, -13.6], f: 48 }, { o0: [[2.4, -9.6], [5.2, -9.4]] }, { ...dit({ 0: 'va:Je peux partir' }), ms: { o0: 3600 } }]
+      ]),
+      flaque: images('Une flaque huileuse sous la voiture', [
+        ['Une tache grasse et foncée', 'La voiture est restée garée, et quelque chose a coulé.', flaque(C.N, 'Une tache grasse', 'Huile, liquide de frein ou autre')], ['Aucun voyant rouge ?', 'Ça ne prouve rien. Certains voyants s’allument quand il est déjà trop tard.', 'v:huile'], ['Je ne pars pas comme ça', 'Je fais chercher la fuite. Si c’est le liquide de frein, je peux me retrouver **sans freins**.', C.croixTexte(['Rajouter de l’huile et partir', 'Attendre un voyant'])]
+      ]),
+      eau: images('De l’eau claire sous la voiture', [
+        ['Il fait chaud, la clim a tourné', 'En arrivant, de l’eau goutte sous l’avant.', flaque('#7db4ea', 'De l’eau claire', 'Sans odeur, sans couleur')], ['C’est normal', 'La climatisation sèche l’air. L’eau retirée s’écoule dehors, comme sur une bouteille froide en été.', flaque('#7db4ea', 'De l’eau claire', 'Sans odeur, sans couleur')], ['Ce qui n’est pas normal', 'Un liquide gras, coloré ou qui sent fort. Je touche avec un papier pour vérifier.', C.duo(ro(81, 74, 26, '#7db4ea'), ro(239, 74, 26, C.N), 'Clair : normal', 'Gras : fuite', 0, 0, 1, -1)]
+      ]),
+      boue: images('Des feux et des plaques pleins de boue', [
+        ['Je les vois à peine', 'La boue avale une bonne partie de la lumière. Derrière, on me voit au dernier moment.', feuSale(1)], ['Un chiffon humide suffit', 'Tous les feux, devant **et** derrière.', feuSale(0)], ['La plaque aussi', 'Illisible, elle peut me coûter une amende, même si c’est juste de la boue.', feuSale(0)]
+      ]),
+      tapis: images('Le tapis sous les pédales', [
+        ['Il a glissé', 'Le tapis remonte et se coince sous la pédale de frein, ou contre l’accélérateur.', tapis(0)], ['En roulant, je ne peux rien faire', 'Me pencher pour le tirer, c’est ne plus regarder la route.', tapis(0)], ['À l’arrêt, je le fixe', 'Avec ses attaches. S’il n’en a pas, je l’enlève. Un seul tapis, jamais deux.', tapis(1)]
+      ]),
+      vitre: images('Un pare-brise gras à l’intérieur', [
+        ['De jour, je ne remarque rien', 'Un film gras se dépose sur le verre, côté habitacle.', C.essuie(0)], ['La nuit, tout brille', 'Les phares d’en face s’étalent sur la saleté. Je suis ébloui bien plus longtemps.', C.essuie(1)], ['Et la buée arrive plus vite', 'L’humidité s’accroche au gras. Je nettoie aussi l’**intérieur**.', C.air]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Dehors je fais le tour, dedans je fais le tour.'], source: source('article R412-6', 'guide')
@@ -81,6 +143,21 @@ export default {
       ]),
       demitour: film('Faire demi-tour', { r: 'r', env: 'ville', face: 0, dev: 0, axe: 'c' }, [
         ['Il y a une ligne continue', 'Je n’ai pas le droit de la franchir : pas de demi-tour ici.', 'd', 10, stop('Pas ici')], ['Je cherche un endroit sûr', 'Un giratoire, un parking, une rue calme où l’on me voit de loin.', 'd', 40], ['Jamais ici non plus', 'Sur autoroute et dans un tunnel.', 'd', undefined, { img: 'p:B2c' }]
+      ]),
+      cachee: images('Reculer sans rien voir', [
+        ['Une camionnette me bouche la vue', 'Je dois reculer pour sortir de ma place, et je ne vois pas l’allée.', cachette(0)], ['Je recule très, très lentement', 'Quelques centimètres, puis je m’arrête. Les autres ont le temps de me voir.', cachette(1)], ['Il passe d’abord', 'Piétons, vélos, voitures : tout le monde passe avant moi. Je ne klaxonne pas pour forcer.', cachette(2)], ['Quelqu’un me guide', 'Si je ne vois vraiment rien, un passager descend et me fait signe, là où je peux le voir.', C.coches(['Au pas', 'Vitre ouverte', 'Guidé si besoin'])]
+      ]),
+      arriere: images('Se garer en marche arrière', [
+        ['J’entre en avant', 'C’est facile maintenant. Mais pour repartir, je recule vers l’allée où passent des gens.', recul(0)], ['J’entre en reculant', 'Je recule vers une place **vide**. Personne n’y marche.', recul(1)], ['Je repars en voyant tout', 'De face, et plus vite si je dois partir en urgence. En sortant, je laisse quand même passer les autres.', recul(1)]
+      ]),
+      embrayage: images('Démarrer une voiture à boîte manuelle', [
+        ['Une vitesse est restée enclenchée', 'Si je mets le contact comme ça, la voiture **bondit** d’un coup.', neutre(0)], ['J’appuie sur l’embrayage', 'La pédale de gauche, à fond. Le moteur n’entraîne plus les roues.', C.frise([['Embrayage'], ['Point mort'], ['Contact']], 0)], ['Je vérifie le point mort', 'Le levier bouge librement de gauche à droite. Puis je démarre, sans accélérer.', neutre(1)]
+      ]),
+      automatique: images('Démarrer une boîte automatique', [
+        ['Le levier est sur P', 'P comme « parking » : les roues sont bloquées.', levier(0)], ['Pied droit sur le frein', 'Sans le frein, la voiture refuse de démarrer. C’est une sécurité.', C.frise([['P'], ['Frein'], ['Démarrer'], ['D']], 1)], ['Pourquoi ?', 'Dès que je passe sur D, elle avance toute seule. Mon pied est déjà au bon endroit.', levier(3)]
+      ]),
+      troisfois: film('Le demi-tour en trois fois', { ...ville, axe: 'c' }, [
+        ['Je choisis mon endroit', 'Loin d’un virage, d’une côte et d’une ligne continue. On doit me voir de loin.', 'd', 6], ['1. À gauche, en avant', 'Clignotant, coup d’œil partout, puis je braque à fond vers la gauche.', 'd', [[1.6, 10], [.4, 13], [-1.9, 14.2]], tr1], ['2. À droite, en arrière', 'Je recule en braquant de l’autre côté, au pas.', 'd', [[-.2, 13], [1.9, 10.6]], { recule: ['moi'], ...tr1 }], ['3. Je repars', 'Dans l’autre sens. Pendant tout ce temps, je n’ai **jamais** la priorité.', 'd', [[.4, 9.6], [-1.4, 7], [-1.75, 0], [-1.75, -10]], tr1]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Celui qui manœuvre attend.'], source: source('articles R412-10, R415-9 et R417-7')
@@ -99,6 +176,12 @@ export default {
       ]),
       enfant: film('Faire descendre un enfant', { ...ville, pk: 1, sansmoi: 1, v: [['voiture', 'bleu', 0, 8, { portD: 1 }], ['voiture', 'rouge', 1, -30]], o: [['pieton', 'orange', 6.9, -7, 60, { enfant: 1, arret: 1 }], ['pieton', 'violet', 7.6, -8.4, 100, { arret: 1 }]] }, [
         ['Côté route, des voitures passent', 'Un enfant saute de la voiture sans regarder.', { p: [-4, 4.4, 2], v: [4, .4, -8], f: 46 }, { 1: [[1.75, 30]] }], ['Je le fais sortir côté trottoir', 'J’ouvre moi-même, de l’extérieur.', { p: [-4, 4.4, 2], v: [4, .4, -8], f: 46 }, undefined, dit({ o0: 'va:Trottoir' })], ['La sécurité enfants', 'Un petit cran dans la porte arrière : elle ne s’ouvre plus de l’intérieur.', { p: [-4, 4.4, 2], v: [4, .4, -8], f: 46 }]
+      ]),
+      pente: images('Garé dans une descente ou une montée', [
+        ['Le frein à main peut lâcher', 'La voiture se met à rouler toute seule. J’ajoute une deuxième sécurité : une vitesse.', garee(1)], ['En descente : marche arrière', 'Elle veut partir en avant, le moteur la retient dans l’autre sens.', garee(1)], ['En montée : première', 'Elle veut partir en arrière. C’est l’inverse. Et je tourne les roues vers le trottoir en descente.', garee(0)]
+      ]),
+      signal: images('La voiture sonne quand j’ouvre', [
+        ['Elle me dit que j’oublie quelque chose', 'Je ne sors pas tout de suite.', 'v:position'], ['Les feux sont restés allumés', 'Demain matin, la batterie serait vide.', 'v:batterie'], ['Le frein à main n’est pas serré', 'Ou la clé est encore là. La voiture pourrait rouler toute seule.', 'v:frein']
       ])
     },
     astuce: ['Pour m’en souvenir', 'Personne dedans, rien dedans.'], source: source('articles R412-6, R417-7 et R417-8')
@@ -125,7 +208,10 @@ export default {
       airbag: voyant('airbag', 'Airbag', 'Un défaut du système. En cas de choc, il pourrait ne pas s’ouvrir.', 'Je fais contrôler rapidement. La ceinture, elle, me protège toujours.'),
       esp: voyant('esp', 'ESP', 'Il clignote : la voiture glissait, et le système vient de la rattraper.', 'Je ralentis tout de suite. J’allais trop vite pour cette route.', ['S’il reste allumé sans clignoter', 'Le système est coupé ou en panne.']),
       clignotant: voyant('clignotant', 'Clignotant trop rapide', 'Il bat deux fois plus vite que d’habitude.', 'Une ampoule est grillée. Je fais le tour pour trouver laquelle et je la change.'),
-      carburant: voyant('carburant', 'Carburant', 'Il me reste en général de quoi faire 50 kilomètres environ. Cela dépend de la voiture.', 'Je fais le plein à la prochaine station. Sur autoroute, tomber en panne sèche met tout le monde en danger.')
+      carburant: voyant('carburant', 'Carburant', 'Il me reste en général de quoi faire 50 kilomètres environ. Cela dépend de la voiture.', 'Je fais le plein à la prochaine station. Sur autoroute, tomber en panne sèche met tout le monde en danger.'),
+      contact: images('Tout s’allume quand je mets le contact', [
+        ['Une guirlande de voyants', 'Huile, batterie, ABS, airbag : ils s’allument tous ensemble.', 'v:abs'], ['La voiture se contrôle', 'Elle vérifie ses systèmes, et que chaque ampoule marche.', C.frise([['Contact', 'tout s’allume'], ['Moteur', 'tout s’éteint'], ['Je pars']], 0)], ['Après quelques secondes, plus rien', 'Si l’un d’eux reste allumé, ou s’allume en roulant, là je m’en occupe.', C.frise([['Contact', 'tout s’allume'], ['Moteur', 'tout s’éteint'], ['Je pars']], 1)]
+      ])
     },
     astuce: ['Pour m’en souvenir', 'Les couleurs du feu tricolore : rouge je m’arrête, orange je me méfie, vert tout va bien.'], source: ['Notice du constructeur', 'Sécurité routière, guide du bon conducteur', 'https://www.securite-routiere.gouv.fr/sites/default/files/2026-07/nv_guide_bon_conducteur-exe_bd.pdf']
   },
@@ -141,6 +227,27 @@ export default {
       ]),
       sous: images('Un pneu pas assez gonflé', [
         ['Il s’écrase', 'Ses bords frottent et chauffent. Il peut **éclater**.', pression('1,6 bar', 0, 'Pneu sous-gonflé')], ['Il freine moins bien sous la pluie', 'Et il flotte plus vite sur l’eau.', pression('1,6 bar', 0, 'Pneu sous-gonflé')], ['Il consomme plus', '0,5 bar en moins, c’est environ 2,4 % de carburant en plus.', barres([['Bien gonflé', 100, C.V], ['0,5 bar en moins', 102.4, C.R]])]
+      ]),
+      bosse: images('Une bosse sur le côté', [
+        ['Une boule sur le flanc', 'Souvent après un trottoir ou un nid-de-poule pris trop vite.', bosse], ['L’intérieur est cassé', 'On appelle cela une hernie. Seule une fine couche de gomme retient l’air.', bosse], ['Je le remplace tout de suite', 'Il peut éclater à tout moment. Je ne le regonfle pas et je n’attends pas le contrôle technique.', C.croixTexte(['Rouler doucement avec', 'Le dégonfler un peu'])]
+      ]),
+      etiquette: images('Où trouver la bonne pression', [
+        ['Une étiquette sur la voiture', 'Dans la portière du conducteur ou derrière la trappe à carburant. Sinon, dans la notice.', etiquette()], ['Un chiffre pour l’avant, un pour l’arrière', 'Exemple : 2,2 devant et 2,1 derrière.', etiquette(0)], ['Pas celui du pneu', 'Le nombre écrit sur le flanc est un **maximum** à ne pas dépasser.', flanc]
+      ]),
+      charge: images('Je pars en vacances, voiture pleine', [
+        ['Les bagages écrasent les pneus', 'Mal gonflés, ils chauffent sur l’autoroute et peuvent éclater.', pression('Trop bas', 0, 'Un pneu écrasé par la charge')], ['Il y a une deuxième ligne', 'L’étiquette donne la pression pour la voiture **chargée**. Elle est plus haute, surtout à l’arrière.', etiquette(1)], ['Au retour, je redescends', 'À froid, quand la voiture est vide de nouveau.', etiquette(0)]
+      ]),
+      bords: images('Lire l’usure de mon pneu', [
+        ['Bien gonflé : usure régulière', 'Toute la largeur touche la route.', pneuUse(0, 'Bonne pression', 'Tout le pneu travaille')], ['Usé sur les deux bords', 'Pas assez d’air : il s’appuie sur ses côtés.', pneuUse(1, 'Pas assez gonflé', 'Les bords s’usent')], ['Usé au milieu', 'Trop d’air : seul le centre touche la route.', pneuUse(2, 'Trop gonflé', 'Le milieu s’use')]
+      ]),
+      galette: images('Rouler avec une galette', [
+        ['Elle est plus fine', 'Une roue de secours qui prend peu de place. Elle accroche beaucoup moins.', galette], ['80 km/h au maximum', 'C’est écrit dessus. Je freine et je tourne en douceur.', galette], ['Juste jusqu’au garage', 'Ce n’est pas un pneu pour finir les vacances.', C.coches(['80 au plus', 'Droit au garage'])]
+      ]),
+      eclate: film('Un pneu éclate en roulant', { ...camp, v: [['voiture', 'rouge', 1, -40]] }, [
+        ['Un bruit fort, la voiture tire', 'Elle part d’un côté. Mon réflexe serait de freiner fort. **Surtout pas.**', 'c', { moi: [[1.75, 10], [2.1, 16]], 0: [[1.75, -28]] }, dit({ moi: 'stop:Elle tire' })], ['Je tiens le volant à deux mains', 'Je garde la voiture droite. Je ne touche pas au frein.', 'c', { moi: [[1.5, 24], [1.75, 32]], 0: [[1.75, -10]] }], ['Je lève le pied', 'Elle ralentit toute seule. Freiner fort la ferait tourner sur elle-même.', 'c', { moi: [[1.75, 50]], 0: [[1.75, 16]] }, va('Je laisse ralentir')], ['Puis je me range', 'Dès qu’elle est stable et lente : clignotant, hors de la route, feux de détresse.', 'd', { moi: [[2.8, 58], [4.9, 66], [5, 69]], 0: [[1.75, 90]] }, tr1]
+      ]),
+      deux: images('Je ne change que deux pneus', [
+        ['Les plus neufs à l’arrière', 'Même si la voiture est tirée par l’avant.', deuxNeufs], ['Si l’avant glisse', 'La voiture va tout droit. Je lève le pied, et elle accroche de nouveau.', deuxNeufs], ['Si l’arrière glisse', 'Elle tourne sur elle-même. C’est presque impossible à rattraper : voilà pourquoi je protège l’arrière.', deuxNeufs]
       ])
     },
     astuce: ['Pour m’en souvenir', '1,6 mm, 1 fois par mois, à froid.'], sanction: 'Pneu usé : 135 € et immobilisation possible.', source: source('article R314-1', 'equipement')
@@ -171,6 +278,18 @@ export default {
       ]),
       vidange: images('L’huile usée', [
         ['Je fais ma vidange', 'Il me reste un bidon d’huile noire.', poubelle], ['En déchèterie ou au garage', 'Un litre d’huile suffit à polluer une très grande surface d’eau. Dans l’égout ou la terre, c’est interdit.', poubelle]
+      ]),
+      trop: images('Trop d’huile', [
+        ['La trace dépasse le maximum', 'On se dit que trop vaut mieux que pas assez. C’est faux.', jauge(30, 0, 'L’huile dépasse le maximum')], ['Le moteur s’abîme', 'L’huile en trop mousse et passe où elle ne devrait pas. Elle peut casser des joints.', jauge(30, 0, 'L’huile dépasse le maximum')], ['Je fais retirer le surplus', 'Au garage. Le bon niveau est entre les deux repères.', jauge(74, 1, 'L’huile est entre les deux repères')]
+      ]),
+      laveglace: images('Le lave-glace en hiver', [
+        ['Je remplis avec de l’eau', 'Il gèle. L’eau se bloque dans le réservoir et les tuyaux.', gelee(0)], ['Ou elle gèle sur le pare-brise', 'Je lave en roulant, et je ne vois plus rien d’un seul coup.', C.givre(1)], ['Un produit antigel', 'La température minimale est écrite sur le bidon.', gelee(1)]
+      ]),
+      carburants: images('Lire l’étiquette de la pompe', [
+        ['Rond, avec un E : essence', 'E5, E10, E85.', forme(0)], ['Carré, avec un B : gazole', 'B7, B10. C’est le « diesel ».', forme(1)], ['Losange : gaz', 'Le même dessin est collé près de ma trappe. Je compare, et je ne me trompe pas.', forme()]
+      ]),
+      erreur: images('J’ai mis le mauvais carburant', [
+        ['De l’essence dans une diesel', 'Je m’en rends compte à la pompe.', erreur(0)], ['Je ne démarre pas', 'Je ne mets même pas le contact. S’il est mis, je coupe tout.', erreur(1)], ['On vide le réservoir', 'Un dépanneur s’en occupe. Si je démarre, l’essence abîme la pompe et les injecteurs : la réparation coûte bien plus cher.', C.croixTexte(['Rajouter du gazole', 'Rentrer doucement'])]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Froid et plat pour tout regarder.'], source: ['Notice du constructeur', 'Sécurité routière, guide du bon conducteur', 'https://www.securite-routiere.gouv.fr/sites/default/files/2026-07/nv_guide_bon_conducteur-exe_bd.pdf']
@@ -193,6 +312,18 @@ export default {
       ]),
       airbag: images('Et l’airbag ?', [
         ['Il complète la ceinture', 'Il sort à environ 300 km/h. Sans ceinture, je le prends en plein visage.', 'v:airbag'], ['25 centimètres au moins', 'Entre ma poitrine et le volant. Pas de pieds sur le tableau de bord.', 'f:siege']
+      ]),
+      manteau: images('Le gros manteau', [
+        ['La ceinture serre le manteau, pas moi', 'Il reste plusieurs centimètres d’air entre elle et mon corps.', manteau(1)], ['Dans un choc, je pars en avant', 'Le tissu s’écrase, et je peux glisser sous la sangle.', manteau(1)], ['Je l’enlève avant', 'Pareil pour un enfant dans son siège : je l’attache, puis je pose le manteau par-dessus.', manteau(0)]
+      ]),
+      enceinte: images('Enceinte, je m’attache aussi', [
+        ['Oui, toujours', 'Jusqu’au dernier jour. Sans ceinture, le ventre frapperait le volant.', enceinte], ['La sangle basse **sous** le ventre', 'Bien à plat sur les hanches. La haute passe entre les seins et contourne le ventre.', enceinte], ['Une seule exception', 'Un certificat du médecin. La grossesse seule ne dispense de rien.', C.coches(['Ceinture attachée', 'Siège un peu reculé'])]
+      ]),
+      car: images('Dans un autocar', [
+        ['Il y a une ceinture à mon siège', 'Alors je dois l’attacher. En ville comme sur autoroute.', 'f:ceinture'], ['Un car peut se renverser', 'Sans ceinture, les passagers sont projetés les uns sur les autres.', choc()], ['C’est moi qui paie', '135 € pour le passager adulte non attaché, pas pour le chauffeur.', C.carte('Passager non attaché', ['135 €', 'payés par lui'], C.R)]
+      ]),
+      chien: images('Mon chien en voiture', [
+        ['Libre, il peut venir vers moi', 'Il saute sur mes genoux, ou se glisse sous les pédales.', chien(0)], ['Au premier freinage, il s’envole', 'Même un petit chien frappe très fort à 50 km/h.', chien(0)], ['Attaché, en caisse ou derrière une grille', 'S’il me gêne pour conduire, je peux avoir une amende.', chien(1)]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Clic, je tire, je roule.'], sanction: 'Conducteur sans ceinture : 135 € et 3 points.', source: source('articles R412-1 et R412-2', 'ceinture')
@@ -208,6 +339,9 @@ export default {
       ]),
       bebe: images('Le siège bébé', [
         ['Dos à la route', 'Dans un choc, tout son dos est retenu. Sa tête est lourde et son cou fragile.', 'f:bebe'], ['Jusqu’à 15 mois au moins', 'C’est la norme i-Size (R129). Plus longtemps, c’est encore mieux.', 'f:bebe'], ['À l’avant : j’éteins l’airbag', 'S’il sort, il frappe le dos du siège avec une force **mortelle**.', 'v:airbag']
+      ]),
+      accident: images('Après un accident, le siège', [
+        ['Il a l’air intact', 'Pas une trace, pas une fissure visible.', 'f:enfant'], ['À l’intérieur, il est peut-être cassé', 'La mousse et la coque se déforment pour absorber le choc. Elles ne servent qu’une fois.', C.croixTexte(['Le garder', 'Le revendre', 'Le prêter'])], ['Je le remplace', 'Je le signale à mon assureur : beaucoup de contrats le remboursent.', C.coches(['Un siège neuf', 'À sa taille', 'Bien fixé'])]
       ])
     },
     astuce: ['Pour m’en souvenir', '10 ans, 1 mètre 50, à l’arrière.'], source: source('articles R412-2 et R412-3', 'ceinture')
@@ -260,6 +394,15 @@ export default {
       ]),
       angle: film('Le détecteur d’angle mort', { ...A, el: 1, v: [['moto', 'noir', 2, -12]] }, [
         ['Une lumière dans mon rétroviseur', 'Quelqu’un est à côté de moi.', 'c', { moi: [[1.75, 14]], 0: [[-1.75, 12.6]] }, dit({ 0: 'Moto' })], ['J’attends', 'Je ne change pas de voie tant qu’elle est allumée.', 'c', { moi: [[1.75, 30]], 0: [[-1.75, 46]] }, stop('J’attends')], ['Éteinte, je tourne quand même la tête', 'Le capteur peut rater un vélo ou une moto rapide.', 'c', { moi: [[.8, 42], [-1.75, 56]], 0: [[-1.75, 90]] }, tr1]
+      ]),
+      alerte: images('L’alerte de vitesse', [
+        ['Elle sonne quand je dépasse', 'Une caméra lit les panneaux, ou le GPS connaît la limite.', 'f:regul'], ['Elle peut se tromper', 'Un panneau sale, des travaux, une carte pas à jour.', alerteV], ['Je crois le panneau, pas l’écran', 'Elle ne m’empêche pas d’aller trop vite. Et c’est moi qui reçois l’amende.', alerteV]
+      ]),
+      seule: images('Quand la voiture conduit seule', [
+        ['Sur certaines routes seulement', 'Et sous certaines conditions, écrites dans la notice.', C.coches(['Route prévue pour', 'Vitesse limitée', 'Beau temps'])], ['Elle me rend la main', 'Quand elle ne sait plus faire, elle me demande de reprendre. J’ai quelques secondes.', C.frise([['Elle conduit'], ['Elle m’alerte'], ['Je reprends']], 1)], ['Je reste donc prêt', 'Assis à ma place, attaché, réveillé.', C.croixTexte(['Dormir', 'Passer à l’arrière'])]
+      ]),
+      regulPluie: film('Le régulateur sous la pluie', { ...A, w: 'pluie' }, [
+        ['Il pleut fort, il est réglé à 110', 'Il ne voit pas l’eau sur la route. Il veut juste garder 110.', 'p', 10], ['Une flaque : les roues glissent', 'La voiture ralentit, alors il **accélère**. C’est le pire moment.', 'c', 30, { sol: [[-1.75, 3.5, 24, 34, B, 'Flaque']], ...stop('Il accélère') }], ['Je le coupe avant', 'Dès qu’il pleut, je gère moi-même. Le pied prêt à lever.', 'c', 58, va('Je lève le pied')]
       ])
     },
     astuce: ['Pour m’en souvenir', 'L’aide aide. Le conducteur conduit.'], source: source('sécurité routière et règlement (UE) 2019/2144 sur la sécurité des véhicules', 'guide')
@@ -291,6 +434,15 @@ export default {
       ]),
       court: images('Les petits trajets', [
         ['Moteur froid, moteur gourmand', 'Sur les premiers kilomètres, une voiture consomme et pollue beaucoup plus.', barres([['1er kilomètre, moteur froid', 145, C.R], ['Moteur chaud', 100, C.V]])], ['Un trajet en ville sur deux fait moins de 3 kilomètres', 'À pied ou à vélo, c’est souvent aussi rapide, et je ne cherche pas de place.', C.coches(['À pied', 'À vélo', 'En bus'])]
+      ]),
+      froid: images('Partir un matin d’hiver', [
+        ['Faire chauffer à l’arrêt ?', 'Cinq minutes au ralenti : il chauffe mal, consomme et pollue pour rien. C’est aussi interdit.', C.croixTexte(['Attendre 5 minutes', 'Accélérer fort'])], ['Je dégivre, puis je pars', 'Le moteur chauffe beaucoup mieux en roulant.', C.givre(0)], ['Doucement les premiers kilomètres', 'Sans monter haut dans les tours : l’huile est encore épaisse.', C.frise([['Je dégivre'], ['Je démarre'], ['Je roule', 'doucement']], 2)]
+      ]),
+      autonomie: images('Aller plus loin en électrique', [
+        ['La vitesse vide la batterie', 'Sur autoroute, l’air freine énormément. Un peu moins vite, et je vais bien plus loin.', { nom: 'Autonomie selon la vitesse', svg: svg(320, 170, [['130 km/h', .58, C.R], ['110 km/h', .8, C.V]].map(([l, k, c], i) => t(16, 34 + i * 70, l, { s: 16, a: 'start' }) + re(16, 44 + i * 70, 288, 24, '#eef1f4', 6) + `<g class="det-pousse">${re(16, 44 + i * 70, 288 * k, 24, c, 6)}</g>`).join('')) }], ['Je garde la récupération', 'Quand je ralentis, la batterie se remplit un peu. Je ne la coupe pas.', prise], ['Je prépare mes arrêts', 'Je sais où je recharge. Et je compte large en hiver : le froid et le chauffage réduisent l’autonomie.', C.coches(['Bornes repérées', 'Marge en hiver'])]
+      ]),
+      filtre: images('Un entretien en retard', [
+        ['Un filtre à air propre', 'Le moteur a besoin d’air pour bien brûler le carburant.', filtre(0)], ['Encrassé, il étouffe', 'Il consomme plus et pollue plus.', filtre(1)], ['Je suis le carnet d’entretien', 'J’évite des pannes, et une contre-visite au contrôle technique pour la pollution.', 'f:ct']
       ])
     },
     astuce: ['Pour m’en souvenir', 'Je conduis comme si je n’avais plus de freins : j’anticipe.'], source: ['ADEME, conseils d’éco-conduite', 'Sécurité routière, guide du bon conducteur', 'https://www.securite-routiere.gouv.fr/sites/default/files/2026-07/nv_guide_bon_conducteur-exe_bd.pdf']
@@ -313,6 +465,21 @@ export default {
       ]),
       silence: film('Une voiture sans bruit', { ...ville, zb: 26, o: [['pieton', 'orange', 4.6, -27.5, 90, { tel: 1 }]] }, [
         ['Je roule en électrique, à 20', 'On ne m’entend presque pas.', 'p', 8], ['Il ne m’a pas entendu', 'Beaucoup de gens traversent à l’oreille. Une personne aveugle ne fait que ça.', 'c', { moi: [[1.75, 18]], o0: [[-4.6, -27.5]] }, dit({ moi: 'stop:Je m’arrête', o0: 'va:1' })], ['Je redouble d’attention', 'Les modèles récents émettent un petit son à basse vitesse. Ça ne suffit pas toujours.', 'c']
+      ]),
+      bruit: images('Un pot d’échappement bruyant', [
+        ['Je le modifie pour qu’on m’entende', 'C’est interdit, à toute heure et partout.', bruit], ['Toute la rue le subit', 'Le bruit empêche de dormir et abîme la santé.', bruit], ['Ce que je risque', 'Une amende, et mon véhicule peut être immobilisé jusqu’à la réparation.', C.croixTexte(['Pot modifié', 'Silencieux enlevé'])]
+      ]),
+      autopartage: images('Covoiturage ou autopartage ?', [
+        ['Covoiturage : un même trajet', 'Plusieurs personnes vont au même endroit, dans la voiture de l’une d’elles.', partage(0)], ['Autopartage : une même voiture', 'Chacun la loue à son tour, une heure ou une journée. Un peu comme un vélo en libre-service.', partage(1)]
+      ]),
+      seul: images('Une personne par voiture', [
+        ['Le matin, presque tout le monde est seul', 'Trois personnes prennent la place de trois voitures.', file(0)], ['Ensemble, la route se vide', 'Moins de bouchons, et la pollution se partage aussi.', file(1)], ['Un trajet sur deux, c’est déjà bien', 'Avec un collègue, un voisin, ou en transport en commun.', C.coches(['Moins de bouchons', 'Moins de pollution', 'Frais partagés'])]
+      ]),
+      recycler: images('Que deviennent mes vieux pneus ?', [
+        ['Le garage les reprend', 'Quand j’en achète des neufs, il garde les anciens, sans supplément.', recycle], ['Jamais à la poubelle, jamais au feu', 'Un pneu qui brûle dégage une fumée toxique.', C.croixTexte(['Poubelle', 'Jardin', 'Nature'])], ['Batterie et huile aussi', 'Au garage ou en déchèterie.', recycle]
+      ]),
+      occasion: images('J’achète une voiture qui a déjà sa vignette', [
+        ['Elle est liée à la plaque', 'Pas au propriétaire. Le numéro est écrit dessus.', vignette], ['La plaque n’a pas changé : je la garde', 'Elle est valable toute la vie de la voiture.', vignette], ['Si la plaque change', 'Voiture ancienne ou étrangère qui reçoit un nouveau numéro : je commande une nouvelle vignette, sur le site officiel.', C.coches(['Même plaque : je garde', 'Nouvelle plaque : je commande'])]
       ])
     },
     astuce: ['Pour m’en souvenir', 'Petit chiffre, petit nuage.'], source: source('articles L318-1, R318-2 et R411-19', 'critair')
