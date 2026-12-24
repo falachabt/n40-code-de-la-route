@@ -1,0 +1,24 @@
+// Le relief : une côte sur la route de campagne K, montée à 11 %, plateau, descente. Partout ailleurs le sol est plat.
+const X0 = 200, L = 92, C = 18, PLAT = 8, P = .11, Z0 = -8, ZI = 17, ZE = 40;
+const rampe = t => t <= 0 ? 0 : t < C ? t * t / (2 * C) : t < L - C ? t - C / 2 : t < L ? L - C - (L - t) ** 2 / (2 * C) : L - C;
+const X1 = X0 + L + PLAT, X2 = X1 + L; export const COTE = { x0: X0, haut: X0 + L, bas: X1, x1: X2, pente: P };
+export function hauteur(x, z) { if (x <= X0 || x >= X2) return 0; const a = Math.abs(z - Z0); if (a >= ZE) return 0; let k = 1; if (a > ZI) { const t = (ZE - a) / (ZE - ZI); k = t * t * (3 - 2 * t); } return P * (x < X1 ? rampe(x - X0) : rampe(X2 - x)) * k; }
+/* pente dans la direction a (cap) : positive si ça monte devant */
+export function pente(x, z, a, d = 1.3) { if (x < X0 - 3 || x > X2 + 3) return 0; const s = Math.sin(a) * d, c = Math.cos(a) * d; return (hauteur(x - s, z - c) - hauteur(x + s, z + c)) / (2 * d); }
+export const devers = (x, z, a, d = .8) => { if (x < X0 - 3 || x > X2 + 3) return 0; const s = Math.sin(a) * d, c = Math.cos(a) * d; return (hauteur(x + c, z - s) - hauteur(x - c, z + s)) / (2 * d); };
+const f = v => Number(v).toFixed(4);
+export const RELIEF = `
+float rp(float t){return t<=0.?0.:t<${f(C)}?t*t/${f(2 * C)}:t<${f(L - C)}?t-${f(C / 2)}:t<${f(L)}?${f(L - C)}-(${f(L)}-t)*(${f(L)}-t)/${f(2 * C)}:${f(L - C)};}
+float rel(vec2 p){ if(p.x<=${f(X0)}||p.x>=${f(X2)}) return 0.; float a=abs(p.y-(${f(Z0)})); if(a>=${f(ZE)}) return 0.; float t=clamp((${f(ZE)}-a)/${f(ZE - ZI)},0.,1.); return ${f(P)}*(p.x<${f(X1)}?rp(p.x-${f(X0)}):rp(${f(X2)}-p.x))*t*t*(3.-2.*t); }
+vec3 reln(vec2 p){ if(p.x<=${f(X0 - 1)}||p.x>=${f(X2 + 1)}) return vec3(0.,1.,0.); return normalize(vec3(rel(p-vec2(1.,0.))-rel(p+vec2(1.,0.)),2.,rel(p-vec2(0.,1.))-rel(p+vec2(0.,1.)))); }
+`;
+/* découpe les grands triangles du sol qui touchent la côte, pour qu'ils en suivent la forme (même coupe des deux côtés d'une arête : pas de fente) */
+export function decouper(pos, ks, idx, max = 7) {
+  const P = Array.from(pos), K = Array.from(ks), I = [], M = new Map(); const touche = (a, b, c) => { const X = [P[a * 3], P[b * 3], P[c * 3]], Z = [P[a * 3 + 2], P[b * 3 + 2], P[c * 3 + 2]]; return Math.max(...X) > X0 && Math.min(...X) < X2 && Math.max(...Z) > Z0 - ZE && Math.min(...Z) < Z0 + ZE; };
+  const dansA = (a, b) => { const x0 = Math.min(P[a * 3], P[b * 3]), x1 = Math.max(P[a * 3], P[b * 3]), z0 = Math.min(P[a * 3 + 2], P[b * 3 + 2]), z1 = Math.max(P[a * 3 + 2], P[b * 3 + 2]); return x1 > X0 && x0 < X2 && z1 > Z0 - ZE && z0 < Z0 + ZE; };
+  const long = (a, b) => dansA(a, b) ? Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2]) : 0;
+  const mil = (a, b) => { const k = a < b ? a * 4e6 + b : b * 4e6 + a; let m = M.get(k); if (m === undefined) { m = P.length / 3; P.push((P[a * 3] + P[b * 3]) / 2, (P[a * 3 + 1] + P[b * 3 + 1]) / 2, (P[a * 3 + 2] + P[b * 3 + 2]) / 2); K.push(K[a]); M.set(k, m); } return m; };
+  const F = []; for (let i = 0; i < idx.length; i += 3) F.push([idx[i], idx[i + 1], idx[i + 2]]);
+  while (F.length) { const [a, b, c] = F.pop(); if (!touche(a, b, c)) { I.push(a, b, c); continue; } const l = [long(a, b), long(b, c), long(c, a)], m = Math.max(...l); if (m <= max) { I.push(a, b, c); continue; } if (l[0] === m) { const q = mil(a, b); F.push([a, q, c], [q, b, c]); } else if (l[1] === m) { const q = mil(b, c); F.push([a, b, q], [a, q, c]); } else { const q = mil(c, a); F.push([a, b, q], [q, b, c]); } }
+  return { p: new Float32Array(P), k: new Uint8Array(K), i: new Uint32Array(I) };
+}

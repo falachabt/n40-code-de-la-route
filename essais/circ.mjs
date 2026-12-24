@@ -1,7 +1,7 @@
 // Simulation accélérée de la circulation, sans image : chocs, blocages, vitesses.
 import fs from 'fs'; import { Reseau, ecart } from '../site/src/reseau.js'; import { Trafic } from '../site/src/trafic.js'; import { choc, boiteV } from '../site/src/voiture.js';
 const T = { citadine: [4.0, 1.75], berline: [4.5, 1.8], suv: [4.34, 1.85], fourgon: [4.97, 1.98], bus: [11.3, 2.5], camion: [8.4, 2.5], moto: [2.04, .7], semi: [16.5, 2.55], velo: [1.8, .55] };
-const g = () => ({ visible: false, position: { set() { } }, rotation: {} }); const F = { Vehicule: { creer: async (n) => ({ genre: n, L: T[n][0], l: T[n][1], g: g(), niveau() { }, rouler() { } }) }, Passant: { creer: async () => ({ g: g(), pose() { } }) } };
+const g = () => ({ visible: false, position: { set() { } }, rotation: { set() { } } }); const F = { Vehicule: { creer: async (n) => ({ genre: n, L: T[n][0], l: T[n][1], g: g(), niveau() { }, rouler() { } }) }, Passant: { creer: async () => ({ g: g(), pose() { } }) } };
 const plan = JSON.parse(fs.readFileSync('/root/jeu/site/public/monde/plan.json')), R = new Reseau(plan), t = await Trafic.creer({ add() { } }, R, 1, F);
 const ici = JSON.parse(process.argv[2] ?? '[0,0]'), min = +(process.argv[3] ?? 10), moi = { x: ici[0], z: ici[1] + 0, a: 0, v: 0, av: 0, L: 0.1, l: 0.1, seg: null }; let dt = 1 / 30, vus = new Map(), pieds = 0, bl = new Map(), dist = 0, tv = 0, blm = 0; const cap = new Map();
 for (let i = 0; i < min * 60 / dt; i++) { t.maj(dt, moi, moi); const A = [...t.ia, ...t.ar].filter(o => !o.libre); dist += A.reduce((s, o) => s + o.vit * dt, 0); tv += A.length * dt;

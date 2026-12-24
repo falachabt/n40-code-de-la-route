@@ -30,6 +30,9 @@ export const FAUTES = {
   accident: { pts: 0, am: 135, t: 'Accident', r: 'Vitesse, écart, regard : on doit toujours pouvoir s’arrêter dans l’espace qu’on voit.', l: 'proteger-et-alerter' },
   blesse: { pts: 6, am: 135, t: 'Piéton renversé', r: 'En ville, un piéton peut surgir : on ralentit et on regarde les trottoirs.', l: 'les-pietons' },
   velo: { pts: 0, am: 135, t: 'Cycliste heurté', r: 'Pour dépasser un vélo : 1 m d’écart en ville, 1,50 m hors agglomération.', l: 'velos-et-trottinettes' },
+  abar: { pts: 0, am: 135, t: 'Antibrouillard arrière sous la pluie', r: 'Il éblouit ceux qui suivent : brouillard et neige seulement.', l: 'pluie-brouillard-neige-vent', avis: 1 },
+  essuie: { pts: 0, am: 0, t: 'Tu ne vois plus rien', r: 'Sous la pluie ou la neige, mets les essuie-glaces.', l: 'pluie-brouillard-neige-vent', avis: 1 },
+  ceinture: { pts: 3, am: 135, t: 'Ceinture oubliée', r: 'On l’attache avant de démarrer, même pour 100 mètres.', l: 'attacher-tout-le-monde' },
   alcool: { pts: 6, am: 135, t: 'Alcool au volant', r: 'Si on a bu, on ne conduit pas : taxi, conducteur sobre, ou on dort sur place.', l: "alcool-zero-calcul" }
 };
 const PV = [[5, 0, 'moins de 5'], [20, 1], [30, 2], [40, 3], [50, 4], [1e9, 6]];
@@ -52,7 +55,7 @@ export class Regles {
     if (o.seg?.voie) { const v = o.seg, gir = R.noeuds[v.vers].reg === 'gir', m = cg === 'G' ? 'G' : cg === 'D' ? 'D' : 'T'; const pl = this.route?.find(l => l.lien && l.entree === v); o.lien = v.suite.find(l => l.mv === m) ?? (pl || v.suite.find(l => l.mv !== 'U')) ?? v.suite[0]; } else if (o.seg?.lien) o.lien = o.seg;
     return o;
   }
-  maj(dt, V, cg, feux) {
+  maj(dt, V, cg, feux, X = {}) {
     this.t += dt; const o = this.ou(V, cg), av = Math.abs(V.v), k = av * 3.6, R = this.res, T = this.tr; if (cg === 'G') this.vuG = this.t; if (cg === 'D') this.vuD = this.t;
     if (o.zone !== this.zoneA) { this.zoneA = o.zone; this.grace = 2.5; } if (o.lim !== this.limA) { if (o.lim && this.limA && o.lim < this.limA) this.grace = 2.6; this.limA = o.lim; } this.grace -= dt;
     // --- vitesse
@@ -78,7 +81,8 @@ export class Regles {
     // --- distances
     if (k > (o.zone === 'ville' ? 36 : 45) && o.zone !== 'hors') { const q = this.devant(V, 60, 1.5), tps = q ? q.g / Math.max(av, 1) : 9; this.tps = q ? tps : null; if (this.tenir('dist', tps < (o.zone === 'ville' ? .75 : 1.0) && q.v < av + 1.5, dt, 2.6)) this.faute('dist'); } else { this.tm.dist = 0; this.tps = null; }
     // --- feux
-    const nuit = this.heure === 'nuit', gris = this.meteo !== 'sec' || this.heure === 'soir'; if (nuit) { if (this.tenir('feux', !feux && av > 2.5, dt, 7)) this.faute('feux'); } else if (gris && this.tenir('feuxJ', !feux && av > 2.5, dt, 6)) this.faute('feuxJ'); if (feux === 'route' && this.tenir('route', [...T.ia, ...T.ar].some(q => { if (q.libre || q.opp && o.zone === 'ar') return false; const dx = q.x - V.x, dz = q.z - V.z, d = Math.hypot(dx, dz); return d < 90 && d > 5 && (-Math.sin(V.a) * dx - Math.cos(V.a) * dz) / d > .96 && Math.cos(q.a - V.a) < -.7; }), dt, 1.6)) this.faute('route');
+    const nuit = this.heure === 'nuit', gris = this.meteo !== 'sec' || this.heure === 'soir'; if (nuit) { if (this.tenir('feux', (!feux || feux === 'p') && av > 2.5, dt, 7)) this.faute('feux', feux === 'p' ? { t: 'Feux de position seulement', r: 'Ils servent à être vu à l’arrêt. Pour rouler la nuit, il faut les feux de croisement.' } : {}); } else if (gris && this.tenir('feuxJ', (!feux || feux === 'p') && av > 2.5, dt, 6)) this.faute('feuxJ'); if (feux === 'route' && this.tenir('route', [...T.ia, ...T.ar].some(q => { if (q.libre || q.opp && o.zone === 'ar') return false; const dx = q.x - V.x, dz = q.z - V.z, d = Math.hypot(dx, dz); return d < 90 && d > 5 && (-Math.sin(V.a) * dx - Math.cos(V.a) * dz) / d > .96 && Math.cos(q.a - V.a) < -.7; }), dt, 1.6)) this.faute('route');
+    if (this.tenir('abar', X.abar && (this.meteo === 'pluie' || this.meteo === 'sec') && av > 2, dt, 5)) this.faute('abar'); if (this.tenir('essuie', X.gene > .6 && av > 3, dt, 5)) this.faute('essuie'); if (this.tenir('ceinture', X.ceinture === false && av > 3, dt, 2)) this.faute('ceinture');
     return o;
   }
   devant(V, max, larg) { let b = null; const s = Math.sin(V.a), c = Math.cos(V.a); for (const L of [this.tr.ia, this.tr.ar]) for (const q of L) { if (q.libre) continue; const dx = q.x - V.x, dz = q.z - V.z, al = -s * dx - c * dz, la = c * dx - s * dz - al * al * Math.tan(V.br || 0) / 5.04 * -1; if (al < 1 || al > max + 12 || Math.abs(la) > larg || Math.cos(q.a - V.a) < .6) continue; const g = al - (V.L + q.L) / 2; if (g < max && (!b || g < b.g)) b = { q, g, v: q.vit }; } return b; }
