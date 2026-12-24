@@ -3,8 +3,8 @@
 import * as E from './etat.js';
 export const ANCIENNE = 'https://n40-code.vercel.app', WWW = 'https://www.n40code.fr', NOUVELLE = 'https://n40code.fr';
 const MARQUE = '#n40=', MAX = 2e6;
-// Le serveur n'accepte que n40code.fr : à toute autre adresse du site, la connexion et les défis à deux échoueraient.
-export const ailleurs = () => typeof location !== 'undefined' && (location.origin === WWW || /\.vercel\.app$/.test(location.hostname));
+// Le serveur accepte n40code.fr et l'ancienne adresse Vercel (utile si n40code.fr ne s'ouvre pas sur un réseau) : seul www renvoie vers l'adresse principale.
+export const ailleurs = () => typeof location !== 'undefined' && location.origin === WWW;
 
 const passer = async (octets, flux) => new Uint8Array(await new Response(new Blob([octets]).stream().pipeThrough(flux)).arrayBuffer());
 async function plier(o) { const u = await passer(new TextEncoder().encode(JSON.stringify(o)), new CompressionStream('deflate-raw')); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
