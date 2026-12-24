@@ -22,7 +22,7 @@ export default function Progres() {
     <div className="chiffres">
       <div><b>{X.vues < 40 ? '?' : `${X.score} / 40`}</b><span>{X.vues < 40 ? `Réponds à ${40 - X.vues} questions de plus pour voir ton score estimé` : 'score estimé d’après tes réponses'}</span></div>
       <div><b>{km(etat)} km</b><span>sur {KM_TOTAL}</span></div><div><b>{suite}</b><span>{suite > 1 ? 'jours' : 'jour'} de suite</span></div><div><b>{tot}</b><span>{tot > 1 ? 'réponses données' : 'réponse donnée'}</span></div>
-      {roule > 0 && <div><b>{PRETES.filter(s => reussie(etat, s.id)).length} / {PRETES.length}</b><span>situations réussies au volant</span></div>}
+      {roule > 0 && PRETES.length > 0 && <div><b>{PRETES.filter(s => reussie(etat, s.id)).length} / {PRETES.length}</b><span>situations réussies au volant</span></div>}
       {reste != null && reste >= 0 && <div><b>J-{reste}</b><span>avant ton examen</span></div>}
     </div>
     <div className="deux"><section><h2>Questions réussies par thème</h2><Barres T={T} /></section>

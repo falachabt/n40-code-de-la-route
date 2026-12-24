@@ -1,5 +1,5 @@
 // Pose le jeu de conduite dans le site : son code (src/conduite/jeu), ses fichiers (public/conduite/<empreinte>) et le programme (src/conduite/programme.json).
-// Usage : node scripts/conduite.mjs /chemin/vers/n40-jeu/depot [/chemin/vers/n40-conduite/programme.json]
+// Usage : node scripts/conduite.mjs /chemin/vers/n40-jeu/depot [/chemin/vers/n40-conduite]     (programme.json et lecons.json ; sans le second, le programme déjà posé reste)
 // Le dossier public porte l'empreinte de son contenu : le navigateur le garde un an, et une nouvelle version change d'adresse.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ if (!JEU || !existsSync(join(JEU, 'src/jeu.js'))) stop('Indique le dossier du je
 
 // Le programme : on refuse ce qui casserait une page, on ne corrige rien en silence.
 {
-  const P = JSON.parse(readFileSync(PROG ?? join(SRC, 'programme.json'), 'utf8')), L = new Set(LECONS.map(l => l.id)), vus = new Set(), non = [], ID = /^[a-z0-9][a-z0-9.-]{0,39}$/;
+  const lu = n => JSON.parse(readFileSync(join(PROG ?? SRC, n), 'utf8')), P = lu('programme.json'), R = lu('lecons.json').lecons, L = new Set(LECONS.map(l => l.id)), vus = new Set(), non = [], ID = /^[a-z0-9][a-z0-9.-]{0,39}$/;
   for (const m of P.modules) {
     if (!ID.test(m.id) || !m.titre || !m.resume || !m.situations?.length) non.push(`module ${m.id} : id, titre, resume ou situations`);
     for (const s of m.situations ?? []) {
@@ -22,10 +22,12 @@ if (!JEU || !existsSync(join(JEU, 'src/jeu.js'))) stop('Indique le dossier du je
       for (const l of s.lecons ?? []) if (!L.has(l)) non.push(`${s.id} : leçon inconnue ${l}`);
     }
   }
-  if (non.length) stop('Programme refusé :\n' + non.join('\n')); writeFileSync(join(SRC, 'programme.json'), JSON.stringify(P, null, 1) + '\n');
+  // Pour chaque leçon, les situations qui la pratiquent, la plus utile d'abord. Celles qui attendent le jeu (« plusTard ») ne sont pas dans le programme.
+  const E = {}; for (const [l, x] of Object.entries(R)) { if (!L.has(l)) non.push(`lecons.json : leçon inconnue ${l}`); if (!x.conduite) continue; const S = [...new Set([x.premiere, ...x.situations])].filter(id => vus.has(id)); if (S.length) E[l] = S; }
+  if (non.length) stop('Programme refusé :\n' + non.join('\n')); if (PROG) for (const n of ['programme.json', 'lecons.json']) cpSync(join(PROG, n), join(SRC, n));
   // Les pages n'ont besoin que de quelques champs ; le reste, pour le jeu, n'est chargé qu'au volant.
-  writeFileSync(join(SRC, 'index.json'), JSON.stringify(P.modules.map(m => ({ id: m.id, titre: m.titre, resume: m.resume, situations: m.situations.map(({ id, titre, but, minutes, facons, lecons = [], pret }) => ({ id, titre, but, minutes, facons, lecons, pret: !!pret })) })), null, 1) + '\n');
-  console.log(`Programme : ${P.modules.length} modules, ${vus.size} situations.`);
+  writeFileSync(join(SRC, 'index.json'), JSON.stringify({ modules: P.modules.map(m => ({ id: m.id, titre: m.titre, resume: m.resume, situations: m.situations.map(({ id, titre, but, minutes, facons, lecons = [], pret }) => ({ id, titre, but, minutes, facons, lecons, pret: !!pret })) })), lecons: E }) + '\n');
+  console.log(`Programme : ${P.modules.length} modules, ${vus.size} situations, ${P.modules.flatMap(m => m.situations).filter(s => s.pret).length} jouables, ${Object.keys(E).length} leçons reliées.`);
 }
 
 // Le code : tel quel, sauf three.js, que le site a déjà.

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import * as E from '../lib/etat.js';
 import { useEtat } from '../lib/usage.js';
 import { pl, typo } from '../lib/textes.js';
-import { FACONS, MODULES, PRETES, essai, etatDe, lienModule, lienVolant, module, reussie, suivante, trouver } from '../lib/conduite.js';
+import { FACONS, MODULES_BIENTOT, MODULES_PRETS, PRETES, essai, etatDe, lienModule, lienVolant, module, reussie, suivante, trouver } from '../lib/conduite.js';
 import { SLUG_LECON } from '../lib/adresses.js';
 import { LECONS } from '../moteur/data/cours.js';
 import Ico from './Ico.jsx';
@@ -22,20 +22,23 @@ export function ARelire({ ids }) {
 }
 export default function Conduire() {
   const { pret, etat } = useEtat(), f = etat.reg.facon ?? 'code', s = suivante(etat, f), fait = PRETES.filter(x => reussie(etat, x.id)).length, p = pret ? etat.conduite.p : null;
-  return <div className="page"><Titre intro="Des situations courtes, au volant. À la manette, au clavier ou avec les doigts. Chaque faute retire les points du vrai barème, et te renvoie à la bonne leçon." extra={<span className="compte selon-etat">{fait} / {PRETES.length}</span>}>Conduire</Titre>
+  return <div className="page"><Titre intro="Des situations courtes, au volant. À la manette, au clavier ou avec les doigts. Chaque faute retire les points du vrai barème, et te renvoie à la bonne leçon." extra={PRETES.length > 0 && <span className="compte selon-etat">{fait} / {PRETES.length}</span>}>Conduire</Titre>
     {s ? <div className="direction vedette selon-etat"><div><h2>{typo(s.titre)}</h2><p>{typo(s.but)}</p><p className="petit">{module(s.module).titre}{p && `. Permis : ${pl(p.pts, 'point')}`}</p></div><Link className="pan" href={lienVolant(s, f, '/conduire')}>{essai(etat, s.id) ? 'Réessayer' : 'Rouler'}</Link></div>
-      : <div className="direction vedette"><div><h2>Conduite libre</h2><p>Tu as tout réussi. Choisis le lieu, le temps et l’heure.</p></div><Link className="pan" href={lienVolant(null, null, '/conduire')}>Rouler</Link></div>}
-    <Facon />
-    <Liste titre="Modules" className="large2">{MODULES.map(m => { const L = m.situations.filter(x => x.pret), n = L.filter(x => reussie(etat, x.id)).length; return <Rangee key={m.id} href={lienModule(m.id)} titre={typo(m.titre)} note={m.resume} valeur={L.length ? `${n} / ${L.length}` : 'Bientôt'} ton={L.length && n === L.length ? 'bon' : ''} />; })}</Liste>
+      : <div className="direction vedette"><div><h2>Conduite libre</h2><p>{PRETES.length ? 'Tu as tout réussi. ' : ''}Choisis le lieu, le temps et l’heure.</p></div><Link className="pan" href={lienVolant(null, null, '/conduire')}>Rouler</Link></div>}
+    {PRETES.length > 0 && <Facon />}
+    {MODULES_PRETS.length > 0 && <Liste titre="Modules" className="large2">{MODULES_PRETS.map(m => { const L = m.situations.filter(x => x.pret), n = L.filter(x => reussie(etat, x.id)).length; return <Rangee key={m.id} href={lienModule(m.id)} titre={typo(m.titre)} note={m.resume} valeur={`${n} / ${L.length}`} ton={n === L.length ? 'bon' : ''} />; })}</Liste>}
     <ARelire ids={PRETES.map(x => x.id)} />
-    <Liste titre="Autrement"><Rangee href={lienVolant(null, null, '/conduire')} ico="volant" titre="Conduite libre" note="Le lieu, le temps et l’heure que tu veux" /></Liste></div>;
+    {s && <Liste titre="Autrement"><Rangee href={lienVolant(null, null, '/conduire')} ico="volant" titre="Conduite libre" note="Le lieu, le temps et l’heure que tu veux" /></Liste>}
+    {MODULES_BIENTOT.length > 0 && <Liste titre="Bientôt" className="large2 serree">{MODULES_BIENTOT.map(m => <Rangee key={m.id} href={lienModule(m.id)} titre={typo(m.titre)} valeur={pl(m.situations.length, 'situation')} />)}</Liste>}</div>;
 }
 export function ModuleConduite({ id }) {
-  const { pret, etat } = useEtat(), m = module(id), f = etat.reg.facon ?? 'code', lecons = [...new Set(m.situations.flatMap(s => s.lecons))].map(l => LECONS.find(x => x.id === l));
-  const ligne = s => <><span className="corps"><span className="mots"><b>{typo(s.titre)}</b><small>{typo(s.but)}</small></span><span className={'valeur' + (pret && reussie(etat, s.id) ? ' bon' : '')}>{!s.pret ? 'Bientôt' : (pret && etatDe(essai(etat, s.id))) || (s.facons.includes(f) ? `${s.minutes} min` : FACONS[s.facons[0]][0])}</span></span></>;
+  const { pret, etat } = useEtat(), m = module(id), f = etat.reg.facon ?? 'code', pretes = m.situations.filter(s => s.pret), bientot = m.situations.filter(s => !s.pret);
+  // Les leçons les plus citées du module : une liste de quinze n'aiderait personne à choisir.
+  const cite = {}; for (const s of m.situations) s.lecons.forEach((l, i) => { cite[l] = (cite[l] ?? 0) + (i ? 1 : 2); }); const lecons = Object.entries(cite).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([l]) => LECONS.find(x => x.id === l));
+  const ligne = s => <><span className="corps"><span className="mots"><b>{typo(s.titre)}</b><small>{typo(s.but)}</small></span><span className={'valeur' + (pret && reussie(etat, s.id) ? ' bon' : '')}>{(pret && etatDe(essai(etat, s.id))) || (s.facons.includes(f) ? `${s.minutes} min` : FACONS[s.facons[0]][0])}</span></span></>;
   return <div className="page"><p className="fil-retour"><Link href="/conduire">Conduire</Link></p><Titre intro={typo(m.resume)}>{typo(m.titre)}</Titre>
-    <Facon />
-    <Liste titre="Situations" className="large2">{m.situations.map(s => <li key={s.id}>{s.pret ? <Link className="rangee" href={lienVolant(s, f, lienModule(id))}>{ligne(s)}<Ico n="chevron" className="chev" /></Link> : <span className="rangee bientot">{ligne(s)}</span>}</li>)}</Liste>
-    <ARelire ids={m.situations.map(s => s.id)} />
-    {lecons.length > 0 && <Liste titre="Les leçons qui vont avec">{lecons.map(l => <Rangee key={l.id} href={'/cours/' + SLUG_LECON[l.id]} ico="cours" titre={typo(l.titre)} valeur={pret && etat.lecons[l.id] ? 'Validée' : null} ton="bon" />)}</Liste>}</div>;
+    {pretes.length > 0 && <><Facon /><Liste titre="Situations" className="large2">{pretes.map(s => <li key={s.id}><Link className="rangee" href={lienVolant(s, f, lienModule(id))}>{ligne(s)}<Ico n="chevron" className="chev" /></Link></li>)}</Liste></>}
+    <ARelire ids={pretes.map(s => s.id)} />
+    {lecons.length > 0 && <Liste titre="Les leçons qui vont avec">{lecons.map(l => <Rangee key={l.id} href={'/cours/' + SLUG_LECON[l.id]} ico="cours" titre={typo(l.titre)} valeur={pret && etat.lecons[l.id] ? 'Validée' : null} ton="bon" />)}</Liste>}
+    {bientot.length > 0 && <section className="groupe"><h2>Bientôt</h2><ul className="bientot">{bientot.map(s => <li key={s.id}>{typo(s.titre)}</li>)}</ul></section>}</div>;
 }

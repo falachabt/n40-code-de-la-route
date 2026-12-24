@@ -234,7 +234,7 @@ summary > span:first-child { flex: 1; min-width: 0; } .pts { flex: none; display
 .plan { display: block; width: 100%; height: 100%; background: #dfeadd; } .attente3d.plein { display: block; padding: 0; }
 
 /* ---- Conduire ---- */
-.facon { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; } .facon legend { padding: 0; margin-bottom: 8px; font-weight: 700; } .facon .petit { margin-top: 8px; } .facon + .groupe { margin-top: 22px; } .bientot, .bientot small { color: var(--doux); } .vedette .petit { opacity: .9; } .carte.fin .pan + .pan { margin-top: 0; }
+.facon { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; } .facon legend { padding: 0; margin-bottom: 8px; font-weight: 700; } .facon .petit { margin-top: 8px; } .facon + .groupe, .vedette + .groupe { margin-top: 22px; } .bientot { display: grid; gap: 2px 56px; color: var(--doux); line-height: 1.35; } .bientot li { padding: 6px 2px; } @media (min-width: 900px) { .bientot { grid-template-columns: repeat(2, minmax(0, 1fr)); } } .serree .rangee { min-height: 48px; padding-block: 6px; } .vedette .petit { opacity: .9; } .carte.fin .pan + .pan { margin-top: 0; }
 .volant { position: fixed; inset: 0; z-index: 40; background: #fff; overflow: hidden; } .volant > .charge { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0; } .volant-jeu { position: absolute; inset: 0; } .volant-panne { display: grid; gap: 14px; align-content: center; justify-items: start; min-height: 100%; max-width: 480px; margin: 0 auto; padding: 24px; }
 
 /* ---- Ordinateur : les groupes côte à côte ---- */
