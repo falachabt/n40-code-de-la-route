@@ -70,3 +70,14 @@ Fichiers changés : `data/scenes.js`, `data/q1.js` (image de deux questions), `d
 
 ## 24 décembre, 6 h : le compteur donnait la réponse
 `rue`, `camp` et `auto` n'affichent plus 50, 80 et 130 km/h : ces images illustrent les questions qui demandent justement ces limites. `rue60`, `rue54` et `autoVide` gardent leur vitesse, l'énoncé la donne ou ne la demande pas. Seul `data/scenes.js` change.
+
+## Lot du 24 décembre, fin de matinée : questions plus dures et 15 examens
+- `data/q1.js`, `q2.js`, `q3.js` : 194 questions corrigées, 168 nouvelles (654 écrites, 919 en tout). Aucun identifiant perdu.
+- **Énoncé changé, identifiant gardé** : 6e champ `"#ancien"`. Il vaut la partie après le point de l'identifiant. L'ancienne image (sans #) marche toujours.
+- **Deux affirmations** : réponses écrites `"Je peux dépasser : oui"`, `"Je peux dépasser : non"`. Toujours 4, et `ordreReponses` garde leur ordre.
+- `data/ressemble.js` (nouveau) : panneaux qui se ressemblent, proposés comme fausses réponses, et noms trop vrais pour l'être.
+- `data/examens.js` (nouveau) : 15 listes fixes de 40, sans question en commun, et `HORS_EXAMEN`. Fabriqué par `node outils/examens.mjs`, contrôlé avec `--controle`. À relancer si la banque change : les notes de difficulté sont dans `outils/niveaux.json`.
+- `js/banque.js` : `NB_EXAMENS`, nouvelle `REPARTITION` (L 9, U 6). Au-delà de `NB_EXAMENS`, `examen(n)` tire un examen surprise.
+- `js/figures.js` : `stup` et `arret` masquent les mots qui donnaient la réponse. `js/scene.js` : traits d'autoroute de 39 m, vides de 13 m.
+- `data/cours.js` : 8 cartes de plus (P1, P2, M2, C4, S2). `data/defis.js` : nouvelles tailles. `js/defis.js` : questions éclair jusqu'à 140 caractères.
+- Contrôles : `verif.mjs`, `haltes.mjs`, `defis.mjs`, `examens.mjs --controle`, `modes.mjs` (chaque mode pioche dans toute la banque).

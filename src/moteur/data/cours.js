@@ -99,6 +99,8 @@ export const ETAPES = [
   ['Distance d’arrêt','Réaction + freinage. 50 km/h : **28 m**. 80 : **57 m**. 130 : **129 m**, sur route sèche.','f:arret130'],
   ['Deux fois plus vite, quatre fois plus long','La distance de freinage augmente avec le **carré** de la vitesse.','f:arret80'],
   ['Balayer','Loin devant, côtés, rétroviseurs, compteur, et on recommence. Plus je vais vite, plus mon champ de vision se rétrécit.','s:auto'],
+  ['Deviner la suite','Autour de chacun, il y a une **zone d’incertitude** : là où il peut être dans quelques secondes. Roue braquée, moteur qui tourne, piéton distrait : elle grandit.','s:rueTel'],
+  ['Le soleil bas','Il m’éblouit : pare-soleil, pare-brise propre, je ralentis. Il est **dans mon dos** : ceux d’en face me voient mal.','s:camp'],
   ['L’angle mort','Ce que mes rétroviseurs ne montrent pas. Je **tourne la tête** avant chaque changement de voie.','s:angleMoto']],
   retenir:['50 km/h : 28 m pour s’arrêter.','Vitesse × 2, freinage × 4.','Rétroviseur puis épaule.'] }]},
 { id:'R', ville:'Besançon', km:240, titre:'La route', lecons:[
@@ -212,6 +214,7 @@ export const ETAPES = [
 { id:'P', ville:'Avignon', km:750, titre:'Prendre et quitter son véhicule', lecons:[
  { id:'P1', titre:'S’installer', cartes:[
   ['Un tour de voiture','Obstacle, enfant, pneu, feux, vitres propres et **sans givre**.','s:rueRecul'],
+  ['Avant un long trajet','Pneus gonflés pour la charge, feux et plaques **propres**, bagages calés. Une **tache au sol** ? Je cherche la fuite avant de partir.','s:coffre'],
   ['Le siège d’abord','Jambe gauche **légèrement fléchie**, embrayage au fond. Dossier droit, mains à 9 h 15.','f:siege'],
   ['L’appuie-tête','Son haut arrive **au niveau du haut de ma tête**.','f:appui'],
   ['Les rétroviseurs ensuite','Intérieur : toute la lunette arrière. Extérieurs : un peu de ma voiture, l’horizon au milieu.','s:campRetroColle'],
@@ -222,7 +225,8 @@ export const ETAPES = [
   ['Reculer','Lentement, en regardant tout autour. La caméra aide, elle ne remplace pas mes yeux.','s:rueRecul'],
   ['Le créneau','Clignotant avant de m’arrêter à hauteur de la voiture de devant, puis je recule doucement.','s:rueCreneau'],
   ['Descendre','Portière ouverte de la **main opposée**. Les enfants descendent côté trottoir.','s:ruePortiere'],
-  ['Laisser la voiture','Moteur coupé, frein serré, clé retirée. **Jamais** un enfant ou un animal à l’intérieur.','s:rueStat']],
+  ['Laisser la voiture','Moteur coupé, frein serré, clé retirée. **Jamais** un enfant ou un animal à l’intérieur.','s:rueStat'],
+  ['En pente, avec un animal','En descente, j’enclenche la **marche arrière** ; en montée, la première. Mon chien voyage attaché, en caisse ou derrière une grille.','s:statCote']],
   retenir:['En manœuvre, je ne suis jamais prioritaire.','Main opposée pour la portière.','Personne ne reste dans la voiture.'] }]},
 { id:'M', ville:'Montpellier', km:850, titre:'La mécanique et les équipements', lecons:[
  { id:'M1', titre:'Comprendre les voyants', cartes:[
@@ -236,8 +240,11 @@ export const ETAPES = [
  { id:'M2', titre:'Pneus, freins, niveaux', cartes:[
   ['1,6 mm','C’est la profondeur minimale. Le **témoin d’usure** au fond des rainures me la montre.','f:pneu'],
   ['La pression','Tous les **mois** et avant un long trajet, **à froid**. Un pneu sous-gonflé chauffe et peut éclater.','f:pneu'],
+  ['Lire l’usure','Usé sur les deux bords : **pas assez** gonflé. Usé au milieu : **trop** gonflé. Une bosse sur le côté : je le remplace tout de suite.','f:pneu'],
+  ['Où trouver la bonne pression ?','Sur l’étiquette de la **portière** ou de la trappe à carburant, et dans la notice. Il y a une valeur voiture vide et une valeur **voiture chargée**.','f:pneu'],
   ['Les niveaux','Moteur **froid**, sol plat. Huile, refroidissement, freins, lave-glace.','f:capot'],
   ['Les signes d’alerte','Elle tire d’un côté, elle vibre, elle grince : je fais contrôler.','f:ct'],
+  ['Le bon carburant','**Rond E** : essence. **Carré B** : gazole. Je me suis trompé ? Je **ne démarre pas** et je fais vider le réservoir.','v:carburant'],
   ['Hybride ou électrique','Câbles **orange** : haute tension. Je n’y touche pas.','f:capot']],
   retenir:['1,6 mm au minimum.','Pression à froid, chaque mois.','Niveaux moteur froid.'] },
  { id:'M3', titre:'Éclairage et commandes', cartes:[
@@ -260,7 +267,8 @@ export const ETAPES = [
   ['ESP','Il rattrape un début de dérapage. Il ne rend pas la voiture magique.','v:esp'],
   ['Limiteur ou régulateur ?','**Limiteur** : je ne dépasse pas la vitesse choisie. **Régulateur** : la voiture la maintient seule.','f:regul'],
   ['Freinage d’urgence, alerte de ligne, angle mort','Ils aident. Pluie, boue ou ligne effacée peuvent les tromper.','s:campSerre'],
-  ['Je reste responsable','Mains sur le volant, yeux sur la route, quelle que soit l’aide.','s:auto']],
+  ['Je reste responsable','Mains sur le volant, yeux sur la route, quelle que soit l’aide.','s:auto'],
+  ['Alerte de vitesse, conduite automatisée','L’alerte peut **mal lire** un panneau. Une voiture qui conduit seule, sur certaines routes, peut me demander de **reprendre le volant**.','f:regul']],
   retenir:['ABS : j’appuie fort et je dirige.','Régulateur : pas sous la pluie.','L’aide n’a pas le permis, moi oui.'] }]},
 { id:'E', ville:'Bordeaux', km:1330, titre:'Les notions diverses et l’environnement', lecons:[
  { id:'E1', titre:'Conduire en souplesse', cartes:[

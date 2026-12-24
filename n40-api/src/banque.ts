@@ -6,14 +6,14 @@ const BANQUE = brut as unknown as QBanque[];
 /** Question figée dans un défi : réponses déjà mélangées, `ok` en positions affichées. Ne sort jamais telle quelle. */
 export interface QDefi { id: string; q: string; a: string[]; ok: number[]; x: string; v: unknown; ref: string; le: string }
 
-const REPARTITION: Record<string, number> = { L: 10, C: 5, R: 5, U: 5, D: 3, A: 2, P: 3, M: 3, S: 2, E: 2 };   // la même que l'examen blanc du site
+const REPARTITION: Record<string, number> = { L: 9, C: 5, R: 5, U: 6, D: 3, A: 2, P: 3, M: 3, S: 2, E: 2 };   // la même que l'examen blanc du site
 export const THEMES = ['mixte', ...Object.keys(REPARTITION)];
 const PANNEAU_RARE = /^P(M|B9[ce]|B4[1-4]|CE)/;
 const groupe = (t: string, g: string) => BANQUE.filter(q => q.t === t && q.g === g && !(g === 'pan' && PANNEAU_RARE.test(q.id)));
 
 // Même règle d'affichage que le site : mélangé, sauf nombres et oui/non, et « aucun » en dernier.
 function ordre(a: string[]) {
-  const I = a.map((_, i) => i); if (a.some(r => /^(Oui|Non)\b/.test(r)) || a.every(r => /^[+-]?\d/.test(r))) return I;
+  const I = a.map((_, i) => i); if (a.some(r => /^(Oui|Non)\b| : (oui|non)$/.test(r)) || a.every(r => /^[+-]?\d/.test(r))) return I;
   const fin = I.filter(i => /^(À )?[Aa]ucun/.test(a[i]!)); return [...melanger(I.filter(i => !fin.includes(i))), ...fin];
 }
 function figer(q: QBanque): QDefi {

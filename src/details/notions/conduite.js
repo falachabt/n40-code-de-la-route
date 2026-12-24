@@ -54,7 +54,7 @@ export default {
     titre: 'Les longs traits de l’autoroute', resume: 'À droite, de longs traits blancs séparent ma voie de la bande d’arrêt d’urgence. Ils servent aussi à mesurer ma distance.',
     films: {
       bau: film('La bande d’arrêt d’urgence', { ...auto, v: [['voiture', 'jaune', 0, 44, { cl: 'W' }]] }, [
-        ['De longs traits à droite', 'Chacun mesure 38 mètres. Derrière, c’est la bande d’arrêt d’urgence.', 'p', 3],
+        ['De longs traits à droite', 'Chacun mesure 39 mètres. Derrière, c’est la bande d’arrêt d’urgence.', 'p', 3],
         ['Elle sert aux pannes et aux secours', 'Je n’y roule jamais, même dans un bouchon.', 'd', 26, { sol: [[3.7, 6.3, 6, 40, R, 'Interdit d’y rouler']] }]
       ]),
       deux: film('Deux traits d’écart', { ...auto, bauD: -52, v: [['voiture', 'rouge', 1, 92]] }, [

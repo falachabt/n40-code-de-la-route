@@ -6,7 +6,7 @@
   "workers_dev": true,
   "preview_urls": false,
   // SITE : adresse exacte du site en ligne. GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET se règlent chez Cloudflare (type Secret), jamais ici.
-  "vars": { "SITE": "https://n40-code.vercel.app" },
+  "vars": { "SITE": "https://n40code.fr" },
   "d1_databases": [{ "binding": "DB", "database_name": "n40", "database_id": "b38c8888-6db2-4da1-8ae6-b2b64fb1ab8d", "migrations_dir": "migrations" }],
   "durable_objects": { "bindings": [{ "name": "PARTIES", "class_name": "Partie" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Partie"] }],
