@@ -32,7 +32,7 @@ export default function Page() {
   const P = new Map(CATALOGUE.map(c => [c[0], c])), panneaux = MUR.map(c => ({ code: c, nom: P.get(c)[2], quoi: P.get(c)[3], lien: lienPanneau(c) }));
   return <>
     <Donnees d={{ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'WebSite', '@id': SITE + '/#site', name: 'N40', url: SITE, inLanguage: 'fr', description },
+      { '@type': 'WebSite', '@id': SITE + '/#site', name: 'N40, code de la route', url: SITE, inLanguage: 'fr', description, publisher: { '@id': SITE + '/#editeur' } },
       { '@type': 'WebApplication', name: 'N40, code de la route', url: SITE, applicationCategory: 'EducationalApplication', operatingSystem: 'Web', inLanguage: 'fr', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }] }} />
     <section className="v-une"><div className="v-une-in">
       <div className="v-mots"><h1>Code de la route gratuit</h1><p>Des leçons courtes, des situations vues du volant et des examens blancs. Sans compte, sans limite.</p><Partir /></div>
