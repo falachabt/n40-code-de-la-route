@@ -1,4 +1,5 @@
 // Commandes : manette (DualSense et autres), clavier, écran tactile. Donne des axes (volant, pédales) et des appuis nommés.
+import { lireMarque, marque } from './touches.js';
 const zm = (x, z = .09) => Math.abs(x) < z ? 0 : (x - Math.sign(x) * z) / (1 - z);
 const CLE = 'n40-jeu-manette';
 /* boutons de la manette : seul, puis avec □ tenu (2) */
@@ -17,8 +18,8 @@ export class Commandes {
   tenirFM() { if (!this.fmT) this.fmT = performance.now(); }
   lacherFM() { if (this.fmT && performance.now() - this.fmT < 260 && !this.menu) this.appuis.add('freinMain'); this.fmT = 0; }
   get dose() { return this.fmT ? Math.max(0, Math.min(1, (performance.now() - this.fmT - 200) / 1100)) : 0; }
-  manette() { const L = navigator.getGamepads?.() ?? []; let b = null; for (const g of L) if (g?.connected && g.buttons.length >= 6) { if (!b || g.timestamp > b.timestamp) b = g; } return b; }
-  nom(g) { const i = g.id; return /0ce6|dualsense|054c.*0df2/i.test(i) ? 'Manette PS5 (DualSense)' : /054c|09cc|05c4|dualshock|wireless controller/i.test(i) ? 'Manette PlayStation' : /045e|xbox|xinput/i.test(i) ? 'Manette Xbox' : i.replace(/\(.*$/, '').trim().slice(0, 40) || 'Manette'; }
+  manette() { const L = navigator.getGamepads?.() ?? []; let b = null; for (const g of L) if (g?.connected && g.buttons.length >= 6) { if (!b || g.timestamp > b.timestamp) b = g; } if (b) lireMarque(b.id); return b; }
+  nom(g) { const i = g.id; return /0ce6|dualsense|054c.*0df2/i.test(i) ? 'Manette PS5 (DualSense)' : /054c|09cc|05c4|dualshock|wireless controller/i.test(i) ? 'Manette PlayStation' : /045e|xbox|xinput/i.test(i) ? 'Manette Xbox' : /057e|nintendo|pro controller|joy-?con/i.test(i) ? 'Manette Switch' : i.replace(/\(.*$/, '').trim().slice(0, 40) || 'Manette'; }
   lire(g) {      // valeurs brutes utiles, avec réglage appris si le téléphone range les touches autrement
     const c = this.carte?.id === g.id ? this.carte : null, v = d => { if (!d) return 0; if (d.t === 'b') return g.buttons[d.i]?.value ?? 0; const x = g.axes[d.i] ?? d.r; return Math.min(1, Math.max(0, (x - d.r) / (d.p - d.r))); }, b = i => g.buttons[i]?.pressed;
     if (c) return { dir: zm(g.axes[c.dir.i] * c.dir.s), gaz: v(c.gaz), frein: v(c.frein), rx: 0, ry: v(c.embr), b };
@@ -29,7 +30,7 @@ export class Commandes {
   maj(dt) {
     const g = this.manette(), P = this.avant; this.g = g; this.combo = false;
     if (g) {
-      const l = this.lire(g); if (Math.abs(l.dir) > .15 || l.gaz > .1 || l.frein > .1 || g.buttons.some(b => b.pressed)) this.source = 'manette'; const c = l.b(2);
+      const l = this.lire(g); if (marque.v === 'switch') { /* gâchettes tout ou rien : on les fait monter doucement, comme au clavier */ const m = (x, on, k) => on ? Math.min(on, x + dt * k) : Math.max(0, x - dt * 5); l.gaz = this.sgz = m(this.sgz ?? 0, l.gaz, 1.1); l.frein = this.sfr = m(this.sfr ?? 0, l.frein, 2.8); } if (Math.abs(l.dir) > .15 || l.gaz > .1 || l.frein > .1 || g.buttons.some(b => b.pressed)) this.source = 'manette'; const c = l.b(2);
       for (let i = 0; i < 18; i++) { const d = !!l.b(i); if (d && !P[i]) { if (this.menu) { if (MENU[i]) this.appuis.add(MENU[i]); } else if (i === 2) { this.carre = performance.now(); this.carreU = 0; } else if (c) { if (AVEC[i]) { this.appuis.add(AVEC[i]); this.carreU = 1; } } else if (i === 4 || i === 5) this.appuis.add(this.manuelle ? (i === 5 ? 'monter' : 'descendre') : i === 5 ? 'cligD' : 'cligG'); else if (SEUL[i] && i !== 12) this.appuis.add(SEUL[i]); if (i === 0 && !this.menu && !c) this.klx = 1; if (i === 1 && !this.menu && !c) this.tenirFM(); } if (!d && P[i] && i === 1 && this.fmT) this.lacherFM(); if (!d && P[i] && i === 2 && !this.menu && !this.carreU && performance.now() - this.carre < 450) this.appuis.add('phares'); if (!d && i === 0) this.klx = 0; P[i] = d; }
       this.combo = c && !this.menu && performance.now() - this.carre > 260;
       if (this.source === 'manette') { const y = g.axes[1] ?? 0; for (const [a, on] of [['haut', y < -.6], ['bas', y > .6]]) { if (this.menu && on && !P['s' + a]) this.appuis.add(a); P['s' + a] = on; } this.dir = Math.sign(l.dir) * Math.abs(l.dir) ** 1.45; this.gaz = l.gaz; const inv = this.manuelle && this.pedales; this.frein = inv ? l.ry : l.frein; this.embr = this.manuelle ? inv ? l.frein : l.ry : 0; this.regard = l.rx; this.klaxon = !!(this.klx && !c || l.b(10)); this.appel = !c && !!l.b(12); this.arriere = !!l.b(11); return; }
@@ -37,8 +38,8 @@ export class Commandes {
     const t = this.touches;
     if (this.source === 'tactile') { const T = this.tac; this.dir = this.incline && this.aInc !== null ? Math.max(-1, Math.min(1, zm(Math.atan2(Math.sin(this.aInc - (this.inc0 ?? 0)), Math.cos(this.aInc - (this.inc0 ?? 0))) / .62, .05))) : T.dir; this.gaz = T.gaz; this.frein = T.frein; this.embr = this.manuelle ? T.embr : 0; this.regard = T.regard || 0; this.klaxon = !!T.klaxon; this.appel = !!T.appel; this.arriere = !!T.arriere; return; }
     const d = (t.ArrowRight || t.KeyD ? 1 : 0) - (t.ArrowLeft ? 1 : 0), v = d ? 2.4 : 4.5; this.dir += Math.max(-v * dt, Math.min(v * dt, d - this.dir)); const mont = (x, on, k) => on ? Math.min(1, x + dt * k) : Math.max(0, x - dt * 5); const doux = this.manuelle && (this.tours ?? 0) < 2600 ? .9 : 2.2; this.gaz = t.ArrowUp || t.KeyW || t.KeyZ ? this.manuelle && this.gaz < .5 ? Math.min(1, this.gaz + dt * doux) : Math.min(1, this.gaz + dt * 1.1) : Math.max(0, this.gaz - dt * 4); this.frein = mont(this.frein, t.ArrowDown || t.KeyS, 2.8); { const r = (t.Semicolon || t.KeyM ? 1 : 0) - (t.KeyJ ? 1 : 0); this.regard += Math.max(-5 * dt, Math.min(5 * dt, r * .85 - this.regard)); } this.klaxon = !!t.KeyH; this.appel = !!t.KeyY; this.arriere = !!t.KeyU;
-    // au clavier, la pédale remonte vite jusqu'au point de patinage, puis lentement
-    if (this.manuelle) { const on = t.ShiftLeft || t.ShiftRight; this.embr = on ? Math.min(1, this.embr + dt * 6) : Math.max(0, this.embr - dt * (this.embr > .70 ? 2.2 : this.embr > .34 ? .34 : 2.4)); } else this.embr = 0;
+    // au clavier, la pédale remonte vite jusqu'au point de patinage, puis lentement ; tant que la voiture n'est pas lancée, elle reste au point de patinage
+    if (this.manuelle) { const on = t.ShiftLeft || t.ShiftRight; this.embr = on ? Math.min(1, this.embr + dt * 6) : Math.max(0, this.embr - dt * (this.embr > .70 ? 2.2 : this.embr > .32 ? (this.gaz > .3 && this.embr < .55 && Math.abs(this.vit ?? 9) < 1.9 ? .035 : .34) : 2.4)); } else this.embr = 0;
   }
   pris(a) { return this.appuis.delete(a); }
   centrer() { this.inc0 = this.aInc ?? 0; }
