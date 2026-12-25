@@ -38,6 +38,9 @@ export function voyant(code) {
   return svg(320, 180, re(0, 0, 320, 180, '#171a20', 14) + `<g transform="translate(95 25) scale(1.3)">${v[2](TEINTE[v[0]])}</g>`, 'Voyant ' + v[0]);
 }
 
+/* Petit symbole inline, pour accompagner le nom dans un texte : fond sombre, couleur réelle. */
+export function symbole(code) { const v = VOYANTS[code]; return v ? `<svg viewBox="0 0 100 100" role="img" aria-label="${v[1]}">${v[2](TEINTE[v[0]])}</svg>` : ''; }
+
 /* ---------- Schémas ---------- */
 const carte = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">` + re(0, 0, 170, 108, '#f6d9de', 10, `stroke="${N}" stroke-width="3"`) + re(12, 26, 44, 56, '#fff', 4) + ro(34, 46, 10, G) + pl('M16 82c2-16 34-16 36 0z', G) + t(114, 24, 'PERMIS', { s: 14 }) + [0, 1, 2, 3].map(i => re(68, 36 + i * 13, i === 3 ? 50 : 86, 5, '#c98d98', 2)).join('') + re(12, 90, 146, 6, '#c98d98', 2) + '</g>';
 const auto = (x, y, k = 1, c = B) => `<g transform="translate(${x} ${y}) scale(${k})">` + pl('M4 40c0-10 6-12 18-14L36 8c2-3 5-4 9-4h32c5 0 8 2 11 5l14 16c14 1 20 4 20 14v7H4z', c) + pl('M42 12h16v13H32zM63 12h12l12 13H63z', '#dfe9f5') + ro(30, 47, 10) + ro(30, 47, 4, '#fff') + ro(96, 47, 10) + ro(96, 47, 4, '#fff') + '</g>';
