@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import Series from '../../../composants/Series.jsx';
-import { meta, Donnees } from '../../../lib/seo.jsx';
+import { meta, Donnees, fil } from '../../../lib/seo.jsx';
 export const metadata = meta({ titre: 'Questions du code de la route gratuites, corrigées', description: 'Entraîne-toi gratuitement au code de la route : séries de 10 questions corrigées une par une sur les 10 thèmes de l’examen, sans compte et sans limite. Tes erreurs reviennent au bon moment.', chemin: '/series' });
 export default function Page() {
-  return <><Donnees d={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
+  return <><Donnees d={fil([['Questions gratuites', '/series']])} /><Donnees d={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
     { '@type': 'Question', name: 'Les questions du code de la route sont-elles gratuites sur N40 ?', acceptedAnswer: { '@type': 'Answer', text: 'Oui. Les séries de questions, les examens blancs et les leçons sont gratuits, sans compte et sans limite de questions par jour.' } },
     { '@type': 'Question', name: 'Combien de questions faut-il réussir à l’examen du code ?', acceptedAnswer: { '@type': 'Answer', text: 'L’examen officiel compte 40 questions. Il faut au moins 35 bonnes réponses, donc 5 fautes maximum.' } },
     { '@type': 'Question', name: 'Par où commencer pour réviser le code de la route ?', acceptedAnswer: { '@type': 'Answer', text: 'Par une série mélangée pour situer ton niveau, puis les séries par thème sur tes points faibles, et un examen blanc chronométré quand tu approches des 35 bonnes réponses.' } },
