@@ -17,7 +17,9 @@ export class Reseau {
     const r = plan.ar; this.ar = { ...r, entree: new Fil(r.entree, { id: 'entree' }), sortie: new Fil(r.sortie, { id: 'sortie' }) };
   }
   // 0 rouge, 1 jaune, 2 vert ; cycle de 40 s
-  feu(n, e) { const pa = this.panne?.[n]; if (pa) return pa === 'panne' ? this.t % 1 < .5 ? 1 : 3 : { rouge: 0, jaune: 1, vert: 2 }[pa] ?? 0; const t = this.t % 40, nord = e[0] === 'C'; const u = nord ? (t + 20) % 40 : t; return u < 15 ? 2 : u < 18 ? 1 : 0; }
+  /* ce que montre la lampe : la même chose, sauf quand un agent règle la circulation */
+  lampe(n, e) { const A = this.axe; return A?.n === n && A.agent ? e[0] === A.ax ? A.lampe : 2 - A.lampe : this.feu(n, e); }
+  feu(n, e) { const A = this.axe; if (A?.n === n) return e[0] === A.ax ? A.f : A.autre; const pa = this.panne?.[n]; if (pa) return pa === 'panne' ? this.t % 1 < .5 ? 1 : 3 : { rouge: 0, jaune: 1, vert: 2 }[pa] ?? 0; const t = this.t % 40, nord = e[0] === 'C'; const u = nord ? (t + 20) % 40 : t; return u < 15 ? 2 : u < 18 ? 1 : 0; }
   regime(v) { const n = this.noeuds[v.vers]; if (n.reg === 'gir') return 'gir'; if (n.reg === 'feu') return this.panne?.[v.vers] === 'panne' ? 'droite' : 'feu'; if (n.reg === 'droite') return 'droite'; return n.cede.includes(v.e) ? n.reg === 'stop' ? 'stop' : 'cede' : 'prio'; }
   // a doit-il céder à b ? (deux trajets du même carrefour)
   cede(a, b) {
@@ -26,7 +28,7 @@ export class Reseau {
     if (ra === 'feu') { const fa = this.feu(a.n, a.entree.e), fb = this.feu(b.n, b.entree.e); if (fb === 0) return false; return face && a.mv === 'G' && b.mv !== 'G'; }
     const bas = r => r === 'stop' || r === 'cede'; if (bas(ra) !== bas(rb)) return bas(ra); if (face) return a.mv === 'G' && b.mv !== 'G'; return droite;
   }
-  choisir(v, hasard = Math.random()) { const L = v.suite.filter(l => l.mv !== 'U' || v.vers === 'G2'); const P = L.map(l => l.mv === 'T' ? 1.6 : 1); let t = P.reduce((a, b) => a + b, 0) * hasard; for (let i = 0; i < L.length; i++) { t -= P[i]; if (t <= 0) return L[i]; } return L.at(-1); }
+  choisir(v, hasard = Math.random()) { let L = v.suite.filter(l => l.mv !== 'U' || v.vers === 'G2'); if (this.axe?.agent && this.axe.n === v.vers) L = L.filter(l => l.mv === 'T'); if (this.evite) { const Q = L.filter(l => l.sortie !== this.evite); if (Q.length) L = Q; } const P = L.map(l => l.mv === 'T' ? 1.6 : 1); let t = P.reduce((a, b) => a + b, 0) * hasard; for (let i = 0; i < L.length; i++) { t -= P[i]; if (t <= 0) return L[i]; } return L.at(-1); }
   // voie la plus proche dans le bon sens
   situer(x, z, a) { let b = null, bd = 1e9; const voir = f => { if (x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1) return; const q = f.pres(x, z); if (q.d < 7) { const c = Math.abs(ecart(f.a(q.s).a - a)), k = q.d + c * 2.2; if (k < bd) { bd = k; b = { f, ...q, da: c }; } } }; for (const id in this.voies) voir(this.voies[id]); for (const l of this.liens) voir(l); return b; }
   arete(x, z) { let b = null, bd = 1e9; for (const id in this.aretes) { const f = this.aretes[id], q = f.pres(x, z); if (q.d < bd) { bd = q.d; b = { f, ...q }; } } return b; }

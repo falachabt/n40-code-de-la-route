@@ -23,6 +23,7 @@ export const VOYANTS = {
   prechauffage: ['orange', 'Préchauffage du moteur diesel', c => tr('M12 62h18c-14-10-10-30 4-30s16 20 6 30h20c-10-10-8-30 6-30s18 20 4 30h18', c, 5.5)],
   esp: ['orange', 'Contrôle de stabilité (ESP)', c => tr('M28 50l6-16h32l6 16v14H28zM28 50h44M34 64v6M66 64v6', c, 5) + tr('M36 76c-10 4 6 8-6 14M64 76c-10 4 6 8-6 14', c, 4.5)],
   carburant: ['orange', 'Réserve de carburant', c => tr('M28 80V24h28v56M22 80h40M34 32h16v14H34zM56 50h8v18a6 6 0 0 0 12 0V40L66 30', c, 5)],
+  regul: ['vert', 'Régulateur de vitesse', c => tr('M22 66a30 30 0 1 1 56 0M50 58l16-20', c, 6) + tr('M14 40l10 6', c, 6)],
   detresse: ['rouge', 'Feux de détresse', c => tr('M50 20l34 58H16zM50 40l16 28H34z', c, 5)],
   clignotant: ['vert', 'Clignotants', c => pl('M44 28v14h-2v16h2v14L14 50zM56 28v14h2v16h-2v14l30-22z', c)]
 };

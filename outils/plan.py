@@ -65,7 +65,7 @@ for n, c in N.items():
             if o['e'] == i['e'] and n != 'G2': continue
             p, q = i['P'][-1], o['P'][0]; di = i['P'][-1] - i['P'][-2]; do = o['P'][1] - o['P'][0]; di /= np.linalg.norm(di); do /= np.linalg.norm(do); mv = mouvement(math.atan2(*di[::-1]), math.atan2(*do[::-1])); s_e = None
             if n in GIR:
-                c_ = np.array(c, float); ai, ao = math.atan2(*(p - c_)[::-1]), math.atan2(*(q - c_)[::-1]); a0 = ai + .72; a1 = ao - .72; 
+                c_ = np.array(c, float); ai, ao = math.atan2(*(p - c_)[::-1]), math.atan2(*(q - c_)[::-1]); ec = min(.72, ((ao - ai) % (2 * math.pi) or 2 * math.pi) * .45); a0 = ai + ec; a1 = ao - ec; 
                 while a1 < a0 - 1e-6: a1 += 2 * math.pi
                 an = np.linspace(a0, a1, max(2, int((a1 - a0) * RA / 1.2) + 1)); arc = c_ + RA * np.stack([np.cos(an), np.sin(an)], 1); t = lambda a: np.array([-math.sin(a), math.cos(a)])
                 A = bez(p, p + di * 6, arc[0] - t(a0) * 5, arc[0], 12); B = bez(arc[-1], arc[-1] + t(a1) * 5, q - do * 6, q, 12); C = np.vstack([A[:-1], arc, B[1:]]); s_e = longueur(A) * .45
