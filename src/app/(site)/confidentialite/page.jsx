@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { meta } from '../../../lib/seo.jsx';
+import { meta, fil, Donnees } from '../../../lib/seo.jsx';
 import { EDITEUR, FAIT, MAJ } from '../../../lib/legal.js';
 import Contact from '../../../composants/Contact.jsx';
 export const metadata = meta({ titre: 'Confidentialité', description: 'Ce que N40 garde de toi : rien sans compte, le strict minimum avec un compte, et comment tout récupérer ou tout effacer.', chemin: '/confidentialite' });
 export default function Page() {
-  return <div className="texte"><h1>Confidentialité</h1><p className="doux">Mise à jour le {MAJ}.</p>
+  return <><Donnees d={fil([['Confidentialité', '/confidentialite']])} /><div className="texte"><h1>Confidentialité</h1><p className="doux">Mise à jour le {MAJ}.</p>
     <p><b>En bref.</b> Sans compte, ta progression reste sur ton appareil. Avec un compte, on garde le minimum pour te retrouver et te faire jouer à deux. Pas de publicité, pas de mesure d’audience, rien n’est vendu.</p>
 
     <h2>Sans compte</h2><p>Tu peux tout faire en invité, sauf les défis à deux. Tes réponses et tes réglages restent dans ton navigateur : ils ne nous sont pas envoyés.</p>
@@ -56,5 +56,5 @@ export default function Page() {
     <p>On répond en un mois au plus. Si la réponse ne te va pas, tu peux écrire à la CNIL : <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">cnil.fr/fr/plaintes</a>.</p>
 
     <h2>{EDITEUR ? 'Qui est responsable' : 'Nous contacter'}</h2>{EDITEUR ? <p>L’éditeur de N40. Son nom et son adresse e-mail sont dans les <Link href="/mentions-legales">mentions légales</Link>.</p> : <Contact />}
-    <p><Link href="/cookies">Cookies</Link>{EDITEUR && <> · <Link href="/mentions-legales">Mentions légales</Link></>}</p></div>;
+    <p><Link href="/cookies">Cookies</Link>{EDITEUR && <> · <Link href="/mentions-legales">Mentions légales</Link></>}</p></div></>;
 }
