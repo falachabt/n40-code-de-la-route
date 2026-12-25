@@ -5,7 +5,7 @@ const ELIM = ["rouge", "stop", "sens", "ligne", "gauche", "bau", "contre", "coul
 const NON = { verifier: 'Non jugé ici' }; // les questions de l'inspecteur ne sont pas encore posées
 export function noter(J) {
   const n = {}; for (const f of J.fautes) if (!f.avis || f.id === 'pietonV') n[f.id] = (n[f.id] ?? 0) + 1; for (const k in J.gestes) n[k] = (n[k] ?? 0) + J.gestes[k]; const vu = {};
-  const L = LIGNES.filter(l => !/^Bonus/.test(l.t)).map(l => { let v = l.max; for (const k in l.r) if (n[k]) v -= l.r[k] * n[k]; return { ...l, v: NON[l.id] ? null : Math.max(0, Math.round(v * 2) / 2) }; }), elim = J.fautes.filter(f => ELIM.includes(f.id) || DANGER.includes(f.id) && f.pts > 0).map(f => f.t);
+  const pose = J.sit?.id === 'examen.complet'; const L = LIGNES.filter(l => !/^Bonus/.test(l.t)).map(l => { let v = l.max; for (const k in l.r) if (n[k]) v -= l.r[k] * n[k]; return { ...l, v: NON[l.id] ? pose ? Math.max(0, l.max - (J.ratesC ?? 0) - (J.touches.has('ok') ? 0 : 1)) : null : Math.max(0, Math.round(v * 2) / 2) }; }), elim = J.fautes.filter(f => ELIM.includes(f.id) || DANGER.includes(f.id) && f.pts > 0).map(f => f.t);
   void vu; const max = L.reduce((a, l) => a + (l.v === null ? 0 : l.max), 0), tot = L.reduce((a, l) => a + (l.v ?? 0), 0), sur31 = Math.round(tot / max * 31 * 2) / 2; return { L, elim: [...new Set(elim)], tot: sur31, recu: !elim.length && sur31 >= 20 };
 }
 export function grille(J) {

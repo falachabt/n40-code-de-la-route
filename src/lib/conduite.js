@@ -16,9 +16,9 @@ export const parcours = (id, f) => { const L = module(id).situations.filter(s =>
 export const PROMESSES = {
   prise: 'À la fin, tu démarres, tu passes les vitesses et tu t’arrêtes sans caler.',
   ville: 'À la fin, tu sais qui passe : au feu, au stop, à droite et au giratoire.',
-  partage: 'À la fin, tu vois venir le piéton, l’enfant et la portière qui s’ouvre.',
+  partage: 'À la fin, tu vois venir le piéton, le vélo, le bus et la moto.',
   manoeuvres: 'À la fin, tu te gares en créneau, en bataille et en épi, et tu pars en côte sans reculer.',
-  route: 'À la fin, tu gères la descente, le passage à niveau, le tunnel et les lacets.',
+  route: 'À la fin, tu sais dépasser, tenir une descente, passer un tunnel et un passage à niveau.',
   autoroute: 'À la fin, tu t’insères, tu dépasses et tu sors au bon moment.',
   meteo: 'À la fin, tu sais de combien ralentir sous la pluie, dans la neige et de nuit.',
   conducteur: 'À la fin, tu sais quoi faire du téléphone, de la fatigue et d’un verre.',
@@ -40,8 +40,10 @@ export const essai = (etat, id) => etat.conduite.s?.[id], reussie = (etat, id) =
 /* La prochaine à faire, dans l'ordre du programme : d'abord celles qui se jouent de la façon choisie. */
 export const suivante = (etat, f, apres) => { const i = PRETES.findIndex(s => s.id === apres), L = [...PRETES.slice(i + 1), ...PRETES.slice(0, Math.max(0, i))].filter(s => !reussie(etat, s.id)); return L.find(s => s.facons.includes(f)) ?? L[0] ?? null; };
 /* Une pratique par leçon, sur la route et en fin de leçon : la plus utile qu'une leçon d'avant n'a pas déjà prise. Une leçon sans situation jouable n'en a pas. */
-const PRATIQUE = {}; for (const l of ETAPES.flatMap(e => e.lecons)) { const pris = Object.values(PRATIQUE), id = (INDEX.lecons[l.id] ?? []).find(x => trouver(x)?.pret && !pris.includes(x)); if (id) PRATIQUE[l.id] = id; }
-export const deLecon = id => [...new Set([PRATIQUE[id], ...(INDEX.lecons[id] ?? [])])].map(trouver).filter(s => s?.pret);          // la plus utile d'abord
+const CHOIX = { U2: 'partage.velo', U3: 'partage.moto' };          // plus parlantes que celles de la liste, écrite avant elles
+const quiPratique = l => [...new Set([...(CHOIX[l] ? [CHOIX[l]] : []), ...(INDEX.lecons[l] ?? PRETES.filter(s => s.lecons.includes(l)).sort((a, b) => a.lecons.indexOf(l) - b.lecons.indexOf(l)).map(s => s.id))])];
+const PRATIQUE = {}; for (const l of ETAPES.flatMap(e => e.lecons)) { const pris = Object.values(PRATIQUE), id = quiPratique(l.id).find(x => trouver(x)?.pret && !pris.includes(x)); if (id) PRATIQUE[l.id] = id; }
+export const deLecon = id => [...new Set([PRATIQUE[id], ...quiPratique(id)])].map(trouver).filter(s => s?.pret);          // la plus utile d'abord
 /* Les pas de la route avec, après la leçon, sa pratique : { type: 'pratique', situation }. En plus, jamais obligatoire : suivant() ne la connaît pas. */
 export const pasDeRoute = (etat, e) => pasAvecDefis(etat, e).flatMap(p => { const s = p.type === 'lecon' && trouver(PRATIQUE[p.id]); return s ? [p, { type: 'pratique', id: 'v-' + s.id, titre: s.titre, fait: reussie(etat, s.id), situation: s, lecon: p.lecon }] : [p]; });
 /* Le jeu peut nommer une leçon par son identifiant (L3) ou par la fin de son adresse (savoir-qui-passe). */
