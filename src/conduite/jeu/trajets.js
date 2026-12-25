@@ -6,6 +6,8 @@ export const TRAJETS = [
   { id: 'neige', t: 'Il neige', d: 'Tout en douceur : le freinage est trois fois plus long.', m: '3 min', dep: ['A3+', 8], et: ['S2-', 'S1-', 'C1S+', 'A0-'], fin: 60, heure: 'jour', meteo: 'neige', ia: 9, gens: 7 },
   { id: 'soiree', t: 'La soirée au bar', d: 'Tu y vas en voiture. Comment tu rentres, c’est toi qui vois.', m: '4 min', dep: ['S2-', 60], et: ['C2S+', 'C2N+', 'N2-', 'N1-', 'C1N-'], fin: 38, heure: 'nuit', meteo: 'sec', ia: 9, gens: 8, bar: 1 }
 ];
+// deux parcours d'examen, entre 30 et 35 minutes ramenées à cinq : ville, campagne, puis ville ou autoroute
+export const EXAMENS = { 'examen-1': { et: ['N1+', 'N2+', 'N3+', 'K+', 'K-', 'A3-', 'A2-', 'A1-', 'C1S-', 'S1+', 'C2S+'], fin: 60 }, 'examen-2': { et: ['N1+', 'F+', 'A1-', 'C1S-', 'S1+', 'S2+', 'K+', 'AR', 'K-', 'A3-'], fin: 50 } };
 export const RETOUR = { dep: ['C1N-', 38], et: ['C1S-', 'W0-'], fin: 90 };
 export const LIEUX = { ville: ['A0+', 30], campagne: ['K+', 40], autoroute: ['AR', 0] };
 const arc = (P, Q, R) => { const o = []; for (let i = 1; i <= 12; i++) { const t = i / 12, u = 1 - t; o.push([u * u * P[0] + 2 * u * t * R[0] + t * t * Q[0], u * u * P[1] + 2 * u * t * R[1] + t * t * Q[1]]); } return o; };

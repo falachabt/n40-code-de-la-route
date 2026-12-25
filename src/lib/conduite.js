@@ -13,7 +13,24 @@ export const vue = (id, grande) => `/vues/${id}${grande ? '-g' : ''}.webp`;
 /* Les situations d'un chapitre à suivre dans l'ordre, pour la façon choisie. Si aucune ne s'y prête, tout le chapitre. */
 export const parcours = (id, f) => { const L = module(id).situations.filter(s => s.pret), K = L.filter(s => s.facons.includes(f)); return K.length ? K : L; };
 /* Ce qu'on sait faire à la fin d'un chapitre jouable. */
-export const PROMESSES = { prise: 'À la fin, tu démarres, tu passes les vitesses et tu t’arrêtes sans caler.', ville: 'À la fin, tu sais qui passe : au feu, au stop, à droite et au giratoire.' };
+export const PROMESSES = {
+  prise: 'À la fin, tu démarres, tu passes les vitesses et tu t’arrêtes sans caler.',
+  ville: 'À la fin, tu sais qui passe : au feu, au stop, à droite et au giratoire.',
+  partage: 'À la fin, tu vois venir le piéton, l’enfant et la portière qui s’ouvre.',
+  manoeuvres: 'À la fin, tu te gares en créneau, en bataille et en épi, et tu pars en côte sans reculer.',
+  route: 'À la fin, tu gères la descente, le passage à niveau, le tunnel et les lacets.',
+  autoroute: 'À la fin, tu t’insères, tu dépasses et tu sors au bon moment.',
+  meteo: 'À la fin, tu sais de combien ralentir sous la pluie, dans la neige et de nuit.',
+  conducteur: 'À la fin, tu sais quoi faire du téléphone, de la fatigue et d’un verre.',
+  pannes: 'À la fin, tu sais réagir sans freins, avec un pneu éclaté ou un voyant rouge.',
+  accident: 'À la fin, tu sais protéger, alerter, puis secourir.',
+  autonomie: 'À la fin, tu prépares un trajet et tu conduis en souplesse.',
+  examen: 'Un parcours entier, puis ta note estimée sur 31. Il en faut 20.',
+  defis: 'Toujours le même parcours et la même circulation : fais mieux que la dernière fois.'
+};
+/* Les chapitres par étapes de l'apprentissage. Un chapitre jouable qu'aucune étape ne cite rejoint la dernière. */
+const ETAPES_C = [['Les bases', 'prise', 'ville', 'partage', 'manoeuvres'], ['Sortir de la ville', 'route', 'autoroute', 'meteo'], ['Quand ça se complique', 'conducteur', 'pannes', 'accident'], ['Prêt pour le permis', 'autonomie', 'examen', 'defis']];
+export const GROUPES = ETAPES_C.map(([titre, ...ids], i) => ({ titre, modules: MODULES_PRETS.filter(m => ids.includes(m.id) || i === 3 && !ETAPES_C.some(e => e.includes(m.id))) })).filter(g => g.modules.length);
 export const lienModule = id => '/conduire/' + id;
 /* La façon choisie si la situation l'accepte, sinon celle que le programme conseille. */
 export const faconDe = (s, f) => s.facons.includes(f) ? f : s.facons[0];

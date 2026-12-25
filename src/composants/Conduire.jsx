@@ -4,7 +4,7 @@ import Link from 'next/link';
 import * as E from '../lib/etat.js';
 import { useEtat } from '../lib/usage.js';
 import { pl, typo } from '../lib/textes.js';
-import { FACONS, MODULES_BIENTOT, MODULES_PRETS, PRETES, PROMESSES, essai, etatDe, lienModule, lienVolant, module, parcours, reussie, suivante, trouver, vue } from '../lib/conduite.js';
+import { FACONS, GROUPES, MODULES_BIENTOT, MODULES_PRETS, PRETES, PROMESSES, essai, etatDe, lienModule, lienVolant, module, parcours, reussie, suivante, trouver, vue } from '../lib/conduite.js';
 import { SLUG_LECON } from '../lib/adresses.js';
 import { LECONS } from '../moteur/data/cours.js';
 import Ico from './Ico.jsx';
@@ -42,9 +42,9 @@ export default function Conduire() {
         : <div className="direction"><p>Tout est réussi</p><h2>Conduite libre</h2><p>Choisis le lieu, le temps et l’heure.</p><Link className="pan" href={lienVolant(null, null, '/conduire')}>Rouler <Ico n="fleche" /></Link></div>}</section>
     {m && <section className="groupe etapes selon-etat"><div className="etapes-tete"><h2>{typo(m.titre)}</h2><Link className="lien" href={lienModule(m.id)}>Tout le chapitre</Link></div><Facon /><Piste L={L} ici={s?.id} f={f} retour="/conduire" /></section>}
     <ARelire ids={PRETES.map(x => x.id)} />
-    <section className="groupe"><h2>Où tu peux rouler</h2><ul className="lieux-ex selon-etat">
-      {MODULES_PRETS.map(m => <li key={m.id}><Link href={lienModule(m.id)}><Vue id={m.id} /><b>{typo(m.titre)}</b><span>{typo(PROMESSES[m.id] ?? m.resume)}</span><Avance n={faits(m.id)} sur={m.situations.filter(x => x.pret).length} /></Link></li>)}
-      <li><Link href={lienVolant(null, null, '/conduire')}><Vue id="libre" /><b>Conduite libre</b><span>Ville, campagne ou autoroute. De jour, de nuit, sous la pluie ou la neige.</span></Link></li></ul></section>
+    {GROUPES.map((g, i) => <section className="groupe" key={g.titre}><h2>{g.titre}</h2><ul className="lieux-ex selon-etat">
+      {g.modules.map(m => <li key={m.id}><Link href={lienModule(m.id)}><Vue id={m.id} /><b>{typo(m.titre)}</b><span>{typo((PROMESSES[m.id] ?? m.resume).replace(/^À la fin, t/, 'T'))}</span><Avance n={faits(m.id)} sur={m.situations.filter(x => x.pret).length} /></Link></li>)}
+      {i === GROUPES.length - 1 && <li><Link href={lienVolant(null, null, '/conduire')}><Vue id="libre" /><b>Conduite libre</b><span>Ville, campagne ou autoroute. De jour, de nuit, sous la pluie ou la neige.</span></Link></li>}</ul></section>)}
     <section className="groupe"><h2>Avec ce que tu as sous la main</h2><dl className="mains-ex"><div><dt>Une manette</dt><dd>Connecte-la en Bluetooth. Gaz et frein sous les gâchettes, et elle vibre quand l’embrayage accroche.</dd></div><div><dt>Tes doigts</dt><dd>Tourne ton téléphone : le volant, les pédales et le levier sont à l’écran.</dd></div><div><dt>Un clavier</dt><dd>Les flèches pour conduire, A et E pour les clignotants.</dd></div></dl></section>
     {MODULES_BIENTOT.length > 0 && <section className="groupe travaux"><h2><img src="/panneaux/AK5.svg" width="40" height="36" alt="" />Route en travaux</h2><p className="doux">Ces chapitres arrivent. Chacun ouvre quand on peut vraiment le conduire.</p><ul>{MODULES_BIENTOT.map(m => <li key={m.id}><Link href={lienModule(m.id)}><Vue id={m.id} /><b>{typo(m.titre)}</b></Link></li>)}</ul></section>}</div>;
 }
