@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { meta } from '../../../lib/seo.jsx';
+import { meta, fil, Donnees } from '../../../lib/seo.jsx';
 import { EDITEUR, MAJ } from '../../../lib/legal.js';
 export const metadata = meta({ titre: 'Cookies', description: 'N40 n’utilise que des cookies nécessaires : ni publicité, ni mesure d’audience. La liste complète.', chemin: '/cookies' });
 const COOKIES = [
@@ -23,7 +23,7 @@ const MEMOIRE = [
   ['n40-bienvenue', 'Ne montrer l’écran d’arrivée qu’une fois. Effacé quand tu fermes l’onglet.'],
 ];
 export default function Page() {
-  return <div className="texte"><h1>Cookies</h1><p className="doux">Mise à jour le {MAJ}.</p>
+  return <><Donnees d={fil([['Cookies', '/cookies']])} /><div className="texte"><h1>Cookies</h1><p className="doux">Mise à jour le {MAJ}.</p>
     <p>N40 n’utilise que ce qu’il faut pour marcher. Pas de publicité, pas de mesure d’audience, pas de suivi d’un site à l’autre. C’est pour ça que tu ne vois pas de bandeau : il n’y a rien à accepter ou à refuser.</p>
     <h2>Les cookies</h2><p>Aucun en mode invité. Ils n’arrivent que si tu te connectes.</p>
     <ul>{COOKIES.map(([n, but, duree]) => <li key={n}><b>{n}</b><br />{but} Durée : {duree}.</li>)}</ul>
@@ -32,5 +32,5 @@ export default function Page() {
     <h2>Tout effacer</h2><p>Efface les données de ce site dans les réglages de ton navigateur. Sans compte, ta progression disparaît avec. Avec un compte, elle revient à ta prochaine connexion.</p>
     <h2>Chez Google</h2><p>Si tu choisis « Continuer avec Google », tu passes par une page de Google, qui utilise ses propres cookies. N40 n’en charge aucun.</p>
     <h2>Si ça change</h2><p>Le jour où N40 voudrait un cookie qui n’est pas nécessaire, on te demandera d’abord, avec un bouton pour refuser aussi simple que celui pour accepter.</p>
-    <p><Link href="/confidentialite">Confidentialité</Link>{EDITEUR && <> · <Link href="/mentions-legales">Mentions légales</Link></>}</p></div>;
+    <p><Link href="/confidentialite">Confidentialité</Link>{EDITEUR && <> · <Link href="/mentions-legales">Mentions légales</Link></>}</p></div></>;
 }
