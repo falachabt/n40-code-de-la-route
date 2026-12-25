@@ -5645,9 +5645,19 @@
        "dire": "Accélère, monte les vitesses",
        "aide": "levier",
        "attendre": {
-        "vitesse": [
-         60,
-         80
+        "ou": [
+         {
+          "vitesse": [
+           50,
+           80
+          ]
+         },
+         {
+          "pres": [
+           "K+",
+           108
+          ]
+         }
         ]
        }
       },
