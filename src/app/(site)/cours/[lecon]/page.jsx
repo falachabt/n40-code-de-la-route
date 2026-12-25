@@ -16,7 +16,7 @@ export default async function Page({ params }) {
   const l = await trouver(params); if (!l) notFound(); const e = ETAPES.find(e => e.id === l.theme), i = LECONS.indexOf(l), avant = LECONS[i - 1], apres = LECONS[i + 1];
   const vus = [...new Set(l.cartes.flatMap(([, , v]) => v.startsWith('p:') ? v.slice(2).split(' ') : []))].map(c => CATALOGUE.find(x => x[0] === c)).filter(Boolean);
   return <><Donnees d={fil([['Cours', '/cours'], [l.titre, lienLecon(l.id)]])} />
-    <Donnees d={{ '@context': 'https://schema.org', '@type': 'LearningResource', name: l.titre, about: `Code de la route, permis B : ${e.titre}`, description: l.retenir.join(' '), learningResourceType: 'Leçon', educationalLevel: 'Débutant', inLanguage: 'fr', isAccessibleForFree: true, url: SITE + lienLecon(l.id) }} />
+    <Donnees d={{ '@context': 'https://schema.org', '@type': 'LearningResource', name: l.titre, about: `Code de la route, permis B : ${e.titre}`, description: l.retenir.join(' '), learningResourceType: 'Leçon', educationalLevel: 'Débutant', inLanguage: 'fr', isAccessibleForFree: true, url: SITE + lienLecon(l.id), author: { '@id': SITE + '/#editeur' }, publisher: { '@id': SITE + '/#editeur' } }} />
     <Lecon id={l.id} />
     <div className="lecon suites">
       {vus.length > 0 && <section><h2>Les panneaux de cette leçon</h2><ul className="grille">{vus.map(c => <li key={c[0]}><Link href={lienPanneau(c[0])}><i><Panneau code={c[0]} deco /></i><span>{c[2]}</span></Link></li>)}</ul></section>}
