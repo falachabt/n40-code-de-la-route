@@ -12,7 +12,7 @@ const anciennes = [...Object.keys(SLUG_LECON).map(id => ({ source: '/cours/' + i
 export default {
   poweredByHeader: false, reactStrictMode: true,
   env: { COMPTES: API ? '1' : '', VERSION: process.env.VERCEL_GIT_COMMIT_SHA ?? 'local' },                       // allume les écrans de compte et de défi à deux
-  async headers() { return [{ source: '/:p*', headers: securite }, { source: '/panneaux/:f*.svg', headers: fixe }, { source: '/panneaux.json', headers: fixe }, { source: '/polices/:f*', headers: fixe }, { source: '/voix/:f*', headers: fixe }, { source: '/blender/:f*', headers: fixe }, { source: '/conduite/:f*', headers: fixe }, { source: '/vues/:f*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] }, { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }]; },
-  async redirects() { return anciennes; },
+  async headers() { return [{ source: '/:p*', headers: securite }, { source: '/panneaux/:f*.svg', headers: fixe }, { source: '/panneaux.json', headers: fixe }, { source: '/polices/:f*', headers: fixe }, { source: '/voix/:f*', headers: fixe }, { source: '/blender/:f*', headers: fixe }, { source: '/conduite/:f*', headers: fixe }, { source: '/vitrine/:f*', headers: fixe }, { source: '/vues/:f*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] }, { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }]; },
+  async redirects() { return [{ source: '/:p*', has: [{ type: 'host', value: 'www.n40code.fr' }], destination: 'https://n40code.fr/:p*', permanent: true }, ...anciennes]; },
   async rewrites() { return API ? [{ source: '/api/:p*', destination: `${API}/api/:p*` }] : []; }
 };
