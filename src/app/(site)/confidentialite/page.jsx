@@ -55,6 +55,6 @@ export default function Page() {
     </ul>
     <p>On répond en un mois au plus. Si la réponse ne te va pas, tu peux écrire à la CNIL : <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">cnil.fr/fr/plaintes</a>.</p>
 
-    <h2>{EDITEUR ? 'Qui est responsable' : 'Nous contacter'}</h2><Contact />
+    <h2>{EDITEUR ? 'Qui est responsable' : 'Nous contacter'}</h2>{EDITEUR ? <p>L’éditeur de N40. Son nom et son adresse e-mail sont dans les <Link href="/mentions-legales">mentions légales</Link>.</p> : <Contact />}
     <p><Link href="/cookies">Cookies</Link>{EDITEUR && <> · <Link href="/mentions-legales">Mentions légales</Link></>}</p></div>;
 }
