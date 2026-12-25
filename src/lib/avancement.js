@@ -1,6 +1,6 @@
 // Ce que la progression veut dire : score estimé, badges.
-import { ETAPES } from '../moteur/data/cours.js';
-import { nbPeages, peageFait, leconFaite } from '../moteur/js/parcours.js';
+import { ETAPES, KM_TOTAL } from '../moteur/data/cours.js';
+import { km, nbPeages, peageFait, leconFaite } from '../moteur/js/parcours.js';
 import * as E from './etat.js';
 
 export const nomTheme = t => ETAPES.find(e => e.id === t).titre;
@@ -17,13 +17,14 @@ export const BADGES = {
   cent: ['100', '100 réponses'], mille: ['1000', '1 000 réponses'], semaine: ['7 j', '7 jours de suite'], examen: ['35', 'Examen réussi'], parfait: ['40', 'Sans une faute'],
   trois: ['×3', '3 examens réussis de suite'], faute: ['20', '20 bonnes réponses de suite'], vite: ['25', '25 panneaux en 60 s'], croix: ['10', '10 carrefours sur 10']
 };
-export function verifierBadges() {
-  const S = E.etat, etapes = ETAPES.filter(e => peageFait(S, e) && e.lecons.every(l => leconFaite(S, l))).length;
-  const rep = Object.values(S.jours).reduce((s, j) => s + Object.values(j).reduce((a, b) => a + b, 0), 0), ex = S.sess.filter(s => s.type === 'examen'), R = S.rec;
-  const T = {
-    depart: Object.keys(S.lecons).length, peage: nbPeages(S) > 0, etape: etapes >= 1, moitie: etapes >= 5, mer: etapes === ETAPES.length, cent: rep >= 100, mille: rep >= 1000,
-    semaine: E.serieJours() >= 7, examen: ex.some(s => s.ok >= 35), parfait: ex.some(s => s.ok === 40), trois: ex.length > 2 && ex.slice(-3).every(s => s.ok >= 35),
-    faute: R.faute >= 20, vite: R.chrono >= 25, croix: R.croix >= 10
+/* Où en est chaque badge : [fait, but]. Une seule source : le badge se gagne quand fait atteint but, et la page Progrès remplit l'anneau d'autant.
+   Pour les examens, l'enchaînement et les jeux, c'est le meilleur résultat ; pour les jours et les examens de suite, la série en cours. */
+export function avancement() {
+  const S = E.etat, etapes = ETAPES.filter(e => peageFait(S, e) && e.lecons.every(l => leconFaite(S, l))).length, R = S.rec, route = etapes === ETAPES.length ? KM_TOTAL : Math.min(km(S), KM_TOTAL - 1);
+  const rep = Object.values(S.jours).reduce((s, j) => s + Object.values(j).reduce((a, b) => a + b, 0), 0), ex = S.sess.filter(s => s.type === 'examen'), note = Math.max(0, ...ex.map(s => s.ok)), rate = ex.findLastIndex(s => s.ok < 35);
+  return {
+    depart: [Object.keys(S.lecons).length, 1], peage: [nbPeages(S), 1], etape: [etapes, 1], moitie: [etapes, 5], mer: [route, KM_TOTAL], cent: [rep, 100], mille: [rep, 1000],
+    semaine: [E.serieJours(), 7], examen: [note, 35], parfait: [note, 40], trois: [ex.length - 1 - rate, 3], faute: [R.faute ?? 0, 20], vite: [R.chrono ?? 0, 25], croix: [R.croix ?? 0, 10]
   };
-  return Object.keys(T).filter(k => T[k] && E.badge(k)).map(k => BADGES[k][1]);
 }
+export const verifierBadges = () => Object.entries(avancement()).filter(([k, [n, but]]) => n >= but && E.badge(k)).map(([k]) => BADGES[k][1]);
