@@ -1,29 +1,25 @@
 import { typo } from '../lib/textes.js';
-import { symbole } from '../moteur/js/figures.js';
+import { reperer } from '../lib/termes.js';
+import Terme from './Terme.jsx';
 
-// Quand un texte nomme un feu ou un voyant, le symbole réel suit le nom, une fois par terme et par texte.
-const TERMES = [
-  [/feux? de croisement/i, 'croisement'], [/feux? de route/i, 'route'], [/feux? de position/i, 'position'],
-  [/feux? de brouillard arrière/i, 'brouAR'], [/feux? de brouillard avant|antibrouillards?/i, 'brouAV'],
-  [/feux? de détresse|warnings?/i, 'detresse'], [/clignotants?/i, 'clignotant'],
-  [/pression d’huile|voyant d’huile/i, 'huile'], [/voyant (de )?batterie/i, 'batterie'],
-  [/voyant moteur/i, 'moteur'], [/voyant (de )?frein/i, 'frein'], [/frein à main/i, 'freinMain'],
-  [/\bABS\b/, 'abs'], [/\bESP\b/, 'esp'], [/airbags?/i, 'airbag'], [/préchauffage/i, 'prechauffage'],
-  [/réserve de carburant/i, 'carburant'], [/pression des pneus/i, 'pneu'], [/ceinture( de sécurité)?/i, 'ceinture']
-];
-function orner(texte, vus) {
-  let reste = texte; const out = [];
-  while (reste) {
-    let best = null;
-    for (const [re, code] of TERMES) { if (vus.has(code)) continue; const m = reste.match(re); if (m && (!best || m.index < best.m.index)) best = { m, code }; }
-    if (!best) { out.push(reste); break; }
-    const fin = best.m.index + best.m[0].length;
-    out.push(reste.slice(0, fin), <span key={out.length} className="symbole" dangerouslySetInnerHTML={{ __html: symbole(best.code) }} />);
-    vus.add(best.code); reste = reste.slice(fin);
+/* Un texte de cours ou d'explication : **gras**, et une petite image après chaque mot que l'on ne connaît pas forcément (src/lib/termes.js), une fois par terme.
+   carte : « leçon|titre » ou l'identifiant de la question, pour les mots qui n'ont ce sens que là.   deja : termes montrés plus haut, à ne pas répéter.
+   simple : l'image sans le détail en grand, là où le texte est déjà dans un bouton. */
+export default function Gras({ children, carte, deja, simple }) {
+  const brut = typo(children).split(/\*\*(.+?)\*\*/g), texte = brut.join(''), gras = []; let n = 0;
+  brut.forEach((m, i) => { if (i % 2) gras.push([n, n + m.length]); n += m.length; });
+  const bout = (a, b) => {                               // de a à b, avec ses passages en gras
+    const out = []; let k = a;
+    for (const [x, y] of gras) { const d = Math.max(k, x), f = Math.min(b, y); if (d >= f) continue; if (d > k) out.push(texte.slice(k, d)); out.push(<b key={d}>{texte.slice(d, f)}</b>); k = f; }
+    if (k < b) out.push(texte.slice(k, b)); return out;
+  };
+  const out = []; let k = 0;
+  for (const { code, a, b } of reperer(texte, carte, deja)) {
+    const dernier = Math.max(a, texte.lastIndexOf(' ', b - 1) + 1), fin = b + /^\u00a0?[,.;:!?…»)]*/.exec(texte.slice(b))[0].length;
+    if (a > k) out.push(<span key={k}>{bout(k, a)}</span>);
+    // Le dernier mot, son image et la ponctuation restent ensemble : jamais une image ou une virgule seule en début de ligne.
+    out.push(<Terme key={'t' + a} code={code} simple={simple} avant={bout(a, dernier)} mot={bout(dernier, b)} apres={bout(b, fin)} />); k = fin;
   }
+  if (k < texte.length) out.push(<span key={k}>{bout(k, texte.length)}</span>);
   return out;
-}
-export default function Gras({ children }) {
-  const vus = new Set();
-  return typo(children).split(/\*\*(.+?)\*\*/g).map((m, i) => i % 2 ? <b key={i}>{orner(m, vus)}</b> : <span key={i}>{orner(m, vus)}</span>);
 }

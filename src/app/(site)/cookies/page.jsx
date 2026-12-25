@@ -17,6 +17,7 @@ const MEMOIRE = [
   ['n40-appareil', 'Un code au hasard, pour ne pas compter deux fois tes réponses entre deux appareils.'],
   ['n40-connecte', 'Savoir que cet appareil est connecté.'],
   ['n40-proprietaire', 'Ne pas mélanger la progression de deux comptes.'],
+  ['n40-image-vue', 'Ne plus t’expliquer les petites images des cours une fois que tu en as ouvert une.'],
   ['n40-installer', 'Ne pas te reproposer l’installation si tu as dit non, ou si c’est déjà fait.'],
   ['n40-hors-ligne-1', 'Une seule page, pour te prévenir quand il n’y a pas de réseau.'],
   ['n40-bienvenue', 'Ne montrer l’écran d’arrivée qu’une fois. Effacé quand tu fermes l’onglet.'],

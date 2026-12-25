@@ -78,7 +78,7 @@ function Question({ B, serie, rang, avancer, terminer, sortir }) {
     <div className="question"><Visuel v={q.v} enonce={q.q} revele={!!rendu} />
       <div><p className="enonce" id="s-q" ref={enonce} tabIndex={-1}>{typo(q.q)}<small>{attendues(q.ok.length)}</small></p>
         <div className="reponses" role="group" aria-labelledby="s-q">{ordre.map((x, k) => { const bon = q.ok.includes(x), mis = choix.includes(x); return <button key={x} type="button" aria-pressed={mis} disabled={!!rendu} className={!rendu ? '' : bon ? 'ok' : mis ? 'ko' : ''} onClick={() => cocher(x)}><b>{'ABCD'[k]}</b><span>{typo(q.a[x])}</span>{rendu && (bon || mis) && <em>{bon ? 'Bonne' : 'Fausse'}</em>}</button>; })}</div>
-        {rendu && <div className={'correction' + (rendu.juste ? '' : ' faux')} ref={correction}><h2>{rendu.juste ? 'Bonne réponse' : 'Ce n’est pas ça'}</h2><p><Gras>{q.x}</Gras></p><PlusDeDetails q={q} /><small>{q.ref}. Leçon : {le.titre}.</small></div>}
+        {rendu && <div className={'correction' + (rendu.juste ? '' : ' faux')} ref={correction}><h2>{rendu.juste ? 'Bonne réponse' : 'Ce n’est pas ça'}</h2><p><Gras carte={q.id}>{q.x}</Gras></p><PlusDeDetails q={q} /><small>{q.ref}. Leçon : {le.titre}.</small></div>}
         <div className="action-fixe">{rendu ? <button className="pan large" type="button" ref={suite} onClick={apres}>{stop || rang + 1 >= N ? 'Voir mon résultat' : 'Question suivante'} <Ico n="fleche" /></button> : <button className="pan large" type="button" disabled={!choix.length} onClick={valider}>Valider</button>}</div>
       </div></div>
   </>;

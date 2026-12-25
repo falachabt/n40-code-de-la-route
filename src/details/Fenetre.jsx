@@ -62,7 +62,7 @@ function Film({ film, corps }) {
         : <div className="det-image" key={k}><Image2 v={image} /></div>}
       <div className="det-fil" aria-hidden="true">{E.map((_, i) => <i key={i} className={i < k ? 'fait' : i === k ? 'la' : ''} />)}</div>
     </div>
-    <ol className="det-etapes" aria-live="polite">{E.map((e, i) => <li key={i} aria-current={i === k ? 'step' : undefined}><button type="button" onClick={() => main(i)} tabIndex={i === k ? -1 : 0}><b>{i + 1}</b><span><strong><Gras>{e.t}</Gras></strong><span><Gras>{e.x}</Gras></span></span></button></li>)}</ol>
+    <ol className="det-etapes" aria-live="polite">{E.map((e, i) => <li key={i} aria-current={i === k ? 'step' : undefined}><button type="button" onClick={() => main(i)} tabIndex={i === k ? -1 : 0}><b>{i + 1}</b><span><strong><Gras simple>{e.t}</Gras></strong><span><Gras simple>{e.x}</Gras></span></span></button></li>)}</ol>
     <div className="det-barre">
       <button type="button" className="det-rond" onClick={() => main(k - 1)} disabled={!k} aria-label="Étape précédente"><Ico n="retour" /></button>
       <button type="button" className="det-rond" onClick={jouer} aria-label={lit ? 'Mettre en pause' : 'Tout lire à la suite'}><Trait d={lit ? 'M7 5h3v14H7zM14 5h3v14h-3z' : 'M8 5l11 7-11 7z'} /></button>
