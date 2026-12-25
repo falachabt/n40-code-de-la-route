@@ -5510,7 +5510,7 @@
       "meteo": "sec"
      },
      "trafic": {
-      "voitures": 4,
+      "voitures": 0,
       "autoroute": 0,
       "pietons": 3
      },
@@ -6178,7 +6178,7 @@
      ],
      "evenements": [],
      "reussite": {
-      "avance": 150
+      "avance": 75
      },
      "echec": [
       {
@@ -6766,7 +6766,7 @@
        "dire": "Entre sur la voie de sortie",
        "aide": "volant",
        "attendre": {
-        "zone": "bretelle"
+        "zone": "deceleration"
        }
       },
       {
@@ -8806,7 +8806,7 @@
      "pret": false,
      "niveau": 2,
      "depart": {
-      "lieu": "autoroute-sortie",
+      "lieu": "aire",
       "moteur": true,
       "rapport": 5,
       "freinMain": false,
@@ -8844,7 +8844,7 @@
       }
      ],
      "reussite": {
-      "zone": "bretelle",
+      "zone": "aire",
       "arret": 1
      },
      "echec": [
@@ -8863,7 +8863,8 @@
       },
       {
        "si": {
-        "apres": 45
+        "apres": 45,
+        "zone": "autoroute"
        },
        "dire": "Tu as fermé les yeux une seconde. À 100, 28 mètres dans le noir."
       },
@@ -9559,7 +9560,7 @@
      "pret": false,
      "niveau": 3,
      "depart": {
-      "lieu": "descente",
+      "lieu": "montagne",
       "moteur": true,
       "rapport": 4,
       "freinMain": false,
@@ -9699,7 +9700,7 @@
      "pret": false,
      "niveau": 2,
      "depart": {
-      "lieu": "descente",
+      "lieu": "montagne",
       "moteur": true,
       "rapport": 5,
       "freinMain": false,
@@ -11254,6 +11255,7 @@
        "dire": "Gare-toi après l’accident, hors de la route",
        "aide": "frein",
        "attendre": {
+        "avance": 130,
         "arret": 1
        }
       },

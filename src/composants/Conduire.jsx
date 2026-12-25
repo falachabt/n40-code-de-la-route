@@ -1,44 +1,63 @@
 'use client';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import * as E from '../lib/etat.js';
 import { useEtat } from '../lib/usage.js';
 import { pl, typo } from '../lib/textes.js';
-import { FACONS, MODULES_BIENTOT, MODULES_PRETS, PRETES, essai, etatDe, lienModule, lienVolant, module, reussie, suivante, trouver } from '../lib/conduite.js';
+import { FACONS, MODULES_BIENTOT, MODULES_PRETS, PRETES, PROMESSES, essai, etatDe, lienModule, lienVolant, module, parcours, reussie, suivante, trouver, vue } from '../lib/conduite.js';
 import { SLUG_LECON } from '../lib/adresses.js';
 import { LECONS } from '../moteur/data/cours.js';
 import Ico from './Ico.jsx';
 import { Liste, Rangee } from './Liste.jsx';
-import Titre from './Titre.jsx';
 
+/* Une image du jeu. Toutes en 16:9 ; la grande ne sert que sur le premier écran. */
+const Vue = ({ id, grande, ...reste }) => <img src={vue(id, grande)} {...(grande ? { srcSet: `${vue(id)} 480w, ${vue(id, 1)} 1280w`, sizes: '(max-width: 1240px) 100vw, 1208px', fetchPriority: 'high' } : { loading: 'lazy' })} width={grande ? 1280 : 480} height={grande ? 720 : 270} alt="" decoding="async" {...reste} />;
 export function Facon() {
-  const { etat } = useEtat(), f = etat.reg.facon ?? 'code';
+  const { etat } = useEtat(), f = etat.reg.facon ?? 'tout';
   return <fieldset className="facon"><legend>Ce que tu travailles</legend><div className="rang">{Object.entries(FACONS).map(([k, [n]]) => <button key={k} type="button" className="puce" aria-pressed={f === k} onClick={() => E.regler({ facon: k })}>{n}</button>)}</div><p className="petit doux">{FACONS[f][1]}</p></fieldset>;
 }
 /* Les leçons que les fautes du dernier essai renvoient à relire. */
 export function ARelire({ ids }) {
   const { pret, etat } = useEtat(); if (!pret) return null;
   const x = ids.map(id => [id, essai(etat, id)]).filter(([, x]) => x?.l?.length).sort((a, b) => b[1].t - a[1].t)[0], L = x ? x[1].l.map(a => LECONS.find(l => SLUG_LECON[l.id] === a)).filter(Boolean) : [];
-  return L.length ? <Liste titre="À revoir après ton dernier essai">{L.map(l => <Rangee key={l.id} href={'/cours/' + SLUG_LECON[l.id]} ico="cours" titre={typo(l.titre)} note={`Faute commise dans « ${trouver(x[0])?.titre ?? 'ta conduite'} »`} />)}</Liste> : null;
+  return L.length ? <Liste titre="À revoir après ton dernier essai" className="large2">{L.map(l => <Rangee key={l.id} href={'/cours/' + SLUG_LECON[l.id]} ico="cours" titre={typo(l.titre)} note={`Faute commise dans « ${trouver(x[0])?.titre ?? 'ta conduite'} »`} />)}</Liste> : null;
 }
+/* La voiture de la route d'accueil, couchée : elle attend devant le prochain exercice. */
+const Voiture = () => <svg viewBox="0 0 46 26" className="auto-ex" aria-hidden="true"><rect x="2" y="2" width="42" height="22" rx="8" fill="#0b4ea2" stroke="#fff" strokeWidth="2" /><path d="M31 6q4 7 0 14l-8-1q-2-6 0-12zM14 7l5 1q-2 5 0 10l-5 1q-2-6 0-12z" fill="#d9e6f7" /></svg>;
+/* Le chapitre en cours : ses exercices le long d'une route, dans l'ordre. On arrive sur le prochain. */
+function Piste({ L, ici, f, retour }) {
+  const { pret, etat } = useEtat(), z = useRef(null), pousser = s => z.current.scrollBy({ left: s * z.current.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  // Sur ordinateur, l'exercice d'avant reste visible : on voit d'où on vient.
+  useEffect(() => { const li = z.current.querySelector('[data-ici]'), la = li && (z.current.clientWidth > 900 && li.previousElementSibling || li); z.current.scrollLeft = la ? la.offsetLeft - z.current.firstElementChild.offsetLeft : 0; }, [pret, ici, f]);
+  return <div className="fil-cadre"><ol className="fil-ex" ref={z}>{L.map((s, i) => { const x = pret ? essai(etat, s.id) : null, ok = !!x?.r, la = s.id === ici; return <li key={s.id} data-ici={la || undefined}><Link href={lienVolant(s, f, retour)} aria-current={la ? 'step' : undefined}><Vue id={s.vue ?? s.id} /><span className={'jalon-ex' + (ok ? ' ok' : '')}>{la ? <Voiture /> : <i>{ok ? <Ico n="coche" /> : i + 1}</i>}</span><b>{typo(s.titre)}</b><small className={ok ? 'bon' : ''}>{la && !x ? 'À toi de jouer' : etatDe(x) ?? `${s.minutes} min`}</small></Link></li>; })}</ol>
+    <div className="pousse-ex"><button type="button" aria-label="Exercices précédents" onClick={() => pousser(-1)}><Ico n="retour" /></button><button type="button" aria-label="Exercices suivants" onClick={() => pousser(1)}><Ico n="fleche" /></button></div></div>;
+}
+const Avance = ({ n, sur }) => <span className="fait-sur"><i><i style={{ width: `${n / sur * 100}%` }} /></i><em>{n} / {sur}</em></span>;
 export default function Conduire() {
-  const { pret, etat } = useEtat(), f = etat.reg.facon ?? 'code', s = suivante(etat, f), fait = PRETES.filter(x => reussie(etat, x.id)).length, p = pret ? etat.conduite.p : null;
-  return <div className="page"><Titre intro="Des situations courtes, au volant. À la manette, au clavier ou avec les doigts. Chaque faute retire les points du vrai barème, et te renvoie à la bonne leçon." extra={PRETES.length > 0 && <span className="compte selon-etat">{fait} / {PRETES.length}</span>}>Conduire</Titre>
-    {s ? <div className="direction vedette selon-etat"><div><h2>{typo(s.titre)}</h2><p>{typo(s.but)}</p><p className="petit">{module(s.module).titre}{p && (p.pts ? `. Permis : ${pl(p.pts, 'point')}` : `. Permis perdu : tu repars avec ${p.prob ? 6 : 12} points`)}</p></div><Link className="pan" href={lienVolant(s, f, '/conduire')}>{essai(etat, s.id) ? 'Réessayer' : 'Rouler'}</Link></div>
-      : <div className="direction vedette"><div><h2>Conduite libre</h2><p>{PRETES.length ? 'Tu as tout réussi. ' : ''}Choisis le lieu, le temps et l’heure.</p></div><Link className="pan" href={lienVolant(null, null, '/conduire')}>Rouler</Link></div>}
-    {PRETES.length > 0 && <Facon />}
-    {MODULES_PRETS.length > 0 && <Liste titre="Modules" className="large2">{MODULES_PRETS.map(m => { const L = m.situations.filter(x => x.pret), n = L.filter(x => reussie(etat, x.id)).length; return <Rangee key={m.id} href={lienModule(m.id)} titre={typo(m.titre)} note={m.resume} valeur={`${n} / ${L.length}`} ton={n === L.length ? 'bon' : ''} />; })}</Liste>}
+  const { pret, etat } = useEtat(), f = etat.reg.facon ?? 'tout', s = suivante(etat, f), p = pret ? etat.conduite.p : null, commence = pret && Object.keys(etat.conduite.s ?? {}).length > 0;
+  const m = s ? module(s.module) : MODULES_PRETS[0], choisi = m ? parcours(m.id, f) : [], L = s && !choisi.some(x => x.id === s.id) ? m.situations.filter(x => x.pret) : choisi, rang = L.findIndex(x => x.id === s?.id), faits = id => module(id).situations.filter(x => x.pret && reussie(etat, x.id)).length;
+  return <div className="page conduire"><div className="titre"><h1>Prends le volant</h1></div><p className="accroche">Un exercice court, une vraie situation, et chaque faute t’explique la règle.</p>
+    <section className="une selon-etat" aria-label="Prochain exercice"><Vue id={s ? s.vue ?? s.id : 'libre'} grande key={s?.id ?? 'libre'} />
+      {s ? <div className="direction"><p>{m.titre}, exercice {rang + 1} sur {L.length}</p><h2>{typo(s.titre)}</h2><p>{typo(s.but)}</p><Link className="pan" href={lienVolant(s, f, '/conduire')}>{essai(etat, s.id) ? 'Réessayer' : commence ? 'Continuer' : 'Démarrer'} <Ico n="fleche" /></Link>{p && <p className="petit">{p.pts ? `Permis : ${pl(p.pts, 'point')}` : `Permis perdu : tu repars avec ${p.prob ? 6 : 12} points`}</p>}</div>
+        : <div className="direction"><p>Tout est réussi</p><h2>Conduite libre</h2><p>Choisis le lieu, le temps et l’heure.</p><Link className="pan" href={lienVolant(null, null, '/conduire')}>Rouler <Ico n="fleche" /></Link></div>}</section>
+    {m && <section className="groupe etapes selon-etat"><div className="etapes-tete"><h2>{typo(m.titre)}</h2><Link className="lien" href={lienModule(m.id)}>Tout le chapitre</Link></div><Facon /><Piste L={L} ici={s?.id} f={f} retour="/conduire" /></section>}
     <ARelire ids={PRETES.map(x => x.id)} />
-    {s && <Liste titre="Autrement"><Rangee href={lienVolant(null, null, '/conduire')} ico="volant" titre="Conduite libre" note="Le lieu, le temps et l’heure que tu veux" /></Liste>}
-    {MODULES_BIENTOT.length > 0 && <Liste titre="Bientôt" className="large2 serree">{MODULES_BIENTOT.map(m => <Rangee key={m.id} href={lienModule(m.id)} titre={typo(m.titre)} valeur={pl(m.situations.length, 'situation')} />)}</Liste>}</div>;
+    <section className="groupe"><h2>Où tu peux rouler</h2><ul className="lieux-ex selon-etat">
+      {MODULES_PRETS.map(m => <li key={m.id}><Link href={lienModule(m.id)}><Vue id={m.id} /><b>{typo(m.titre)}</b><span>{typo(PROMESSES[m.id] ?? m.resume)}</span><Avance n={faits(m.id)} sur={m.situations.filter(x => x.pret).length} /></Link></li>)}
+      <li><Link href={lienVolant(null, null, '/conduire')}><Vue id="libre" /><b>Conduite libre</b><span>Ville, campagne ou autoroute. De jour, de nuit, sous la pluie ou la neige.</span></Link></li></ul></section>
+    <section className="groupe"><h2>Avec ce que tu as sous la main</h2><dl className="mains-ex"><div><dt>Une manette</dt><dd>Connecte-la en Bluetooth. Gaz et frein sous les gâchettes, et elle vibre quand l’embrayage accroche.</dd></div><div><dt>Tes doigts</dt><dd>Tourne ton téléphone : le volant, les pédales et le levier sont à l’écran.</dd></div><div><dt>Un clavier</dt><dd>Les flèches pour conduire, A et E pour les clignotants.</dd></div></dl></section>
+    {MODULES_BIENTOT.length > 0 && <section className="groupe travaux"><h2><img src="/panneaux/AK5.svg" width="40" height="36" alt="" />Route en travaux</h2><p className="doux">Ces chapitres arrivent. Chacun ouvre quand on peut vraiment le conduire.</p><ul>{MODULES_BIENTOT.map(m => <li key={m.id}><Link href={lienModule(m.id)}><Vue id={m.id} /><b>{typo(m.titre)}</b></Link></li>)}</ul></section>}</div>;
 }
 export function ModuleConduite({ id }) {
-  const { pret, etat } = useEtat(), m = module(id), f = etat.reg.facon ?? 'code', pretes = m.situations.filter(s => s.pret), bientot = m.situations.filter(s => !s.pret);
+  const { pret, etat } = useEtat(), m = module(id), f = etat.reg.facon ?? 'tout', pretes = m.situations.filter(s => s.pret), bientot = m.situations.filter(s => !s.pret), L = pretes.length ? parcours(id, f) : [], autres = pretes.filter(s => !L.includes(s)), prochaine = L.find(s => !reussie(etat, s.id));
   // Les leçons les plus citées du module : une liste de quinze n'aiderait personne à choisir.
   const cite = {}; for (const s of m.situations) s.lecons.forEach((l, i) => { cite[l] = (cite[l] ?? 0) + (i ? 1 : 2); }); const lecons = Object.entries(cite).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([l]) => LECONS.find(x => x.id === l));
-  const ligne = s => <><span className="corps"><span className="mots"><b>{typo(s.titre)}</b><small>{typo(s.but)}</small></span><span className={'valeur' + (pret && reussie(etat, s.id) ? ' bon' : '')}>{(pret && etatDe(essai(etat, s.id))) || (s.facons.includes(f) ? `${s.minutes} min` : FACONS[s.facons[0]][0])}</span></span></>;
-  return <div className="page"><p className="fil-retour"><Link href="/conduire">Conduire</Link></p><Titre intro={typo(m.resume)}>{typo(m.titre)}</Titre>
-    {pretes.length > 0 && <><Facon /><Liste titre="Situations" className="large2">{pretes.map(s => <li key={s.id}><Link className="rangee" href={lienVolant(s, f, lienModule(id))}>{ligne(s)}<Ico n="chevron" className="chev" /></Link></li>)}</Liste></>}
+  const carte = (s, i) => { const x = pret ? essai(etat, s.id) : null, ok = !!x?.r; return <li key={s.id}><Link href={lienVolant(s, f, lienModule(id))}><span className="vignette-ex"><Vue id={s.vue ?? s.id} />{i !== undefined && <i className={ok ? 'ok' : ''}>{ok ? <Ico n="coche" /> : i + 1}</i>}</span><span className="mots"><b>{typo(s.titre)}</b><span>{typo(s.but)}</span><small className={ok ? 'bon' : ''}>{etatDe(x) ?? `${s.minutes} min`}</small></span></Link></li>; };
+  return <div className="page conduire"><p className="fil-retour"><Link href="/conduire">Conduire</Link></p>
+    <section className="une basse"><Vue id={id} grande /><div className="direction"><h1>{typo(m.titre)}</h1><p>{typo(PROMESSES[id] ?? m.resume)}</p>{prochaine ? <Link className="pan selon-etat" href={lienVolant(prochaine, f, lienModule(id))}>{L.some(s => essai(etat, s.id)) ? 'Continuer' : 'Démarrer'} <Ico n="fleche" /></Link> : !pretes.length && <p className="petit">En travaux : ce chapitre ouvre bientôt.</p>}</div></section>
+    {pretes.length > 0 && <><Facon /><section className="groupe"><h2>{autres.length ? 'Dans l’ordre' : 'Les exercices, dans l’ordre'}</h2><ol className="exercices">{L.map(carte)}</ol></section></>}
+    {autres.length > 0 && <section className="groupe"><h2>{f === 'code' ? 'Avec la boîte manuelle' : f === 'geste' ? 'Avec les règles du code' : autres.every(s => s.facons.includes('geste')) ? 'Seulement les gestes' : 'Une façon à la fois'}</h2><ul className="exercices">{autres.map(s => carte(s))}</ul></section>}
     <ARelire ids={pretes.map(s => s.id)} />
-    {lecons.length > 0 && <Liste titre="Les leçons qui vont avec">{lecons.map(l => <Rangee key={l.id} href={'/cours/' + SLUG_LECON[l.id]} ico="cours" titre={typo(l.titre)} valeur={pret && etat.lecons[l.id] ? 'Validée' : null} ton="bon" />)}</Liste>}
-    {bientot.length > 0 && <section className="groupe"><h2>Bientôt</h2><ul className="bientot">{bientot.map(s => <li key={s.id}>{typo(s.titre)}</li>)}</ul></section>}</div>;
+    {bientot.length > 0 && <section className="groupe"><h2>{pretes.length ? 'Bientôt' : 'Ce que tu y feras'}</h2><ul className="bientot">{bientot.map(s => <li key={s.id}>{typo(s.titre)}</li>)}</ul></section>}
+    {lecons.length > 0 && <Liste titre="Les leçons qui vont avec" className="large2">{lecons.map(l => <Rangee key={l.id} href={'/cours/' + SLUG_LECON[l.id]} ico="cours" titre={typo(l.titre)} valeur={pret && etat.lecons[l.id] ? 'Validée' : null} ton="bon" />)}</Liste>}</div>;
 }

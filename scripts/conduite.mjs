@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LECONS } from '../src/moteur/data/cours.js';
-const ICI = join(dirname(fileURLToPath(import.meta.url)), '..'), [, , JEU, PROG] = process.argv, SRC = join(ICI, 'src/conduite'), PUB = join(ICI, 'public/conduite'), COMMUN = 'src/moteur/vendor/three.module.min.js';
+const ICI = join(dirname(fileURLToPath(import.meta.url)), '..'), [, , JEU, PROG] = process.argv, SRC = join(ICI, 'src/conduite'), PUB = join(ICI, 'public/conduite'), VUES = join(ICI, 'public/vues'), COMMUN = 'src/moteur/vendor/three.module.min.js';
 const stop = m => { console.error(m); process.exit(1); }, tous = d => readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? tous(join(d, f.name)) : [join(d, f.name)]);
 if (!JEU || !existsSync(join(JEU, 'src/jeu.js'))) stop('Indique le dossier du jeu : node scripts/conduite.mjs /chemin/vers/n40-jeu/depot');
 
@@ -26,7 +26,9 @@ if (!JEU || !existsSync(join(JEU, 'src/jeu.js'))) stop('Indique le dossier du je
   const E = {}; for (const [l, x] of Object.entries(R)) { if (!L.has(l)) non.push(`lecons.json : leçon inconnue ${l}`); if (!x.conduite) continue; const S = [...new Set([x.premiere, ...x.situations])].filter(id => vus.has(id)); if (S.length) E[l] = S; }
   if (non.length) stop('Programme refusé :\n' + non.join('\n')); if (PROG) for (const n of ['programme.json', 'lecons.json']) cpSync(join(PROG, n), join(SRC, n));
   // Les pages n'ont besoin que de quelques champs ; le reste, pour le jeu, n'est chargé qu'au volant.
-  writeFileSync(join(SRC, 'index.json'), JSON.stringify({ modules: P.modules.map(m => ({ id: m.id, titre: m.titre, resume: m.resume, situations: m.situations.map(({ id, titre, but, minutes, facons, lecons = [], pret }) => ({ id, titre, but, minutes, facons, lecons, pret: !!pret })) })), lecons: E }) + '\n');
+  writeFileSync(join(SRC, 'index.json'), JSON.stringify({ modules: P.modules.map(m => ({ id: m.id, titre: m.titre, resume: m.resume, situations: m.situations.map(({ id, titre, but, minutes, facons, lecons = [], pret }) => ({ id, titre, but, minutes, facons, lecons, pret: !!pret, ...(pret && !existsSync(join(VUES, id + '.webp')) ? { vue: m.id } : {}) })) })), lecons: E }) + '\n');
+  // Sans image à elle, une situation montre celle de son chapitre, en attendant.
+  const sans = P.modules.flatMap(m => [m, ...m.situations.filter(s => s.pret)]).filter(x => !existsSync(join(VUES, x.id + '.webp'))).map(x => x.id); if (sans.length) console.log('Images du jeu à faire (public/vues) : ' + sans.join(', '));
   console.log(`Programme : ${P.modules.length} modules, ${vus.size} situations, ${P.modules.flatMap(m => m.situations).filter(s => s.pret).length} jouables, ${Object.keys(E).length} leçons reliées.`);
 }
 

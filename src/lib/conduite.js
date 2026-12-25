@@ -1,10 +1,19 @@
 // L'onglet « Conduire » : les modules, les situations et les résultats gardés dans la progression.
 import INDEX from '../conduite/index.json';
 import { SLUG_LECON } from './adresses.js';
+import { ETAPES } from '../moteur/data/cours.js';
+import { pasAvecDefis } from '../moteur/js/defis.js';
 export const MODULES = INDEX.modules, MODULES_PRETS = MODULES.filter(m => m.situations.some(s => s.pret)), MODULES_BIENTOT = MODULES.filter(m => !MODULES_PRETS.includes(m));
 export const SITUATIONS = MODULES.flatMap(m => m.situations.map(s => ({ ...s, module: m.id }))), PRETES = SITUATIONS.filter(s => s.pret);
-export const FACONS = { code: ['Code', 'Boîte automatique. Tu t’occupes des règles.'], geste: ['Conduite', 'Boîte manuelle. Embrayage, vitesses, sans calcul de points.'], mixte: ['Mixte', 'Boîte manuelle, et les règles en plus.'] };
+/* « Tout » suit le programme : chaque situation se joue de la façon qu'il conseille. C'est le choix de départ. */
+export const FACONS = { tout: ['Tout', 'Le parcours complet : les gestes d’abord, les règles ensuite.'], code: ['Code', 'Boîte automatique. Tu t’occupes des règles.'], geste: ['Conduite', 'Boîte manuelle. Embrayage, vitesses, sans calcul de points.'], mixte: ['Mixte', 'Boîte manuelle, et les règles en plus.'] };
 export const trouver = id => SITUATIONS.find(s => s.id === id), module = id => MODULES.find(m => m.id === id);
+/* Les vraies images du jeu : une par situation, par chapitre à venir, et une pour la conduite libre. « -g » : la grande. */
+export const vue = (id, grande) => `/vues/${id}${grande ? '-g' : ''}.webp`;
+/* Les situations d'un chapitre à suivre dans l'ordre, pour la façon choisie. Si aucune ne s'y prête, tout le chapitre. */
+export const parcours = (id, f) => { const L = module(id).situations.filter(s => s.pret), K = L.filter(s => s.facons.includes(f)); return K.length ? K : L; };
+/* Ce qu'on sait faire à la fin d'un chapitre jouable. */
+export const PROMESSES = { prise: 'À la fin, tu démarres, tu passes les vitesses et tu t’arrêtes sans caler.', ville: 'À la fin, tu sais qui passe : au feu, au stop, à droite et au giratoire.' };
 export const lienModule = id => '/conduire/' + id;
 /* La façon choisie si la situation l'accepte, sinon celle que le programme conseille. */
 export const faconDe = (s, f) => s.facons.includes(f) ? f : s.facons[0];
@@ -13,7 +22,11 @@ export const lienVolant = (s, f, retour) => '/volant?' + new URLSearchParams({ .
 export const essai = (etat, id) => etat.conduite.s?.[id], reussie = (etat, id) => !!essai(etat, id)?.r;
 /* La prochaine à faire, dans l'ordre du programme : d'abord celles qui se jouent de la façon choisie. */
 export const suivante = (etat, f, apres) => { const i = PRETES.findIndex(s => s.id === apres), L = [...PRETES.slice(i + 1), ...PRETES.slice(0, Math.max(0, i))].filter(s => !reussie(etat, s.id)); return L.find(s => s.facons.includes(f)) ?? L[0] ?? null; };
-export const deLecon = id => (INDEX.lecons[id] ?? []).map(trouver).filter(s => s?.pret);          // la plus utile d'abord
+/* Une pratique par leçon, sur la route et en fin de leçon : la plus utile qu'une leçon d'avant n'a pas déjà prise. Une leçon sans situation jouable n'en a pas. */
+const PRATIQUE = {}; for (const l of ETAPES.flatMap(e => e.lecons)) { const pris = Object.values(PRATIQUE), id = (INDEX.lecons[l.id] ?? []).find(x => trouver(x)?.pret && !pris.includes(x)); if (id) PRATIQUE[l.id] = id; }
+export const deLecon = id => [...new Set([PRATIQUE[id], ...(INDEX.lecons[id] ?? [])])].map(trouver).filter(s => s?.pret);          // la plus utile d'abord
+/* Les pas de la route avec, après la leçon, sa pratique : { type: 'pratique', situation }. En plus, jamais obligatoire : suivant() ne la connaît pas. */
+export const pasDeRoute = (etat, e) => pasAvecDefis(etat, e).flatMap(p => { const s = p.type === 'lecon' && trouver(PRATIQUE[p.id]); return s ? [p, { type: 'pratique', id: 'v-' + s.id, titre: s.titre, fait: reussie(etat, s.id), situation: s, lecon: p.lecon }] : [p]; });
 /* Le jeu peut nommer une leçon par son identifiant (L3) ou par la fin de son adresse (savoir-qui-passe). */
 export const adresseLecon = a => SLUG_LECON[a] ?? (Object.values(SLUG_LECON).includes(a) ? a : null);
 /* Le dernier essai, s'il date de moins d'une heure : c'est lui que la leçon propose de reprendre. */
