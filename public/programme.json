@@ -3376,7 +3376,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -3479,7 +3479,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -3600,7 +3600,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -3728,7 +3728,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -3830,7 +3830,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -3932,7 +3932,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -4038,7 +4038,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -4137,7 +4137,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -4234,7 +4234,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -4329,7 +4329,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -4443,7 +4443,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "cote",
@@ -4554,7 +4554,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "cote",
@@ -4662,7 +4662,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": "rue-calme",
@@ -4780,7 +4780,7 @@
       "code"
      ],
      "minutes": 3,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "rue-park",
@@ -4897,7 +4897,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": "rue-park",
@@ -4994,7 +4994,7 @@
       "code"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -5031,7 +5031,7 @@
        "dire": "Avance en braquant à fond, au pas",
        "aide": "volant",
        "attendre": {
-        "avance": 5,
+        "avance": 3,
         "vitesse": [
          null,
          12
@@ -5110,7 +5110,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "cote",
@@ -5194,7 +5194,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "descente",
@@ -5272,7 +5272,7 @@
       "code"
      ],
      "minutes": 3,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "parking",
@@ -5379,7 +5379,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "parking",
@@ -5491,7 +5491,7 @@
       "code"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -5510,7 +5510,7 @@
       "meteo": "sec"
      },
      "trafic": {
-      "voitures": 4,
+      "voitures": 0,
       "autoroute": 0,
       "pietons": 3
      },
@@ -5582,6 +5582,245 @@
      "sources": [
       "EXAM18"
      ]
+    },
+    {
+     "id": "manoeuvres.recul-pieton",
+     "titre": "Reculer, et quelqu’un passe",
+     "but": "Recule au pas, le regard derrière.",
+     "lecons": [
+      "P2"
+     ],
+     "facons": [
+      "geste",
+      "mixte",
+      "code"
+     ],
+     "minutes": 2,
+     "pret": true,
+     "niveau": 1,
+     "depart": {
+      "lieu": "rue-calme",
+      "moteur": true,
+      "rapport": 0,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 0,
+      "autoroute": 0,
+      "pietons": 3
+     },
+     "graine": 155,
+     "etapes": [
+      {
+       "dire": "Regarde tout autour, puis derrière",
+       "aide": "regard",
+       "attendre": {
+        "regarde": "arriere"
+       }
+      },
+      {
+       "dire": "Marche arrière",
+       "aide": "levier",
+       "attendre": {
+        "rapport": -1
+       }
+      },
+      {
+       "dire": "Recule au pas, l’embrayage dose l’allure",
+       "aide": "embrayage",
+       "attendre": {
+        "recule": 8,
+        "vitesse": [
+         null,
+         8
+        ]
+       }
+      },
+      {
+       "dire": "Encore, puis arrête-toi",
+       "aide": "frein",
+       "attendre": {
+        "recule": 5,
+        "arret": 1
+       }
+      }
+     ],
+     "evenements": [
+      {
+       "quand": {
+        "recule": 7
+       },
+       "faire": {
+        "pieton": {
+         "voie": "arriere",
+         "allure": "marche"
+        }
+       },
+       "attendre": {
+        "arret": 0.5
+       },
+       "delai": 5,
+       "reussi": "Tu l’as vu derrière.",
+       "rate": "En reculant, tu n’es jamais prioritaire."
+      }
+     ],
+     "reussite": {
+      "recule": 15,
+      "arret": 1
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      },
+      {
+       "si": {
+        "faute": "blesse"
+       },
+       "dire": "Quelqu’un est touché. On arrête ici et on regarde ce qui aurait tout changé."
+      },
+      {
+       "si": {
+        "vitesse": [
+         12,
+         null
+        ]
+       },
+       "dire": "Trop vite pour reculer : au pas, pas plus."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Au pas, droit, et tu as laissé passer.",
+      "rate": "Petits coups de volant, et les yeux derrière."
+     },
+     "fautes": [
+      "blesse",
+      "choc",
+      "calage"
+     ],
+     "sources": [
+      "EXAM18",
+      "COURS"
+     ]
+    },
+    {
+     "id": "manoeuvres.epi",
+     "titre": "Se garer en épi",
+     "but": "Places en biais : choisis bien ton moment pour braquer.",
+     "lecons": [
+      "P2",
+      "L8"
+     ],
+     "facons": [
+      "geste",
+      "mixte",
+      "code"
+     ],
+     "minutes": 2,
+     "pret": true,
+     "niveau": 2,
+     "depart": {
+      "lieu": "parking",
+      "moteur": true,
+      "rapport": 0,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 2,
+      "autoroute": 0,
+      "pietons": 4
+     },
+     "graine": 164,
+     "etapes": [
+      {
+       "dire": "Clignotant, regarde autour",
+       "aide": "clignotant",
+       "attendre": {
+        "cligno": "G"
+       }
+      },
+      {
+       "dire": "Entre au pas, redresse",
+       "aide": "volant",
+       "attendre": {
+        "gare": true
+       }
+      }
+     ],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 0
+       },
+       "faire": {
+        "place": {
+         "type": "epi",
+         "cote": "D"
+        }
+       }
+      }
+     ],
+     "reussite": {
+      "gare": true,
+      "arret": 2
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      },
+      {
+       "si": {
+        "faute": "blesse"
+       },
+       "dire": "Quelqu’un est touché. On arrête ici et on regarde ce qui aurait tout changé."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Garé dans l’axe de la place.",
+      "rate": "Écarte-toi un peu avant : l’avant doit entrer sans frôler."
+     },
+     "fautes": [
+      "choc",
+      "clig"
+     ],
+     "sources": [
+      "EXAM18"
+     ]
     }
    ]
   },
@@ -5604,7 +5843,7 @@
       "geste"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -5645,9 +5884,19 @@
        "dire": "Accélère, monte les vitesses",
        "aide": "levier",
        "attendre": {
-        "vitesse": [
-         60,
-         80
+        "ou": [
+         {
+          "vitesse": [
+           50,
+           80
+          ]
+         },
+         {
+          "pres": [
+           "K+",
+           108
+          ]
+         }
         ]
        }
       },
@@ -5713,7 +5962,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -5810,7 +6059,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -5906,7 +6155,7 @@
       "code"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -6008,7 +6257,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -6110,7 +6359,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "descente",
@@ -6168,7 +6417,7 @@
      ],
      "evenements": [],
      "reussite": {
-      "avance": 150
+      "avance": 75
      },
      "echec": [
       {
@@ -6208,6 +6457,582 @@
       "HC122",
       "COURS"
      ]
+    },
+    {
+     "id": "route.train",
+     "titre": "Le passage à niveau",
+     "but": "Le feu rouge clignote : arrêt absolu.",
+     "lecons": [
+      "R4",
+      "L4"
+     ],
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "minutes": 2,
+     "pret": true,
+     "niveau": 2,
+     "depart": {
+      "lieu": "passage-niveau",
+      "moteur": true,
+      "rapport": 0,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 4,
+      "autoroute": 0,
+      "pietons": 0
+     },
+     "graine": 174,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "avance": 10
+       },
+       "faire": {
+        "train": "annonce"
+       },
+       "attendre": {
+        "arret": 2
+       },
+       "delai": 9,
+       "reussi": "Arrêté avant les voies.",
+       "rate": "Feu rouge clignotant : on s’arrête, barrière baissée ou pas."
+      },
+      {
+       "quand": {
+        "arret": 4
+       },
+       "faire": {
+        "train": "passe",
+        "dire": "Un train peut en cacher un autre. Attends l’ouverture complète."
+       }
+      }
+     ],
+     "reussite": {
+      "avance": 120
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      },
+      {
+       "si": {
+        "faute": "pn"
+       },
+       "dire": "S’engager quand ça se ferme : 4 points, et un train met 800 mètres à s’arrêter."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Tu as attendu que tout soit ouvert.",
+      "rate": "Un train ne freine pas pour toi."
+     },
+     "fautes": [
+      "pn",
+      "choc"
+     ],
+     "sources": [
+      "PRPN",
+      "F31551"
+     ]
+    },
+    {
+     "id": "route.train-bouchon",
+     "titre": "La file s’arrête après les voies",
+     "but": "N’entre pas si tu ne peux pas ressortir.",
+     "lecons": [
+      "R4"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 2,
+     "depart": {
+      "lieu": "passage-niveau",
+      "moteur": true,
+      "rapport": 0,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 10,
+      "autoroute": 0,
+      "pietons": 0
+     },
+     "graine": 175,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 0
+       },
+       "faire": {
+        "voiture": {
+         "voie": "M0+",
+         "s": 272,
+         "fait": "bouchon"
+        }
+       }
+      }
+     ],
+     "reussite": {
+      "pres": [
+       "M0+",
+       251
+      ],
+      "arret": 5
+     },
+     "echec": [
+      {
+       "si": {
+        "faute": "pn"
+       },
+       "dire": "Tu risques de rester sur les voies : 4 points, et bien plus grave."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Resté avant les voies.",
+      "rate": "La place de ta voiture doit être libre de l’autre côté."
+     },
+     "fautes": [
+      "pn"
+     ],
+     "sources": [
+      "F31551",
+      "COURS"
+     ]
+    },
+    {
+     "id": "route.train-bloque",
+     "titre": "Bloqué sur les voies",
+     "but": "Barrières baissées, moteur en route. Vite, mais dans l’ordre.",
+     "lecons": [
+      "R4"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 3,
+     "depart": {
+      "lieu": {
+       "voie": "M0+",
+       "s": 261
+      },
+      "moteur": true,
+      "rapport": 1,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 6,
+      "autoroute": 0,
+      "pietons": 4
+     },
+     "graine": 176,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 0
+       },
+       "faire": {
+        "train": "annonce",
+        "dire": "La barrière est fermée devant toi."
+       },
+       "attendre": {
+        "avance": 6
+       },
+       "delai": 7,
+       "reussi": "La barrière a cassé : elle est faite pour ça.",
+       "rate": "Avance et enfonce la barrière. Une barrière se remplace."
+      },
+      {
+       "quand": {
+        "apres": 10
+       },
+       "faire": {
+        "choix": {
+         "id": "voies",
+         "titre": "La voiture ne démarre plus. Tu fais quoi ?",
+         "options": [
+          {
+           "id": "sortir",
+           "t": "Tout le monde sort et s’éloigne"
+          },
+          {
+           "id": "pousser",
+           "t": "J’essaie encore de démarrer"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "sortir"
+       },
+       "delai": 8,
+       "reussi": "Tout le monde dehors, loin des voies, puis le téléphone du passage.",
+       "rate": "On sort tout de suite. Une voiture ne vaut pas une vie."
+      }
+     ],
+     "reussite": {
+      "avance": 12
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Dégager, sinon évacuer, puis alerter avec le téléphone du passage à niveau.",
+      "rate": "Dans l’ordre : avancer en cassant la barrière, sinon sortir tous, puis alerter."
+     },
+     "fautes": [],
+     "sources": [
+      "PRPN"
+     ]
+    },
+    {
+     "id": "route.tunnel",
+     "titre": "Le tunnel",
+     "but": "Feux, distance, et l’œil sur les issues.",
+     "lecons": [
+      "R4",
+      "C4"
+     ],
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "minutes": 2,
+     "pret": true,
+     "niveau": 1,
+     "depart": {
+      "lieu": "tunnel",
+      "moteur": true,
+      "rapport": 4,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "",
+      "vitesse": 70
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 8,
+      "autoroute": 0,
+      "pietons": 0
+     },
+     "graine": 177,
+     "etapes": [
+      {
+       "dire": "Feux de croisement",
+       "aide": "feux",
+       "attendre": {
+        "feux": "croisement"
+       }
+      },
+      {
+       "dire": "Laisse grandir l’espace devant",
+       "aide": "regard",
+       "attendre": {
+        "tiv": [
+         3,
+         null
+        ],
+        "pendant": 4
+       }
+      }
+     ],
+     "evenements": [
+      {
+       "quand": {
+        "avance": 130
+       },
+       "faire": {
+        "voiture": {
+         "devant": 80,
+         "fait": "freine"
+        },
+        "dire": "Bouchon devant."
+       },
+       "attendre": {
+        "warnings": true
+       },
+       "delai": 7,
+       "reussi": "Détresse allumée, espace gardé même à l’arrêt.",
+       "rate": "Bouchon en tunnel : feux de détresse et de l’espace devant."
+      }
+     ],
+     "reussite": {
+      "avance": 300
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Feux, distance, détresse : tout y était.",
+      "rate": "En tunnel, on garde beaucoup d’espace, même arrêté."
+     },
+     "fautes": [
+      "feux",
+      "dist",
+      "vit",
+      "choc"
+     ],
+     "sources": [
+      "BFTUN"
+     ]
+    },
+    {
+     "id": "route.tunnel-feu",
+     "titre": "De la fumée dans le tunnel",
+     "but": "Moteur, clé, issue de secours.",
+     "lecons": [
+      "R4",
+      "A1"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 3,
+     "depart": {
+      "lieu": "tunnel",
+      "moteur": true,
+      "rapport": 4,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 60
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 6,
+      "autoroute": 0,
+      "pietons": 4
+     },
+     "graine": 178,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "avance": 60
+       },
+       "faire": {
+        "dire": "De la fumée devant. Arrête-toi à droite."
+       },
+       "attendre": {
+        "arret": 1,
+        "moteur": false
+       },
+       "delai": 10,
+       "reussi": "Arrêté, moteur coupé.",
+       "rate": "Arrête-toi à droite et coupe le moteur."
+      },
+      {
+       "quand": {
+        "arret": 2,
+        "moteur": false
+       },
+       "faire": {
+        "choix": {
+         "id": "feu",
+         "titre": "Et maintenant ?",
+         "options": [
+          {
+           "id": "issue",
+           "t": "Clé sur place, tous à l’issue de secours"
+          },
+          {
+           "id": "demitour",
+           "t": "Demi-tour"
+          },
+          {
+           "id": "rester",
+           "t": "Rester dans la voiture"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "issue"
+       },
+       "delai": 10,
+       "reussi": "Une issue tous les 200 à 300 mètres, signalée en vert.",
+       "rate": "La fumée va plus vite que toi. On part à pied par l’issue de secours."
+      }
+     ],
+     "reussite": {
+      "touche": "issue"
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Clé laissée, tout le monde dehors par l’issue.",
+      "rate": "Jamais de demi-tour, jamais d’attente dans la voiture."
+     },
+     "fautes": [],
+     "sources": [
+      "BFTUN"
+     ]
+    },
+    {
+     "id": "route.lacets",
+     "titre": "Les virages serrés",
+     "but": "Freine avant, rétrograde, regarde la sortie.",
+     "lecons": [
+      "R4",
+      "C4"
+     ],
+     "facons": [
+      "mixte",
+      "geste",
+      "code"
+     ],
+     "minutes": 3,
+     "pret": true,
+     "niveau": 3,
+     "depart": {
+      "lieu": "montagne",
+      "moteur": true,
+      "rapport": 3,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 50
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 4,
+      "autoroute": 0,
+      "pietons": 0
+     },
+     "graine": 180,
+     "etapes": [
+      {
+       "dire": "Freine en ligne droite",
+       "aide": "frein",
+       "attendre": {
+        "vitesse": [
+         null,
+         35
+        ]
+       }
+      },
+      {
+       "dire": "Seconde avant le virage",
+       "aide": "levier",
+       "attendre": {
+        "rapport": 2
+       }
+      },
+      {
+       "dire": "Regarde la sortie, réaccélère",
+       "aide": "regard",
+       "attendre": {
+        "avance": 60
+       }
+      }
+     ],
+     "evenements": [],
+     "reussite": {
+      "avance": 500
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      },
+      {
+       "si": {
+        "faute": "gauche"
+       },
+       "dire": "Virage coupé : en face, quelqu’un montait."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Chaque virage préparé avant d’y entrer.",
+      "rate": "Entré trop vite, il ne reste que de mauvaises solutions."
+     },
+     "fautes": [
+      "gauche",
+      "ligne",
+      "roueLibre",
+      "vit"
+     ],
+     "sources": [
+      "COURS",
+      "SAAQ"
+     ]
     }
    ]
   },
@@ -6229,7 +7054,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "autoroute-entree",
@@ -6335,7 +7160,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "autoroute-entree",
@@ -6437,7 +7262,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "autoroute",
@@ -6533,7 +7358,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "autoroute",
@@ -6625,7 +7450,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "autoroute",
@@ -6718,7 +7543,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "autoroute-sortie",
@@ -6756,7 +7581,7 @@
        "dire": "Entre sur la voie de sortie",
        "aide": "volant",
        "attendre": {
-        "zone": "bretelle"
+        "zone": "deceleration"
        }
       },
       {
@@ -6818,7 +7643,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": "autoroute-sortie",
@@ -6924,7 +7749,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "autoroute",
@@ -7028,7 +7853,7 @@
       "code"
      ],
      "minutes": 3,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "autoroute",
@@ -7103,6 +7928,178 @@
      "sources": [
       "COURS"
      ]
+    },
+    {
+     "id": "autoroute.corridor",
+     "titre": "Une voiture en panne sur le bord",
+     "but": "Écarte-toi et ralentis.",
+     "lecons": [
+      "R3"
+     ],
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 2,
+     "depart": {
+      "lieu": "autoroute",
+      "moteur": true,
+      "rapport": 5,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 105
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 0,
+      "autoroute": 6,
+      "pietons": 0
+     },
+     "graine": 192,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 3
+       },
+       "faire": {
+        "voiture": {
+         "devant": 350,
+         "cote": "bau",
+         "fait": "arretee"
+        }
+       }
+      },
+      {
+       "quand": {
+        "apres": 5
+       },
+       "faire": {
+        "dire": "Des feux de détresse, à droite."
+       },
+       "attendre": {
+        "cligno": "G",
+        "vitesse": [
+         null,
+         95
+        ]
+       },
+       "delai": 9,
+       "reussi": "Tu as laissé une voie vide à côté d’eux.",
+       "rate": "On ralentit et on change de voie. Impossible ? On s’écarte dans sa voie."
+      }
+     ],
+     "reussite": {
+      "apres": 25
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      },
+      {
+       "si": {
+        "faute": "blesse"
+       },
+       "dire": "Quelqu’un est touché. On arrête ici et on regarde ce qui aurait tout changé."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Le corridor de sécurité protège ceux qui travaillent là.",
+      "rate": "Un camion qui passe à un mètre peut te renverser. Pense à eux."
+     },
+     "fautes": [
+      "corridor",
+      "clig"
+     ],
+     "sources": [
+      "VINCICOR"
+     ]
+    },
+    {
+     "id": "autoroute.pause",
+     "titre": "La pause",
+     "but": "Deux heures de route. Tu te sens bien.",
+     "lecons": [
+      "C3"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 2,
+     "pret": true,
+     "niveau": 1,
+     "depart": {
+      "lieu": "aire",
+      "moteur": true,
+      "rapport": 5,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 100
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 0,
+      "autoroute": 6,
+      "pietons": 0
+     },
+     "graine": 195,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 5
+       },
+       "faire": {
+        "dire": "Deux heures que tu roules. Une aire arrive."
+       },
+       "attendre": {
+        "cligno": "D"
+       },
+       "delai": 20,
+       "reussi": "Tu sors avant d’être fatigué.",
+       "rate": "On s’arrête avant d’en avoir besoin."
+      }
+     ],
+     "reussite": {
+      "zone": "aire",
+      "arret": 2,
+      "moteur": false
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Dix à vingt minutes, et tu repars neuf.",
+      "rate": "La fatigue ne prévient pas toujours."
+     },
+     "fautes": [
+      "clig"
+     ],
+     "sources": [
+      "COURS"
+     ]
     }
    ]
   },
@@ -7124,7 +8121,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -7233,7 +8230,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -7308,7 +8305,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -7414,7 +8411,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "rue-calme",
@@ -7505,7 +8502,7 @@
       "mixte"
      ],
      "minutes": 3,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -7585,7 +8582,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "descente",
@@ -7693,7 +8690,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -7810,7 +8807,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -7899,7 +8896,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -7985,6 +8982,397 @@
      "sources": [
       "COURS"
      ]
+    },
+    {
+     "id": "meteo.aquaplanage",
+     "titre": "L’aquaplanage",
+     "but": "La voiture flotte. Surtout, ne freine pas fort.",
+     "lecons": [
+      "R1",
+      "M2"
+     ],
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 3,
+     "depart": {
+      "lieu": "autoroute",
+      "moteur": true,
+      "rapport": 5,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 95
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "pluie"
+     },
+     "trafic": {
+      "voitures": 0,
+      "autoroute": 3,
+      "pietons": 0
+     },
+     "graine": 207,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 6
+       },
+       "faire": {
+        "plaque": {
+         "devant": 60,
+         "quoi": "eau"
+        }
+       },
+       "attendre": {
+        "gaz": [
+         0,
+         0.05
+        ],
+        "frein": [
+         0,
+         0.2
+        ],
+        "pendant": 1
+       },
+       "delai": 4,
+       "reussi": "Pied levé, volant droit : les pneus ont retrouvé la route.",
+       "rate": "Lève le pied, volant droit. Freiner fort bloque des roues qui ne touchent plus rien."
+      }
+     ],
+     "reussite": {
+      "apres": 25
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Pied levé, volant droit, attendre.",
+      "rate": "Le vrai remède vient avant : moins vite, et des pneus en bon état."
+     },
+     "fautes": [
+      "vit",
+      "brusque"
+     ],
+     "sources": [
+      "COURS",
+      "PRMETEO"
+     ]
+    },
+    {
+     "id": "meteo.verglas",
+     "titre": "La plaque de verglas",
+     "but": "L’arrière glisse. Regarde où tu veux aller.",
+     "lecons": [
+      "R1"
+     ],
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 3,
+     "depart": {
+      "lieu": {
+       "voie": "K-",
+       "s": 5
+      },
+      "moteur": true,
+      "rapport": 3,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 50
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 0,
+      "autoroute": 0,
+      "pietons": 0
+     },
+     "graine": 208,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "avance": 60
+       },
+       "faire": {
+        "plaque": {
+         "voie": "K-",
+         "s": 100,
+         "quoi": "verglas"
+        }
+       },
+       "attendre": {
+        "gaz": [
+         0,
+         0.05
+        ],
+        "non": {
+         "glisse": true
+        },
+        "pendant": 1
+       },
+       "delai": 5,
+       "reussi": "Pied levé, braqué du côté où tu voulais aller.",
+       "rate": "Lève le pied, regarde la route et braque vers elle, sans à-coup."
+      }
+     ],
+     "reussite": {
+      "pres": [
+       "K-",
+       205
+      ]
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      },
+      {
+       "si": {
+        "zone": "bas-cote"
+       },
+       "dire": "Dans le fossé. Moins vite sur ce pont à l’ombre, et rien ne se passait."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Rattrapée sans freiner.",
+      "rate": "Pont, ombre, petit matin : du verglas possible même à 3 °C."
+     },
+     "fautes": [
+      "brusque",
+      "choc"
+     ],
+     "sources": [
+      "COURS",
+      "HC119",
+      "NZTA"
+     ]
+    },
+    {
+     "id": "meteo.sous-virage",
+     "titre": "L’avant part tout droit",
+     "but": "Tu tournes, elle ne tourne pas. Lève le pied.",
+     "lecons": [
+      "R1",
+      "C4"
+     ],
+     "facons": [
+      "code",
+      "mixte"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 3,
+     "depart": {
+      "lieu": {
+       "voie": "W1+",
+       "s": 10
+      },
+      "moteur": true,
+      "rapport": 3,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 45
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 0,
+      "autoroute": 0,
+      "pietons": 0
+     },
+     "graine": 209,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "pres": [
+         "W1+",
+         62
+        ]
+       },
+       "faire": {
+        "plaque": {
+         "voie": "W1+",
+         "s": 75,
+         "quoi": "verglas"
+        }
+       },
+       "attendre": {
+        "gaz": [
+         0,
+         0.05
+        ],
+        "pendant": 1
+       },
+       "delai": 4,
+       "reussi": "Pied levé, volant un peu rendu : elle a repris.",
+       "rate": "Tourner plus n’aide pas. Lève le pied, rends un peu de volant, attends que ça accroche."
+      }
+     ],
+     "reussite": {
+      "pres": [
+       "W1+",
+       150
+      ]
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Le volant ne sert que si les pneus tiennent.",
+      "rate": "Trop vite à l’entrée : le virage se joue avant."
+     },
+     "fautes": [
+      "choc",
+      "brusque"
+     ],
+     "sources": [
+      "NZTA",
+      "HC119"
+     ]
+    },
+    {
+     "id": "meteo.inondee",
+     "titre": "La route sous l’eau",
+     "but": "On ne voit plus le sol. Tu passes ?",
+     "lecons": [
+      "R1"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 1,
+     "depart": {
+      "lieu": {
+       "voie": "W0+",
+       "s": 30
+      },
+      "moteur": true,
+      "rapport": 2,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 30
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "pluie"
+     },
+     "trafic": {
+      "voitures": 2,
+      "autoroute": 0,
+      "pietons": 0
+     },
+     "graine": 211,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "pres": [
+         "W0+",
+         60
+        ]
+       },
+       "faire": {
+        "choix": {
+         "id": "eau",
+         "titre": "La route est inondée.",
+         "options": [
+          {
+           "id": "demitour",
+           "t": "Demi-tour"
+          },
+          {
+           "id": "passer",
+           "t": "Je passe doucement"
+          },
+          {
+           "id": "suivre",
+           "t": "Je suis la voiture de devant"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "demitour"
+       },
+       "delai": 15,
+       "reussi": "Le bon choix : moins de 30 cm d’eau emportent une voiture.",
+       "rate": "Moins de 30 cm d’eau suffisent à emporter une voiture."
+      }
+     ],
+     "reussite": {
+      "touche": "demitour"
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Demi-tour. Un détour ne tue personne.",
+      "rate": "Piégé par l’eau qui monte ? On sort vite, avant que la portière ne s’ouvre plus."
+     },
+     "fautes": [],
+     "sources": [
+      "DREALINO",
+      "INFOINO"
+     ]
     }
    ]
   },
@@ -8006,7 +9394,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -8132,7 +9520,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -8256,7 +9644,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -8357,7 +9745,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -8467,7 +9855,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -8574,7 +9962,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -8681,7 +10069,7 @@
       "code"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -8793,10 +10181,10 @@
       "code"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
-      "lieu": "autoroute-sortie",
+      "lieu": "aire",
       "moteur": true,
       "rapport": 5,
       "freinMain": false,
@@ -8834,7 +10222,7 @@
       }
      ],
      "reussite": {
-      "zone": "bretelle",
+      "zone": "aire",
       "arret": 1
      },
      "echec": [
@@ -8853,7 +10241,8 @@
       },
       {
        "si": {
-        "apres": 45
+        "apres": 45,
+        "zone": "autoroute"
        },
        "dire": "Tu as fermé les yeux une seconde. À 100, 28 mètres dans le noir."
       },
@@ -8890,7 +10279,7 @@
       "code"
      ],
      "minutes": 4,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -8962,7 +10351,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "rue-calme",
@@ -9042,7 +10431,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -9144,7 +10533,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -9231,6 +10620,168 @@
      "sources": [
       "COURS"
      ]
+    },
+    {
+     "id": "conducteur.ami-bu",
+     "titre": "Ton ami a bu",
+     "but": "Il prend ses clés. Que fais-tu ?",
+     "lecons": [
+      "C1"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 1,
+     "depart": {
+      "lieu": "bar",
+      "moteur": false,
+      "rapport": 0,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "nuit",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 4,
+      "autoroute": 0,
+      "pietons": 4
+     },
+     "graine": 224,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 1
+       },
+       "faire": {
+        "choix": {
+         "id": "ami",
+         "titre": "Il dit que ça va. Tu fais quoi ?",
+         "options": [
+          {
+           "id": "cles",
+           "t": "Je garde ses clés et je le ramène"
+          },
+          {
+           "id": "suivre",
+           "t": "Je le suis en voiture"
+          },
+          {
+           "id": "rien",
+           "t": "C’est lui qui voit"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "cles"
+       },
+       "delai": 20,
+       "reussi": "Il râle ce soir. Il te remercie demain.",
+       "rate": "Il se croit en forme : c’est justement l’effet de l’alcool."
+      }
+     ],
+     "reussite": {
+      "touche": "cles"
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Un ami, c’est celui qui prend les clés.",
+      "rate": "Taxi, canapé, conducteur sobre : tout sauf lui au volant."
+     },
+     "fautes": [
+      "alcool"
+     ],
+     "sources": [
+      "COURS"
+     ]
+    },
+    {
+     "id": "conducteur.medicament",
+     "titre": "La boîte au triangle rouge",
+     "but": "Tu dois partir. Tu viens de prendre un comprimé.",
+     "lecons": [
+      "C2"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 1,
+     "depart": {
+      "lieu": "rue-calme",
+      "moteur": false,
+      "rapport": 0,
+      "freinMain": true,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 2,
+      "autoroute": 0,
+      "pietons": 2
+     },
+     "graine": 225,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 1
+       },
+       "faire": {
+        "choix": {
+         "id": "medoc",
+         "titre": "Triangle rouge, niveau 3, sur la boîte.",
+         "options": [
+          {
+           "id": "autrement",
+           "t": "Je ne conduis pas, je trouve autrement"
+          },
+          {
+           "id": "cafe",
+           "t": "Je prends un café et j’y vais"
+          },
+          {
+           "id": "moitie",
+           "t": "La prochaine fois, je prends la moitié"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "autrement"
+       },
+       "delai": 20,
+       "reussi": "Rouge : on ne conduit pas, jusqu’à l’avis du médecin.",
+       "rate": "Rouge : on ne conduit pas. Et on ne change jamais la dose seul."
+      }
+     ],
+     "reussite": {
+      "touche": "autrement"
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Tu as lu la boîte avant de prendre le volant.",
+      "rate": "Jaune, je lis la notice. Orange, je demande. Rouge, je ne conduis pas."
+     },
+     "fautes": [],
+     "sources": [
+      "COURS"
+     ]
     }
    ]
   },
@@ -9252,7 +10803,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -9401,7 +10952,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "autoroute",
@@ -9546,10 +11097,10 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
-      "lieu": "descente",
+      "lieu": "montagne",
       "moteur": true,
       "rapport": 4,
       "freinMain": false,
@@ -9686,10 +11237,10 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
-      "lieu": "descente",
+      "lieu": "montagne",
       "moteur": true,
       "rapport": 5,
       "freinMain": false,
@@ -9796,7 +11347,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -9911,7 +11462,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "autoroute",
@@ -10042,7 +11593,7 @@
       "geste"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "autoroute",
@@ -10156,7 +11707,7 @@
       "geste"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -10276,7 +11827,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -10373,7 +11924,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "autoroute",
@@ -10491,7 +12042,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -10594,7 +12145,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -10699,7 +12250,7 @@
       "geste"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -10792,7 +12343,7 @@
       "geste"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -10884,7 +12435,7 @@
       "code"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -11006,7 +12557,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -11102,7 +12653,7 @@
       "code"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -11186,6 +12737,385 @@
      "sources": [
       "COURS"
      ]
+    },
+    {
+     "id": "pannes.bau",
+     "titre": "En panne sur autoroute",
+     "but": "Le plus dangereux commence une fois arrêté.",
+     "lecons": [
+      "R3",
+      "A1",
+      "S1"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 2,
+     "pret": true,
+     "niveau": 2,
+     "depart": {
+      "lieu": "autoroute",
+      "moteur": true,
+      "rapport": 5,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 95
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 0,
+      "autoroute": 8,
+      "pietons": 0
+     },
+     "graine": 243,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 4
+       },
+       "faire": {
+        "panne": "moteur",
+        "dire": "Moteur coupé."
+       },
+       "attendre": {
+        "zone": "bau",
+        "arret": 1,
+        "warnings": true
+       },
+       "delai": 20,
+       "reussi": "Le plus à droite possible, détresse allumée.",
+       "rate": "Détresse, et le plus à droite possible."
+      },
+      {
+       "quand": {
+        "arret": 2,
+        "zone": "bau"
+       },
+       "faire": {
+        "choix": {
+         "id": "sortir",
+         "titre": "Vous êtes trois dans la voiture.",
+         "options": [
+          {
+           "id": "glissiere",
+           "t": "Gilets, sortir à droite, derrière la glissière"
+          },
+          {
+           "id": "triangle",
+           "t": "Aller poser le triangle"
+          },
+          {
+           "id": "attendre",
+           "t": "Attendre dedans, au chaud"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "glissiere"
+       },
+       "delai": 15,
+       "reussi": "Derrière la glissière : le seul bon endroit.",
+       "rate": "Pas de triangle ici, et personne dans la voiture."
+      },
+      {
+       "quand": {
+        "touche": "glissiere"
+       },
+       "faire": {
+        "choix": {
+         "id": "appel",
+         "titre": "Et pour appeler ?",
+         "options": [
+          {
+           "id": "borne",
+           "t": "La borne orange, à pied derrière la glissière"
+          },
+          {
+           "id": "traverser",
+           "t": "La borne d’en face, plus proche"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "borne"
+       },
+       "delai": 15,
+       "reussi": "La borne donne ta position toute seule. Sinon, le 112.",
+       "rate": "On ne traverse jamais une autoroute à pied."
+      }
+     ],
+     "reussite": {
+      "touche": "borne"
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      },
+      {
+       "si": {
+        "faute": "blesse"
+       },
+       "dire": "Quelqu’un est touché. On arrête ici et on regarde ce qui aurait tout changé."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Détresse, gilets, glissière, borne.",
+      "rate": "Dans l’ordre : se ranger, sortir à droite, se protéger, appeler."
+     },
+     "fautes": [],
+     "sources": [
+      "ASFACC",
+      "VINCIACC",
+      "COURS"
+     ]
+    },
+    {
+     "id": "pannes.feu",
+     "titre": "De la fumée sous le capot",
+     "but": "Arrête, évacue, éloigne.",
+     "lecons": [
+      "A1"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 2,
+     "depart": {
+      "lieu": {
+       "voie": "S2+",
+       "s": 5
+      },
+      "moteur": true,
+      "rapport": 0,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 4,
+      "autoroute": 0,
+      "pietons": 2
+     },
+     "graine": 244,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "avance": 25
+       },
+       "faire": {
+        "panne": "moteur",
+        "dire": "De la fumée sort du capot."
+       },
+       "attendre": {
+        "arret": 1,
+        "moteur": false
+       },
+       "delai": 12,
+       "reussi": "Arrêté, contact coupé.",
+       "rate": "On s’arrête et on coupe le contact."
+      },
+      {
+       "quand": {
+        "arret": 1.5
+       },
+       "faire": {
+        "choix": {
+         "id": "feu",
+         "titre": "Des flammes apparaissent.",
+         "options": [
+          {
+           "id": "loin",
+           "t": "Tout le monde sort et s’éloigne, puis 18 ou 112"
+          },
+          {
+           "id": "capot",
+           "t": "J’ouvre le capot en grand"
+          },
+          {
+           "id": "sacs",
+           "t": "Je sors d’abord les sacs"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "loin"
+       },
+       "delai": 12,
+       "reussi": "Les gens d’abord. La voiture se remplace.",
+       "rate": "Ouvrir en grand donne de l’air au feu. On s’éloigne."
+      }
+     ],
+     "reussite": {
+      "touche": "loin"
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      },
+      {
+       "si": {
+        "faute": "blesse"
+       },
+       "dire": "Quelqu’un est touché. On arrête ici et on regarde ce qui aurait tout changé."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Tout le monde loin, secours appelés.",
+      "rate": "L’extincteur, seulement pour un feu qui débute, à la base des flammes."
+     },
+     "fautes": [],
+     "sources": [
+      "COURS"
+     ]
+    },
+    {
+     "id": "pannes.voie-detresse",
+     "titre": "La voie de détresse",
+     "but": "Plus de freins, une longue descente. La sortie est là.",
+     "lecons": [
+      "R4",
+      "M2"
+     ],
+     "facons": [
+      "geste",
+      "mixte",
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 3,
+     "depart": {
+      "lieu": "detresse",
+      "moteur": true,
+      "rapport": 4,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 70
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 2,
+      "autoroute": 0,
+      "pietons": 0
+     },
+     "graine": 245,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "avance": 30
+       },
+       "faire": {
+        "panne": "freins",
+        "voyant": "frein",
+        "dire": "Plus de freins."
+       }
+      },
+      {
+       "quand": {
+        "avance": 90
+       },
+       "faire": {
+        "dire": "Panneau bleu : voie de détresse à droite."
+       },
+       "attendre": {
+        "zone": "detresse"
+       },
+       "delai": 12,
+       "reussi": "Entré droit, mains fermes : le gravier t’a arrêté.",
+       "rate": "Elle est faite pour ça. Vise le milieu, garde le volant droit."
+      }
+     ],
+     "reussite": {
+      "zone": "detresse",
+      "arret": 1
+     },
+     "echec": [
+      {
+       "si": {
+        "moteur": false,
+        "vitesse": [
+         15,
+         null
+        ]
+       },
+       "dire": "Ne coupe jamais le contact en roulant : plus d’assistance, et sur certaines voitures le volant se bloque."
+      },
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      },
+      {
+       "si": {
+        "faute": "blesse"
+       },
+       "dire": "Quelqu’un est touché. On arrête ici et on regarde ce qui aurait tout changé."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Le gravier a mangé ta vitesse.",
+      "rate": "Repère-la en haut de la descente, avant d’en avoir besoin."
+     },
+     "fautes": [
+      "roueLibre"
+     ],
+     "sources": [
+      "DIGIDET"
+     ]
     }
    ]
   },
@@ -11207,7 +13137,7 @@
       "mixte"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -11244,6 +13174,7 @@
        "dire": "Gare-toi après l’accident, hors de la route",
        "aide": "frein",
        "attendre": {
+        "avance": 130,
         "arret": 1
        }
       },
@@ -11351,7 +13282,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -11456,6 +13387,447 @@
      "sources": [
       "COURS"
      ]
+    },
+    {
+     "id": "accident.accrochage",
+     "titre": "Ton premier accrochage",
+     "but": "De la tôle froissée. Personne n’est blessé.",
+     "lecons": [
+      "D2",
+      "A1"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 2,
+     "pret": true,
+     "niveau": 1,
+     "depart": {
+      "lieu": {
+       "voie": "A3+",
+       "s": 40
+      },
+      "moteur": true,
+      "rapport": 0,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "warnings": false
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 6,
+      "autoroute": 0,
+      "pietons": 4
+     },
+     "graine": 249,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 1
+       },
+       "faire": {
+        "dire": "Choc léger à l’arrière. L’autre conducteur descend."
+       },
+       "attendre": {
+        "warnings": true,
+        "moteur": false
+       },
+       "delai": 12,
+       "reussi": "Détresse, moteur coupé.",
+       "rate": "On protège d’abord : détresse, moteur coupé."
+      },
+      {
+       "quand": {
+        "arret": 2,
+        "moteur": false
+       },
+       "faire": {
+        "choix": {
+         "id": "constat",
+         "titre": "Il propose 50 € et on oublie.",
+         "options": [
+          {
+           "id": "constat",
+           "t": "On remplit un constat, à deux"
+          },
+          {
+           "id": "argent",
+           "t": "D’accord pour 50 €"
+          },
+          {
+           "id": "partir",
+           "t": "Je pars, ce n’est rien"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "constat"
+       },
+       "delai": 20,
+       "reussi": "Constat signé à deux, envoyé sous 5 jours ouvrés.",
+       "rate": "Partir sans laisser ses coordonnées : délit de fuite, 6 points."
+      }
+     ],
+     "reussite": {
+      "touche": "constat"
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Calme, constat, coordonnées.",
+      "rate": "Désaccord ? On l’écrit dans les observations."
+     },
+     "fautes": [
+      "fuite"
+     ],
+     "sources": [
+      "COURS"
+     ]
+    },
+    {
+     "id": "accident.alerter",
+     "titre": "Appeler le 112",
+     "but": "Quoi dire, et quand raccrocher.",
+     "lecons": [
+      "A1"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 1,
+     "depart": {
+      "lieu": {
+       "voie": "K-",
+       "s": 110
+      },
+      "moteur": false,
+      "rapport": 0,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 6,
+      "autoroute": 0,
+      "pietons": 4
+     },
+     "graine": 250,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 1
+       },
+       "faire": {
+        "accident": {
+         "voie": "K-",
+         "s": 130
+        },
+        "choix": {
+         "id": "lieu",
+         "titre": "112, je vous écoute. Où êtes-vous ?",
+         "options": [
+          {
+           "id": "lieu",
+           "t": "Route, sens, village ou borne la plus proche"
+          },
+          {
+           "id": "nom",
+           "t": "Je donne mon nom et mon âge"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "lieu"
+       },
+       "delai": 20,
+       "reussi": "Le lieu exact d’abord : si ça coupe, ils viennent quand même.",
+       "rate": "Le lieu d’abord. Sans lui, personne ne peut venir."
+      },
+      {
+       "quand": {
+        "touche": "lieu"
+       },
+       "faire": {
+        "choix": {
+         "id": "fin",
+         "titre": "Deux blessés, un parle, l’autre non. Ensuite ?",
+         "options": [
+          {
+           "id": "attendre",
+           "t": "Je reste en ligne jusqu’à ce qu’on me dise"
+          },
+          {
+           "id": "raccrocher",
+           "t": "Je raccroche pour aller voir"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "attendre"
+       },
+       "delai": 15,
+       "reussi": "L’opérateur raccroche en premier.",
+       "rate": "Il peut te guider, geste par geste. On ne raccroche pas."
+      }
+     ],
+     "reussite": {
+      "touche": "attendre"
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Lieu, blessés, dangers, et on attend.",
+      "rate": "Tu ne peux pas parler ou entendre ? Le 114, par message."
+     },
+     "fautes": [],
+     "sources": [
+      "COURS",
+      "ASFACC"
+     ]
+    },
+    {
+     "id": "accident.secourir",
+     "titre": "La personne ne répond pas",
+     "but": "Elle respire ? C’est la première question.",
+     "lecons": [
+      "A2"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 2,
+     "depart": {
+      "lieu": {
+       "voie": "K-",
+       "s": 110
+      },
+      "moteur": false,
+      "rapport": 0,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 6,
+      "autoroute": 0,
+      "pietons": 4
+     },
+     "graine": 251,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 1
+       },
+       "faire": {
+        "accident": {
+         "voie": "K-",
+         "s": 130
+        },
+        "choix": {
+         "id": "respire",
+         "titre": "Elle ne répond pas. Tu fais quoi ?",
+         "options": [
+          {
+           "id": "regarder",
+           "t": "Je regarde sa poitrine, 10 secondes au plus"
+          },
+          {
+           "id": "pouls",
+           "t": "Je cherche son pouls"
+          },
+          {
+           "id": "eau",
+           "t": "Je lui donne de l’eau"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "regarder"
+       },
+       "delai": 20,
+       "reussi": "Ventre et poitrine : c’est ce qu’il faut voir.",
+       "rate": "On regarde si elle respire. Pas le pouls, pas d’eau."
+      },
+      {
+       "quand": {
+        "touche": "regarder"
+       },
+       "faire": {
+        "choix": {
+         "id": "rcp",
+         "titre": "Elle ne respire pas.",
+         "options": [
+          {
+           "id": "masser",
+           "t": "On alerte, et je masse : 100 à 120 par minute"
+          },
+          {
+           "id": "cote",
+           "t": "Je la mets sur le côté"
+          },
+          {
+           "id": "attendre",
+           "t": "J’attends les secours"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "masser"
+       },
+       "delai": 15,
+       "reussi": "Tu masses sans t’arrêter, défibrillateur dès qu’il arrive.",
+       "rate": "Chaque minute compte : on masse tout de suite."
+      }
+     ],
+     "reussite": {
+      "touche": "masser"
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Regarder, alerter, masser.",
+      "rate": "Sur le côté, c’est si elle respire. Ici, on masse."
+     },
+     "fautes": [],
+     "sources": [
+      "COURS"
+     ]
+    },
+    {
+     "id": "accident.temoin-autoroute",
+     "titre": "Témoin sur autoroute",
+     "but": "Un accident de l’autre côté de la glissière.",
+     "lecons": [
+      "A1",
+      "R3"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 1,
+     "pret": true,
+     "niveau": 2,
+     "depart": {
+      "lieu": "autoroute",
+      "moteur": true,
+      "rapport": 5,
+      "freinMain": false,
+      "ceinture": true,
+      "feux": "croisement",
+      "vitesse": 100
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 0,
+      "autoroute": 6,
+      "pietons": 0
+     },
+     "graine": 252,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 4
+       },
+       "faire": {
+        "dire": "Accident sur l’autre chaussée."
+       }
+      },
+      {
+       "quand": {
+        "apres": 8
+       },
+       "faire": {
+        "choix": {
+         "id": "temoin",
+         "titre": "Tu fais quoi ?",
+         "options": [
+          {
+           "id": "borne",
+           "t": "Je roule jusqu’à la prochaine borne orange et j’appelle"
+          },
+          {
+           "id": "traverser",
+           "t": "Je m’arrête et je traverse pour aider"
+          },
+          {
+           "id": "filmer",
+           "t": "Je ralentis pour filmer"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "borne"
+       },
+       "delai": 15,
+       "reussi": "Une borne tous les 2 km environ : une minute au plus.",
+       "rate": "On ne traverse jamais les voies, même pour porter secours."
+      }
+     ],
+     "reussite": {
+      "touche": "borne"
+     },
+     "echec": [
+      {
+       "si": {
+        "ou": [
+         {
+          "faute": "choc"
+         },
+         {
+          "faute": "accident"
+         }
+        ]
+       },
+       "dire": "Il y a eu un choc. On reprend avant, plus lentement."
+      }
+     ],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Alerter vite, sans devenir une victime.",
+      "rate": "La borne orange, puis on laisse faire les secours."
+     },
+     "fautes": [
+      "bau",
+      "choc",
+      "tel"
+     ],
+     "sources": [
+      "ASFACC",
+      "VINCIACC"
+     ]
     }
    ]
   },
@@ -11477,7 +13849,7 @@
       "code"
      ],
      "minutes": 3,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -11588,7 +13960,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 1,
      "depart": {
       "lieu": {
@@ -11677,7 +14049,7 @@
       "code"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -11764,6 +14136,115 @@
      "sources": [
       "COURS"
      ]
+    },
+    {
+     "id": "autonomie.long-trajet",
+     "titre": "Départ en vacances",
+     "but": "Pneus, charge, pause : avant de partir.",
+     "lecons": [
+      "P1",
+      "M2",
+      "D4"
+     ],
+     "facons": [
+      "code"
+     ],
+     "minutes": 3,
+     "pret": true,
+     "niveau": 2,
+     "depart": {
+      "lieu": "rue-calme",
+      "moteur": false,
+      "rapport": 0,
+      "freinMain": true,
+      "ceinture": true,
+      "feux": "croisement"
+     },
+     "trajet": null,
+     "ambiance": {
+      "heure": "jour",
+      "meteo": "sec"
+     },
+     "trafic": {
+      "voitures": 6,
+      "autoroute": 6,
+      "pietons": 4
+     },
+     "graine": 256,
+     "etapes": [],
+     "evenements": [
+      {
+       "quand": {
+        "apres": 1
+       },
+       "faire": {
+        "choix": {
+         "id": "pneus",
+         "titre": "Voiture pleine, 600 km. La pression ?",
+         "options": [
+          {
+           "id": "charge",
+           "t": "À froid, la valeur « chargée » de l’étiquette"
+          },
+          {
+           "id": "maxi",
+           "t": "Le nombre écrit sur le pneu"
+          },
+          {
+           "id": "rien",
+           "t": "Comme d’habitude"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "charge"
+       },
+       "delai": 20,
+       "reussi": "L’étiquette est sur la portière ou la trappe à carburant.",
+       "rate": "Le nombre sur le pneu est un maximum, pas un conseil."
+      },
+      {
+       "quand": {
+        "touche": "charge"
+       },
+       "faire": {
+        "choix": {
+         "id": "pause",
+         "titre": "Et la première pause ?",
+         "options": [
+          {
+           "id": "pause",
+           "t": "Avant deux heures de route"
+          },
+          {
+           "id": "fatigue",
+           "t": "Quand je serai fatigué"
+          }
+         ]
+        }
+       },
+       "attendre": {
+        "touche": "pause"
+       },
+       "delai": 20,
+       "reussi": "Dix à vingt minutes toutes les deux heures.",
+       "rate": "Quand on se sent fatigué, il est déjà tard."
+      }
+     ],
+     "reussite": {
+      "touche": "pause"
+     },
+     "echec": [],
+     "conseils": {},
+     "bilan": {
+      "reussi": "Pneus, lourd en bas, phares baissés, pause prévue.",
+      "rate": "Dix minutes avant de partir valent mieux que deux heures sur le bord."
+     },
+     "fautes": [],
+     "sources": [
+      "COURS"
+     ]
     }
    ]
   },
@@ -11786,7 +14267,7 @@
       "code"
      ],
      "minutes": 6,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "rue-calme",
@@ -11922,7 +14403,7 @@
       "code"
      ],
      "minutes": 8,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "rue-calme",
@@ -12057,7 +14538,7 @@
       "code"
      ],
      "minutes": 6,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "rue-calme",
@@ -12202,7 +14683,7 @@
       "mixte"
      ],
      "minutes": 4,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -12267,7 +14748,7 @@
       "mixte"
      ],
      "minutes": 3,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -12376,7 +14857,7 @@
       "mixte"
      ],
      "minutes": 4,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": {
@@ -12438,7 +14919,7 @@
       "mixte"
      ],
      "minutes": 4,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -12497,7 +14978,7 @@
       "mixte"
      ],
      "minutes": 4,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -12594,7 +15075,7 @@
       "mixte"
      ],
      "minutes": 4,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": {
@@ -12731,7 +15212,7 @@
       "code"
      ],
      "minutes": 2,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "rue-park",
@@ -12785,7 +15266,7 @@
       "mixte"
      ],
      "minutes": 1,
-     "pret": false,
+     "pret": true,
      "niveau": 2,
      "depart": {
       "lieu": "cote",
@@ -12847,7 +15328,7 @@
       "code"
      ],
      "minutes": 8,
-     "pret": false,
+     "pret": true,
      "niveau": 3,
      "depart": {
       "lieu": "rue-calme",

@@ -1,3 +1,4 @@
+import { zoneDe } from './lieux.js';
 // Le code de la route vu par le jeu : où est la voiture, qu'a-t-elle le droit de faire, quelle faute vient d'être commise.
 import { borne, ecart } from './reseau.js';
 const C = 'https://n40code.fr/cours/';
@@ -33,6 +34,7 @@ export const FAUTES = {
   abar: { pts: 0, am: 135, t: 'Antibrouillard arrière sous la pluie', r: 'Il éblouit ceux qui suivent : brouillard et neige seulement.', l: 'pluie-brouillard-neige-vent', avis: 1 },
   essuie: { pts: 0, am: 0, t: 'Tu ne vois plus rien', r: 'Sous la pluie ou la neige, mets les essuie-glaces.', l: 'pluie-brouillard-neige-vent', avis: 1 },
   ceinture: { pts: 3, am: 135, t: 'Ceinture oubliée', r: 'On l’attache avant de démarrer, même pour 100 mètres.', l: 'attacher-tout-le-monde' },
+  pn: { pts: 4, am: 135, t: 'Passage à niveau non respecté', r: 'Feu rouge clignotant : arrêt absolu. Et on ne s’engage que si la voiture peut ressortir de l’autre côté.', l: 'tunnel-train-montagne-travaux' },
   alcool: { pts: 6, am: 135, t: 'Alcool au volant', r: 'Si on a bu, on ne conduit pas : taxi, conducteur sobre, ou on dort sur place.', l: "alcool-zero-calcul" }
 };
 const PV = [[5, 0, 'moins de 5'], [20, 1], [30, 2], [40, 3], [50, 4], [1e9, 6]];
@@ -47,8 +49,8 @@ export class Regles {
   // position dans le réseau
   ou(V, cg) {
     const { x, z, a } = V, r = Math.hypot(x, z), th = Math.atan2(-z, x), R = this.res, o = this.pos ??= {}; o.r = r; o.th = th * 180 / Math.PI; o.seg = null; o.lien = null; o.arete = null; o.lim = null;
-    const pe = R.ar.entree.pres(x, z), ps = R.ar.sortie.pres(x, z); o.bret = null; if (r < 660 && r > 625.5) { o.zone = r > 639.6 ? 'arO' : 'ar'; o.sensR = Math.cos(a - th - Math.PI); if (o.zone === 'ar') { o.lim = this.limAr; if (r < 630.4 && pe.d < 3.2 && pe.s < R.ar.entree.L - 4) o.bret = 'entree'; if (r < 630.4 && ps.d < 3.2 && ps.s > 6) o.bret = 'sortie'; } o.acc = o.th < -20 && o.th > -45; o.dec = o.th < 47.5 && o.th > 22; if (o.bret) { o.zone = 'bret'; o.lim = null; } return o; }
-    const q = R.situer(x, z, a); if (q) { o.seg = q.f; o.s = q.s; o.lat = q.lat; o.d = q.d; }
+    const pe = R.ar.entree.pres(x, z), ps = R.ar.sortie.pres(x, z); o.bret = null; if (r < 660 && r > 625.5 && !(V.yv > 3)) { o.zone = r > 639.6 ? 'arO' : 'ar'; o.sensR = Math.cos(a - th - Math.PI); if (o.zone === 'ar') { o.lim = this.limAr; if (r < 630.4 && pe.d < 3.2 && pe.s < R.ar.entree.L - 4) o.bret = 'entree'; if (r < 630.4 && ps.d < 3.2 && ps.s > 6) o.bret = 'sortie'; } o.acc = o.th < -20 && o.th > -45; o.dec = o.th < 47.5 && o.th > 22; { const A = R.plan.lieux?.aire; if (A && !o.acc && !o.dec) { o.dec = o.th < A.entree[0] && o.th > A.entree[1]; o.acc = o.th < A.sortie[0] && o.th > A.sortie[1]; } } if (o.bret) { o.zone = 'bret'; o.lim = null; } return o; }
+    const zl = zoneDe(R.plan.lieux, x, z); if (zl === 'parking') { o.zone = 'parking'; o.lim = 30; return o; } if (zl) { o.zone = zl === 'aire' ? 'aire' : 'bret'; if (zl !== 'aire') { o.bret = 'sortie'; o.lim = ps.s > 118 && ps.s < 192 ? 30 : 50; } else o.lim = 50; return o; } const q = R.situer(x, z, a); if (q) { o.seg = q.f; o.s = q.s; o.lat = q.lat; o.d = q.d; }
     if (pe.d < 4 || ps.d < 4) { if (!q || Math.min(pe.d, ps.d) < q.d - .3) { o.zone = 'bret'; o.bret = pe.d < ps.d ? 'entree' : 'sortie'; o.lim = o.bret === 'sortie' ? null : null; o.seg = null; return o; } }
     const e = R.arete(x, z); if (e && e.d < 9) { o.arete = e.f; const c = Math.cos(a - e.f.a(e.s).a); o.sens = c >= 0 ? 1 : -1; o.sA = e.s; o.cote = e.lat * o.sens; o.sensF = Math.abs(c) > .5; const bout = Math.min(e.s, e.f.L - e.s); o.jonction = bout < 13.2; o.zone = e.f.id === 'K' ? 'K' : 'ville'; o.lim = e.f.v; if (this.meteo === 'brouillard') o.lim = Math.min(50, o.lim); }
     else o.zone = 'hors';
@@ -70,10 +72,12 @@ export class Regles {
     if (o.zone === 'ville') for (const pp of R.plan.pp) { const dx = V.x - pp.c[0], dz = V.z - pp.c[1]; if (dx * dx + dz * dz > 160) { if (this.vus.has(pp)) this.vus.delete(pp); continue; } const s = -Math.sin(V.a) * pp.d[0] - Math.cos(V.a) * pp.d[1]; if (Math.abs(s) < .7) continue; const al = (dx * pp.d[0] + dz * pp.d[1]) * Math.sign(s) + V.L / 2, la = dx * pp.r[0] + dz * pp.r[1], av0 = this.vus.get(pp); this.vus.set(pp, al); if (av0 !== undefined && av0 < -1.3 && al >= -1.3 && Math.abs(la) < 5 && av > 1.2 && V.v > 0) for (const g of T.gens) { if (g.libre || g.pp !== pp) continue; const reste = (la - g.u) * g.sens; if (g.mode === 'traverse' && Math.abs(g.u) < pp.w + .1 && reste > -1.0) this.faute('pieton'); else if (g.mode === 'attend' && g.presse && g.tp > 1.4 && av < 12) this.faute('pietonV'); } }
     // --- côté de la route, ligne, sens interdit
     if (o.arete && o.sensF && !o.jonction && av > 1.5) { const e = o.arete, u = o.sA; if (e.sens === 1) { if (o.sens < 0 && this.tenir('sens', 1, dt, .7)) this.faute('sens'); } else { const cont = e.axc.some(([a, b]) => u > a + 1 && u < b - 1), velo = T.ia.some(q => !q.libre && q.v.genre === 'velo' && Math.hypot(q.x - V.x, q.z - V.z) < 14); if (this.cA > 0 && o.cote <= 0 && this.cA - o.cote < 1) this.traverse = cont && !velo; if (o.cote > .3) this.traverse = 0; if (this.traverse && o.cote < -.2) { this.traverse = 0; this.faute('ligne'); } this.cA = o.cote; const dep = this.devant(V, 40, 2.4) || T.ia.some(q => !q.libre && Math.hypot(q.x - V.x, q.z - V.z) < 13 && Math.cos(q.a - V.a) > .7); if (this.tenir('gauche', o.cote < -.8 && !dep, dt, 1.8)) this.faute('gauche'); } } else this.cA = 9;
+    // --- passage à niveau : ne pas passer au rouge clignotant, ne jamais s'arrêter sur les voies
+    { const P = this.res.plan.lieux?.passageNiveau; if (P && Math.abs(V.z - P.z) < 6 && Math.abs(V.x - P.x) < 60) { const e = Math.abs(V.x - P.x) - V.L / 2; this.tPn = this.tr.ferme ? (this.tPn ?? 0) + dt : 0; if (this.ePn > 4.4 && e <= 4.4 && this.tPn > 1) this.faute('pn'); if (this.tenir('pn', e < 1.6 && av < .5, dt, 2)) this.faute('pn', { t: 'Arrêté sur les voies' }); this.ePn = e; } else this.ePn = 99; }
     // --- autoroute
     if (o.zone === 'ar') {
       if (o.sensR < -.3 && av > 1.5 && this.tenir('contre', 1, dt, 1)) this.faute('contre'); if (V.v < -1 && this.tenir('contreR', 1, dt, 1.2)) this.faute('contre');
-      if (this.tenir('bau', o.r < 630.1 && av > 4 && !o.acc && !o.dec, dt, 1.6)) this.faute('bau'); const f = o.r > 634 ? 'G' : o.r > 630.5 ? 'D' : 'X';
+      if (this.tenir('bau', o.r < 630.1 && av > 4 && !V.panne && !o.acc && !o.dec, dt, 1.6)) this.faute('bau'); const f = o.r > 634 ? 'G' : o.r > 630.5 ? 'D' : 'X';
       if (this.fil && f !== this.fil && f !== 'X' && this.fil !== 'X') { if (this.t - (f === 'G' ? this.vuG : this.vuD) > 4) this.clig(); } if (this.fil === 'X' && f === 'D' && o.acc && this.t - this.vuG > 5) this.clig(); this.fil = f;
       if (this.tenir('fileG', f === 'G' && k > 40 && !T.ar.some(q => { if (q.libre || q.opp || q.r > 634) return false; const d = ecart(q.u + o.th * Math.PI / 180) * 634; return d > -25 && d < 130; }), dt, 12)) this.faute('fileG');
       if (f === 'D' && k > 70) for (const q of T.ar) if (!q.libre && !q.opp && q.r > 634.6 && q.file === 'G') { const d = ecart(q.u + o.th * Math.PI / 180) * 634; if (q.avD > 3 && d <= 3 && d > -12 && av > q.vit + 2.5) this.faute('droiteD'); q.avD = d; }

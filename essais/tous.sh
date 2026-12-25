@@ -1,9 +1,9 @@
 #!/bin/bash
 # tous.sh prise [filtre] : joue chaque situation d'un module dans chaque façon, 4 à la fois
-cd ~/jeu/essais; node -e "
-const w={};global.window=w;eval(require('fs').readFileSync('plans.js','utf8'));for(const k in w.PL) if(k.startsWith('$1')) w.PL[k][0].forEach((f,i)=>console.log(k,i));" > /tmp/liste
-rm -f /tmp/r_*; xargs -P 4 -L 1 bash -c 'timeout 170 node jeu.mjs 844,390 "essai(\"$0\",$1)" - > /tmp/r_$0_$1 2>&1' < /tmp/liste
-for f in /tmp/r_*; do python3 - $f <<'P'
+export R=$$; cd ~/jeu/essais; node -e "
+const w={};global.window=w;eval(require('fs').readFileSync('plans.js','utf8'));for(const k in w.PL) if(k.startsWith('$1')) w.PL[k][0].forEach((f,i)=>console.log(k,i));" > /tmp/liste_$$
+export PUB=${PUB:-/tmp/pub}; rm -f /tmp/r${R}_*; xargs -P ${P:-6} -L 1 bash -c 'timeout 170 node jeu.mjs 844,390 "essai(\"$0\",$1)" - > /tmp/r${R}_$0_$1 2>&1' < /tmp/liste_$$
+for f in /tmp/r${R}_*; do python3 - $f <<'P'
 import sys,json
 t=open(sys.argv[1]).read(); L=t.strip().split('\n')
 try: r=json.loads(L[-1])
