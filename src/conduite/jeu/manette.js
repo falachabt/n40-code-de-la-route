@@ -54,7 +54,7 @@ export class Commandes {
   // --- gâchettes adaptatives DualSense (WebHID, bonus : les entrées restent Gamepad)
   // Rapport commun de 47 octets : drapeaux, puis bloc R2 (10..20) et L2 (21..31), mode 0x21 = résistance par zones.
   // USB : rapport 0x02. Bluetooth : rapport 0x31, séquence, étiquette 0x10, CRC32 amorcé par 0xA2.
-  get pedalesDispo() { return !!navigator.hid && /0ce6|dualsense|054c.*0df2/i.test(this.manette()?.id ?? ''); }
+  get pedalesDispo() { return !!navigator.hid && !!this.manette(); } // le choix WebHID filtre déjà les DualSense
   async pedalesRetrouver() { try { const L = await navigator.hid?.getDevices() ?? []; const d = L.find(x => x.vendorId === 0x054c && [0x0ce6, 0x0df2].includes(x.productId)); if (d) await this.pedalesOuvrir(d); } catch { } }
   async activerPedales() {
     try {
