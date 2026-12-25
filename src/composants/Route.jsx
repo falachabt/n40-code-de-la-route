@@ -15,7 +15,7 @@ import Ico from './Ico.jsx';
 const L_ROUTE = 44, pente = k => Math.sin(k * .8);
 export default function Route({ entiere, montrer }) {
   const { pret, etat } = useEtat(), S = suivant(etat), zone = useRef(null), [trace, setTrace] = useState(null), L = useLancer();
-  const rangs = useMemo(() => { let k = 0; return ETAPES.map(e => ({ e, ville: k++, P: pasDeRoute({ lecons: {}, peages: {}, rec: {}, conduite: {} }, e).map(p => ({ ...p, k: k++ })) })); }, []);
+  const boite = etat.reg.boite, rangs = useMemo(() => { let k = 0; return ETAPES.map(e => ({ e, ville: k++, P: pasDeRoute({ lecons: {}, peages: {}, rec: {}, conduite: {}, reg: { boite } }, e).map(p => ({ ...p, k: k++ })) })); }, [boite]);
   const fin = rangs.at(-1).P.at(-1).k + 1;
   // Le chemin déjà fait se replie : on arrive toujours sur sa ville, la dernière borne passée et la prochaine.
   const ici0 = pret && S ? rangs.flatMap(x => x.P).find(p => p.id === S.id)?.k ?? 0 : 0, villeIci = pret && S ? rangs.find(x => x.e.id === S.e.id).ville : 0, replie = pret && !entiere && ici0 > 2;
@@ -48,7 +48,7 @@ export default function Route({ entiere, montrer }) {
           const ok = fait[i].fait, ici = pret && S?.id === p.id, note = etat.peages[p.id], c = `borne b-${p.type} ${ok ? 'ok' : ''} ${ici ? 'ici' : ''}`;
           const suite = p.situation ? etatDe(etat.conduite.s?.[p.situation.id]) ?? 'Au volant, si tu veux' : p.defi ? fait[i].suite : p.type === 'lecon' ? (ok ? 'Validée' : ici ? 'Prochaine leçon' : `${p.lecon.cartes.length} cartes et un quiz`) : note != null ? `Meilleur : ${note} %` : p.type === 'halte' ? 'Halte : 10 panneaux' : '15 questions, 80 % pour passer';
           const dedans = <><i aria-hidden="true">{p.situation ? <Ico n="volant" /> : p.type === 'lecon' ? p.id : p.type === 'halte' ? '!' : p.type === 'peage' ? 't' : <Ico n={p.type === 'faute' ? 'defis' : 'examens'} />}</i><span><b>{p.type === 'peage' ? `Péage ${duNom(e.ville)}` : typo(p.titre)}</b><small>{suite}</small></span></>;
-          return <li key={p.id} className={replie && p.k === ici0 - 1 ? 'avant' : undefined} data-k={p.k} data-ici={ici || undefined} style={biais(p.k)}>{p.type === 'lecon' || p.situation ? <Link className={c} href={p.situation ? lienVolant(p.situation, etat.reg.facon, '/route') : lienLecon(p.id)}>{dedans}</Link> : <button type="button" className={c} onClick={() => L.lancer(p.type, { id: p.id })}>{dedans}</button>}</li>;
+          return <li key={p.id} className={replie && p.k === ici0 - 1 ? 'avant' : undefined} data-k={p.k} data-ici={ici || undefined} style={biais(p.k)}>{p.type === 'lecon' || p.situation ? <Link className={c} href={p.situation ? lienVolant(p.situation, '/route') : lienLecon(p.id)}>{dedans}</Link> : <button type="button" className={c} onClick={() => L.lancer(p.type, { id: p.id })}>{dedans}</button>}</li>;
         })}</ul>
       </section>;
     })}
