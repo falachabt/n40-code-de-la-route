@@ -12,7 +12,7 @@ import Ico from './Ico.jsx';
 import { Liste, Rangee } from './Liste.jsx';
 
 /* Une image du jeu. Toutes en 16:9 ; la grande ne sert que sur le premier écran. */
-const Vue = ({ id, grande, ...reste }) => <img src={vue(id, grande)} {...(grande ? { srcSet: `${vue(id)} 480w, ${vue(id, 1)} 1280w`, sizes: '(max-width: 1240px) 100vw, 1208px', fetchPriority: 'high' } : { loading: 'lazy' })} width={grande ? 1280 : 480} height={grande ? 720 : 270} alt="" decoding="async" {...reste} />;
+const Vue = ({ id, grande, ...reste }) => <img src={vue(id, grande)} alt={id === 'libre' ? 'Conduite libre, vue du volant' : `Exercice de conduite : ${(trouver(id)?.titre ?? module(id)?.titre ?? id).toLowerCase()}`} {...(grande ? { srcSet: `${vue(id)} 480w, ${vue(id, 1)} 1280w`, sizes: '(max-width: 1240px) 100vw, 1208px', fetchPriority: 'high' } : { loading: 'lazy' })} width={grande ? 1280 : 480} height={grande ? 720 : 270} decoding="async" {...reste} />;
 /* La question posée une seule fois, à la première visite : dans le grand panneau de la page, ou juste avant de rouler. */
 export function QuelleBoite({ titre: H = 'h2' }) {
   return <><H>Tu apprends sur quelle boîte ?</H><p>Tous les exercices suivent ton choix.</p>{Object.entries({ manuelle: 'Boîte manuelle', auto: 'Boîte automatique' }).map(([k, n]) => <button key={k} type="button" className="pan" onClick={() => choisirBoite(k)}>{n}</button>)}<p className="petit">Tu peux changer quand tu veux sur la page Conduire.</p></>;
