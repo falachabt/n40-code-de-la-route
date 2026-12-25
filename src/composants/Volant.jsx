@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import * as E from '../lib/etat.js';
 import { useEtat } from '../lib/usage.js';
 import { adresseLecon, faconDe, faconLibre, lienModule, lienVolant, reglage, suivante, trouver } from '../lib/conduite.js';
+import { choisirBoite, garderBadges } from '../lib/badgesConduite.js';
 import { QuelleBoite } from './Conduire.jsx';
 import VERSION from '../conduite/version.json';
 
@@ -20,8 +21,8 @@ export default function Volant() {
       const [{ jouer }, P] = await Promise.all([import('../conduite/jeu/jeu.js'), id ? import('../conduite/programme.json') : null]); if (!la) return;
       const brute = id ? (P.default ?? P).modules.flatMap(m => m.situations).find(x => x.id === id) : null, situation = brute && !brute.facons.includes(F.f) ? { ...brute, facons: [...brute.facons, F.f] } : brute, apres = id ? suivante(E.etat, id) : null, p = E.etat.conduite.p;
       jeu = jouer(boite.current, {
-        base: VERSION.base, situation, facon: F.f, boite: F.boite, surBoite: boite => E.regler({ boite }), permis: p ? { prob: p.prob, pts: p.pts || (p.prob ? 6 : 12) } : null,          // permis perdu : on le repasse, et on repart avec ses points de départ
-        surFin: o => { if (la) E.noterConduite({ ...o, situation: id, facon: id ? F.f : o.facon, fautes: Array.isArray(o.fautes) ? o.fautes.map(x => ({ ...x, lecon: adresseLecon(x.lecon) })) : [] }); },
+        base: VERSION.base, situation, facon: F.f, boite: F.boite, surBoite: choisirBoite, permis: p ? { prob: p.prob, pts: p.pts || (p.prob ? 6 : 12) } : null,          // permis perdu : on le repasse, et on repart avec ses points de départ
+        surFin: o => { if (!la) return; E.noterConduite({ ...o, situation: id, facon: id ? F.f : o.facon, fautes: Array.isArray(o.fautes) ? o.fautes.map(x => ({ ...x, lecon: adresseLecon(x.lecon) })) : [] }); garderBadges(); },
         surLecon: a => r.push(adresseLecon(a) ? '/cours/' + adresseLecon(a) : '/cours'),
         ...(apres ? { surSuite: () => r.replace(lienVolant(apres, retour)) } : {}),
         surQuitter: () => r.push(retour)

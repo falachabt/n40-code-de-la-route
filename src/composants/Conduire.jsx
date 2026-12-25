@@ -5,6 +5,7 @@ import * as E from '../lib/etat.js';
 import { useEtat } from '../lib/usage.js';
 import { pl, typo } from '../lib/textes.js';
 import { BOITES, FACONS, GROUPES, MODULES_BIENTOT, MODULES_PRETS, PRETES, essai, etatDe, jouables, lienModule, lienVolant, module, parcours, promesse, reglage, reussie, suivante, trouver, vue } from '../lib/conduite.js';
+import { choisirBoite } from '../lib/badgesConduite.js';
 import { SLUG_LECON } from '../lib/adresses.js';
 import { LECONS } from '../moteur/data/cours.js';
 import Ico from './Ico.jsx';
@@ -14,14 +15,14 @@ import { Liste, Rangee } from './Liste.jsx';
 const Vue = ({ id, grande, ...reste }) => <img src={vue(id, grande)} {...(grande ? { srcSet: `${vue(id)} 480w, ${vue(id, 1)} 1280w`, sizes: '(max-width: 1240px) 100vw, 1208px', fetchPriority: 'high' } : { loading: 'lazy' })} width={grande ? 1280 : 480} height={grande ? 720 : 270} alt="" decoding="async" {...reste} />;
 /* La question posée une seule fois, à la première visite : dans le grand panneau de la page, ou juste avant de rouler. */
 export function QuelleBoite({ titre: H = 'h2' }) {
-  return <><H>Tu apprends sur quelle boîte ?</H><p>Tous les exercices suivent ton choix.</p>{Object.entries({ manuelle: 'Boîte manuelle', auto: 'Boîte automatique' }).map(([k, n]) => <button key={k} type="button" className="pan" onClick={() => E.regler({ boite: k })}>{n}</button>)}<p className="petit">Tu peux changer quand tu veux sur la page Conduire.</p></>;
+  return <><H>Tu apprends sur quelle boîte ?</H><p>Tous les exercices suivent ton choix.</p>{Object.entries({ manuelle: 'Boîte manuelle', auto: 'Boîte automatique' }).map(([k, n]) => <button key={k} type="button" className="pan" onClick={() => choisirBoite(k)}>{n}</button>)}<p className="petit">Tu peux changer quand tu veux sur la page Conduire.</p></>;
 }
 const Puces = ({ titre, choix, valeur, note, onChange }) => <fieldset className="facon"><legend>{titre}</legend><div className="rang">{Object.entries(choix).map(([k, [n]]) => <button key={k} type="button" className="puce" aria-pressed={valeur === k} onClick={() => onChange(k)}>{n}</button>)}</div><p className="petit doux">{note}</p></fieldset>;
 /* Les deux réglages du volant. En automatique, il n'y a pas de gestes à travailler à part : la seconde question disparaît. */
 export function Facon() {
   const { etat } = useEtat(), { b, f, choisie } = reglage(etat.reg);
   return choisie ? <div className="facons">
-    <Puces titre="Ta boîte de vitesses" choix={BOITES} valeur={b} note={BOITES[b][1]} onChange={boite => E.regler({ boite })} />
+    <Puces titre="Ta boîte de vitesses" choix={BOITES} valeur={b} note={BOITES[b][1]} onChange={choisirBoite} />
     {b === 'manuelle' && <Puces titre="Ce que tu travailles" choix={FACONS} valeur={f} note={FACONS[f][1]} onChange={facon => E.regler({ facon })} />}</div> : null;
 }
 /* Les leçons que les fautes du dernier essai renvoient à relire. */
