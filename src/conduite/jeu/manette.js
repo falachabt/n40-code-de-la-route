@@ -9,7 +9,7 @@ export class Commandes {
     this.dir = 0; this.gaz = 0; this.frein = 0; this.embr = 0; this.regard = 0; this.klaxon = this.appel = this.arriere = false; this.manuelle = false; this.menu = true; this.appuis = new Set(); this.avant = []; this.touches = {}; this.tac = { dir: 0, gaz: 0, frein: 0, embr: 0 }; this.carre = 0; this.source = matchMedia('(pointer: coarse)').matches ? 'tactile' : 'clavier'; this.fini = new AbortController(); const s = { signal: this.fini.signal }; this.pedales = false; this.incline = null; this.aInc = null;
     try { this.carte = JSON.parse(localStorage.getItem(CLE)); this.pedales = localStorage.getItem('n40-jeu-pedales') === '1'; } catch { }
     addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.code; if (/^Arrow|Space|Tab|Page/.test(k) && !this.menu) e.preventDefault(); if (this.menu && (e.repeat ? /Enter|Space/.test(k) : /^Arrow(Up|Down)/.test(k))) e.preventDefault(); if (e.repeat) return; this.touches[k] = 1; if (k === 'Space' && !this.menu) { this.fmT = performance.now(); this.source = 'clavier'; return; } if (this.menu) { const M = { ArrowUp: 'haut', ArrowDown: 'bas', ArrowLeft: 'gauche', ArrowRight: 'droite', Escape: 'retour', KeyP: 'pause' }[k]; if (M) this.appuis.add(M); const q = document.activeElement; if (/Enter$/.test(k) && (!q || q === document.body || q.closest('.nj'))) { e.preventDefault(); this.appuis.add('valider'); } if (M || /Enter$/.test(k)) this.source = 'clavier'; return; } const a = TOUCHES[k]; if (a) this.appuis.add(a); if (a || /^Arrow|Key[WZSDHYU]|Shift/.test(k)) this.source = 'clavier'; }, s);
-    addEventListener('keyup', e => { this.touches[e.code] = 0; if (e.code === 'Space') this.lacherFM(); }, s); addEventListener('blur', () => { this.touches = {}; }, s); addEventListener('gamepadconnected', e => { this.surConnexion?.(e.gamepad); }, s); addEventListener('gamepaddisconnected', () => { this.pedalesOff(); this.surPerte?.(); }, s); this.pedalesRetrouver();
+    addEventListener('keyup', e => { this.touches[e.code] = 0; if (e.code === 'Space') this.lacherFM(); }, s); addEventListener('blur', () => { this.touches = {}; }, s); addEventListener('gamepadconnected', e => { this.surConnexion?.(e.gamepad); }, s); addEventListener('gamepaddisconnected', () => { this.surPerte?.(); }, s);
     // incliner le téléphone comme un volant : angle de la pesanteur dans le plan de l'écran
     addEventListener('devicemotion', e => { const q = e.accelerationIncludingGravity; if (!q || q.x === null || Math.hypot(q.x, q.y) < 2.2) return; const o = ((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360, n = o === 90 ? Math.atan2(q.y, q.x) : o === 270 ? Math.atan2(-q.y, -q.x) : Math.atan2(-q.x, q.y); const d = n - (this.aInc ?? n); this.aInc = (this.aInc ?? n) + Math.atan2(Math.sin(d), Math.cos(d)) * .35; }, s);
   }
@@ -27,7 +27,7 @@ export class Commandes {
     return { dir: zm(g.axes[0] ?? 0), gaz, frein, rx: zm(g.axes[ix] ?? 0, this.manuelle && (g.axes[iy] ?? 0) > .25 ? .6 : .18), ry: Math.max(0, zm(g.axes[iy] ?? 0, .12)), b };
   }
   maj(dt) {
-    const g = this.manette(), P = this.avant; this.g = g; this.combo = false; this.pedalesMaj();
+    const g = this.manette(), P = this.avant; this.g = g; this.combo = false;
     if (g) {
       const l = this.lire(g); if (Math.abs(l.dir) > .15 || l.gaz > .1 || l.frein > .1 || g.buttons.some(b => b.pressed)) this.source = 'manette'; const c = l.b(2);
       for (let i = 0; i < 18; i++) { const d = !!l.b(i); if (d && !P[i]) { if (this.menu) { if (MENU[i]) this.appuis.add(MENU[i]); } else if (i === 2) { this.carre = performance.now(); this.carreU = 0; } else if (c) { if (AVEC[i]) { this.appuis.add(AVEC[i]); this.carreU = 1; } } else if (i === 4 || i === 5) this.appuis.add(this.manuelle ? (i === 5 ? 'monter' : 'descendre') : i === 5 ? 'cligD' : 'cligG'); else if (SEUL[i] && i !== 12) this.appuis.add(SEUL[i]); if (i === 0 && !this.menu && !c) this.klx = 1; if (i === 1 && !this.menu && !c) this.tenirFM(); } if (!d && P[i] && i === 1 && this.fmT) this.lacherFM(); if (!d && P[i] && i === 2 && !this.menu && !this.carreU && performance.now() - this.carre < 450) this.appuis.add('phares'); if (!d && i === 0) this.klx = 0; P[i] = d; }
@@ -50,57 +50,5 @@ export class Commandes {
   garder(c) { const g = this.manette(); this.carte = { id: g.id, ...c }; try { localStorage.setItem(CLE, JSON.stringify(this.carte)); } catch { } }
   oublier() { this.carte = null; try { localStorage.removeItem(CLE); } catch { } }
   reglerPedales(v) { this.pedales = v; try { localStorage.setItem('n40-jeu-pedales', v ? '1' : '0'); } catch { } }
-
-  // --- gâchettes adaptatives DualSense (WebHID, bonus : les entrées restent Gamepad)
-  // Rapport commun de 47 octets : drapeaux, puis bloc R2 (10..20) et L2 (21..31), mode 0x21 = résistance par zones.
-  // USB : rapport 0x02. Bluetooth : rapport 0x31, séquence, étiquette 0x10, CRC32 amorcé par 0xA2.
-  get pedalesDispo() { return !!navigator.hid && !!this.manette(); } // le choix WebHID filtre déjà les DualSense
-  get installee() { return matchMedia('(display-mode: standalone)').matches || !!navigator.standalone; } // PWA : la fenêtre d'autorisation WebHID ne s'y ouvre pas
-  async pedalesRetrouver() { try { const L = await navigator.hid?.getDevices() ?? []; const d = L.find(x => x.vendorId === 0x054c && [0x0ce6, 0x0df2].includes(x.productId)); if (d) await this.pedalesOuvrir(d); } catch { } }
-  async activerPedales() {
-    try {
-      const L = await navigator.hid.requestDevice({ filters: [{ vendorId: 0x054c, productId: 0x0ce6 }, { vendorId: 0x054c, productId: 0x0df2 }] });
-      if (!L.length) { this.pedalesMsg = 'Aucune DualSense choisie : les pédales restent molles, le jeu continue.'; return false; }
-      await this.pedalesOuvrir(L[0]); this.pedalesMsg = 'Pédales actives : appuie sur L2 et R2, tu dois sentir la résistance.'; return true;
-    } catch { this.pedalesMsg = 'Autorisation refusée : les pédales restent molles, le jeu continue normalement.'; return false; }
-  }
-  async pedalesOuvrir(d) {
-    if (!d.opened) await d.open();
-    const rapports = d.collections.flatMap(c => c.outputReports ?? []).map(r => r.reportId);
-    this.hid = d; this.hidBT = rapports.includes(0x31) && !rapports.includes(0x02); this.hidSeq = 0; this.pedalesCle = null; this.lumierePrete = false;
-    d.oninputreport = null;
-  }
-  bloc(niveaux) { // 10 zones de course, niveau 1..8 par zone, 0 = libre
-    const b = new Uint8Array(11); if (!niveaux) { b[0] = 0x05; return b; } b[0] = 0x21; let act = 0, niv = 0;
-    niveaux.forEach((n, z) => { if (n) { act |= 1 << z; niv = (niv | ((n - 1) << (3 * z))) >>> 0; } });
-    b[1] = act & 255; b[2] = act >> 8; b[3] = niv & 255; b[4] = niv >> 8 & 255; b[5] = niv >> 16 & 255; b[6] = niv >> 24 & 255; return b;
-  }
-  crc32(octets) { let c = 0xFFFFFFFF; for (const o of octets) { c ^= o; for (let i = 0; i < 8; i++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; } return (c ^ 0xFFFFFFFF) >>> 0; }
-  pedalesEnvoi(gauche, droite, couleur = [0, 0, 64]) {
-    const d = this.hid; if (!d?.opened) return;
-    const commun = new Uint8Array(47); commun[0] = 0x04 | 0x08; commun[1] = 0x04; commun.set(this.bloc(droite), 10); commun.set(this.bloc(gauche), 21);
-    // barre lumineuse : drapeau 0x04 dans l'octet 1, RGB aux octets 44..46. Au premier envoi, le setup (octets 38 et 41) éteint le bleu du firmware.
-    if (!this.lumierePrete) { commun[38] = 0x02; commun[41] = 0x02; this.lumierePrete = true; }
-    commun.set(couleur, 44);
-    try {
-      if (!this.hidBT) { d.sendReport(0x02, commun).catch(() => { }); return; }
-      const data = new Uint8Array(77); data[0] = (this.hidSeq++ & 15) << 4; data[1] = 0x10; data.set(commun, 2);
-      const crc = this.crc32([0xA2, 0x31, ...data.slice(0, 73)]); data[73] = crc & 255; data[74] = crc >> 8 & 255; data[75] = crc >> 16 & 255; data[76] = crc >> 24 & 255;
-      d.sendReport(0x31, data).catch(() => { });
-    } catch { }
-  }
-  pedalesMaj() {
-    if (!this.hid) return;
-    const actif = !this.menu && this.source === 'manette' && !!this.g;
-    const embrayage = actif && this.manuelle && this.pedales;
-    // frein : mou au début, dur en fin de course. gaz : résistance légère régulière.
-    // embrayage : le point de patinage (pédale entre 0,30 et 0,72) se sent, zones 3 à 7 plus dures, puis ça relâche.
-    const gauche = !actif ? null : embrayage ? [2, 2, 2, 5, 6, 6, 5, 3, 2, 2] : [1, 2, 3, 4, 5, 6, 7, 8, 8, 8];
-    const droite = actif ? [1, 1, 2, 2, 2, 3, 3, 3, 3, 3] : null;
-    const couleur = actif ? (this.lumiere ?? [0, 180, 60]) : [0, 0, 64];
-    const cle = (gauche?.join() ?? '-') + '/' + (droite?.join() ?? '-') + '/' + couleur.join();
-    if (cle === this.pedalesCle) return; this.pedalesCle = cle; this.pedalesEnvoi(gauche, droite, couleur);
-  }
-  pedalesOff() { if (this.hid && this.pedalesCle !== '-/-/0,0,64') { this.pedalesCle = '-/-/0,0,64'; this.pedalesEnvoi(null, null, [0, 0, 64]); } }
-  detruire() { this.pedalesOff(); this.hid?.close?.().catch?.(() => { }); this.fini.abort(); }
+  detruire() { this.fini.abort(); }
 }
