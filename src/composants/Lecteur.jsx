@@ -66,8 +66,18 @@ function Question({ B, serie, rang, avancer, terminer, sortir }) {
   }, [rendu]);
   const cocher = x => { if (rendu || clos.current) return; setChoix(c => c.includes(x) ? c.filter(y => y !== x) : q.ok.length === 1 ? [x] : [...c, x]); };
   const stop = serie.mode === 'mort' && rendu && !rendu.juste, apres = () => stop ? terminer() : avancer();
+  /* A à D ou 1 à 4 : cocher. Entrée : valider, puis, à la pression suivante, continuer. Sans preventDefault, la même pression appuyait aussi sur « Question suivante »,
+     qui vient de recevoir le focus, et la correction passait sans qu'on la voie. Une touche tenue ne compte qu'une fois. */
   useEffect(() => {
-    const touche = e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input')) return; const n = e.key.length === 1 ? Math.max('abcd'.indexOf(e.key.toLowerCase()), '1234'.indexOf(e.key)) : -1; if (n >= 0 && n < ordre.length) cocher(ordre[n]); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { if (rendu) apres(); else if (choisi.current.length) valider(); } };
+    const touche = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, dialog')) return;
+      if (e.key === 'Enter') {
+        if (e.repeat) return e.preventDefault();
+        if (e.target.matches?.('a, summary, button:not([aria-pressed="true"])') || !e.target.closest?.('.reponses') && e.target.matches?.('button')) return;          // un bouton garde son action ; sur une réponse déjà cochée, Entrée valide
+        e.preventDefault(); if (rendu) apres(); else if (choisi.current.length) valider(); return;
+      }
+      const n = e.repeat || e.key.length !== 1 ? -1 : Math.max('abcd'.indexOf(e.key.toLowerCase()), '1234'.indexOf(e.key)); if (n >= 0 && n < ordre.length) cocher(ordre[n]);
+    };
     addEventListener('keydown', touche); return () => removeEventListener('keydown', touche);
   });
   const le = LECONS.find(l => l.id === q.le) ?? ETAPES[0].lecons[0];

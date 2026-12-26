@@ -22,9 +22,9 @@ export default function Volant() {
       const brute = id ? (P.default ?? P).modules.flatMap(m => m.situations).find(x => x.id === id) : null, situation = brute && !brute.facons.includes(F.f) ? { ...brute, facons: [...brute.facons, F.f] } : brute, apres = id ? suivante(E.etat, id) : null, p = E.etat.conduite.p;
       jeu = jouer(boite.current, {
         base: VERSION.base, situation, facon: F.f, boite: F.boite, surBoite: choisirBoite, permis: p ? { prob: p.prob, pts: p.pts || (p.prob ? 6 : 12) } : null,          // permis perdu : on le repasse, et on repart avec ses points de départ
-        surFin: o => { if (!la) return; E.noterConduite({ ...o, situation: id, facon: id ? F.f : o.facon, fautes: Array.isArray(o.fautes) ? o.fautes.map(x => ({ ...x, lecon: adresseLecon(x.lecon) })) : [] }); garderBadges(); },
+        surFin: o => { if (!la) return; E.noterConduite({ ...o, situation: id, facon: o.facon ?? F.f, fautes: Array.isArray(o.fautes) ? o.fautes.map(x => ({ ...x, lecon: adresseLecon(x.lecon) })) : [] }); garderBadges(); },
         surLecon: a => r.push(adresseLecon(a) ? '/cours/' + adresseLecon(a) : '/cours'),
-        ...(apres ? { surSuite: () => r.replace(lienVolant(apres, retour)) } : {}),
+        ...(apres ? { surSuite: () => r.replace(lienVolant(suivante(E.etat, id) ?? apres, retour)) } : {}),
         surQuitter: () => r.push(retour)
       });
       // Le jeu a ses propres sorties pendant la partie. Ailleurs (chargement, 3D absente, bilan, téléphone à tourner), le site garde la sienne : personne ne reste bloqué.

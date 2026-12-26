@@ -9,7 +9,7 @@ const COOKIES = [
 ];
 const MEMOIRE = [
   ['n40-etat', 'Ta progression et tes réglages.'],
-  ['n40-jeu-permis, n40-jeu-vue, n40-jeu-manette, n40-jeu-muet', 'Tes réglages au volant : permis, vue, touches de la manette, son.'],
+  ['n40-jeu-permis, n40-jeu-vue, n40-jeu-boite, n40-jeu-facon, n40-jeu-manette, n40-jeu-pedales, n40-jeu-pouce, n40-jeu-muet, n40-jeu-fluide', 'Tes réglages au volant : permis, vue, boîte de vitesses, touches et pédales, son, qualité de l’image.'],
   ['n40-serie', 'La série en cours, pour la reprendre.'],
   ['n40-bilan', 'Ton dernier résultat.'],
   ['n40-question-du-jour', 'Ne pas te reposer la même question du jour.'],

@@ -1,9 +1,11 @@
 // Les écrans : accueil, manette, réglages, conduite, bar, bilan.
 import { ICO, CSS } from './style.js';
+import { nomme } from './touches.js';
 import { dessin, VOYANTS } from './voyants.js';
 import { COMMANDES, BASE, VITESSES } from './commandes.js';
-export const h = (t, a = {}, ...e) => { const n = document.createElement(t); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k === 'html') n.innerHTML = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); } for (const x of e.flat()) if (x != null && x !== false) n.append(x.nodeType ? x : document.createTextNode(x)); return n; };
+export const h = (t, a = {}, ...e) => { const n = document.createElement(t); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k === 'html') n.innerHTML = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); } for (const x of e.flat()) if (x != null && x !== false) n.append(x.nodeType ? x : document.createTextNode(nomme(x))); return n; };
 export const ico = k => { const s = h('span', { html: ICO[k], style: 'display:contents' }); return s; };
+const lie = t => t?.replace?.(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') ?? t;   /* pas de « : » seul en début de ligne */
 export class Ecrans {
   constructor(boite, base) {
     if (!document.getElementById('nj-css')) document.head.append(h('style', { id: 'nj-css', html: `@font-face{font-family:Overpass;src:url(${base}overpass-5.woff2) format("woff2");font-weight:100 900;font-display:swap}` + CSS }));
@@ -53,10 +55,10 @@ export class Ecrans {
   }
   // dit ce qui vient d'être allumé ou éteint, dessin et nom
   commande(k, t, sous) { const H = this.H; if (!H) return; H.cde.replaceChildren(h('span', { html: dessin(k), style: 'display:contents' }), h('div', {}, t, sous && h('small', {}, sous))); H.cde.classList.add('vu'); clearTimeout(this.tcd); this.tcd = setTimeout(() => H.cde.classList.remove('vu'), 1900); }
-  consigne(t, touche, etape) { const H = this.H; if (!H) return; H.cons.style.display = t ? '' : 'none'; H.avis.classList.toggle('bas', !!t); if (t) H.cons.replaceChildren(...[etape && h('em', {}, etape), h('span', {}, t), touche && h('kbd', {}, touche)].filter(Boolean)); H.avis.style.top = t ? H.cons.offsetTop + H.cons.offsetHeight + 6 + 'px' : ''; }
+  consigne(t, touche, etape) { const H = this.H; if (!H) return; t = lie(t); H.cons.style.display = t ? '' : 'none'; { const l = (t?.length ?? 0) > 58; H.cons.classList.toggle('long', l); H.h.classList.toggle('longue', l); } if (t) H.cons.replaceChildren(...[etape && h('em', {}, etape), h('span', {}, t), touche && h('kbd', {}, touche)].filter(Boolean)); }
   finHud() { this.H?.h.remove(); this.H?.t.remove(); this.H = null; this.r.classList.remove('joue', 'man', 'inc'); }
   mettre(k, v) { const H = this.H; if (!H || H['_' + k] === v) return false; H['_' + k] = v; return true; }
-  dire(t, r, pts, bon, duree = 5600) { const H = this.H; if (!H) return; H.at.replaceChildren(); if (pts) H.at.append(h('em', {}, '−' + pts + (pts > 1 ? ' points' : ' point'))); H.at.append(t); H.ar.textContent = r ?? ''; H.ar.style.display = r ? '' : 'none'; H.avis.classList.toggle('bon', !!bon); H.avis.classList.add('vu'); clearTimeout(this.ta); this.ta = setTimeout(() => H.avis.classList.remove('vu'), duree); }
+  dire(t, r, pts, bon, duree = 5600) { const H = this.H; if (!H) return; t = lie(t); r = lie(r); H.h.classList.add('lit'); H.at.replaceChildren(); if (pts) H.at.append(h('em', {}, '−' + pts + (pts > 1 ? ' points' : ' point'))); H.at.append(nomme(t)); H.ar.textContent = nomme(r ?? ''); H.ar.style.display = r ? '' : 'none'; H.avis.classList.toggle('bon', !!bon); H.avis.classList.add('vu'); clearTimeout(this.ta); this.ta = setTimeout(() => { H.avis.classList.remove('vu'); H.h.classList.remove('lit'); }, duree); }
   fondu(on) { this.noir.classList.toggle('vu', on); return new Promise(o => setTimeout(o, 360)); }
   detruire() { clearTimeout(this.ta); this.r.remove(); }
 }
